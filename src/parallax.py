@@ -14,15 +14,15 @@ import settings as S
 
 FONDOS_DIR = S.SPRITES_DIR / "fondos"
 
-# nombre del fondo -> capas de atrás hacia delante: (archivo, factor, y de la imagen en pantalla, en bucle)
+# nombre del fondo -> capas de atrás hacia delante: (archivo, factor, y de la BASE de la imagen en pantalla, en bucle)
+# (las imágenes salen de tools/importar_fondos.py; la y de arriba se calcula como base - alto de la imagen)
 FONDOS = {
     "aldea": [
-        ("cielo",         0.00,   0, False),
-        ("humo",          0.08,   0, True),
-        ("montanas_lejos", 0.18, 190, True),
-        ("montanas_cerca", 0.34, 250, True),
-        ("aldea",         0.58, 250, True),
-        ("arboles",       0.82, 196, True),
+        ("cielo",          0.00, 464, False),    # el cielo se sube 80 px para que el sol asome sobre las montañas
+        ("montanas_lejos", 0.18, 544, True),
+        ("montanas_cerca", 0.34, 544, True),
+        ("aldea",          0.58, 494, True),     # las casas "pisan" justo detrás del suelo del juego (y = 480)
+        ("arboles",        0.82, 490, True),
     ],
 }
 
@@ -71,10 +71,11 @@ class Parallax:
     def load(cls, name):
         """Carga las capas del fondo `name`. Si falta algún archivo, esa capa se omite (el juego sigue funcionando)."""
         layers = []
-        for file, factor, y, loop in FONDOS.get(name, []):
+        for file, factor, bottom, loop in FONDOS.get(name, []):
             path = FONDOS_DIR / f"{name}_{file}.png"
             if path.exists():
-                layers.append(Layer(pygame.image.load(str(path)).convert_alpha(), factor, y, loop))
+                image = pygame.image.load(str(path)).convert_alpha()
+                layers.append(Layer(image, factor, bottom - image.get_height(), loop))
         return cls(layers)
 
     def draw(self, surface, cam_x, cam_y):

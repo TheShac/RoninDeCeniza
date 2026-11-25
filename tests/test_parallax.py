@@ -133,11 +133,37 @@ class TestCapasGeneradas(unittest.TestCase):
             w, h = img.size
             if not loop:
                 continue
-            self.assertGreaterEqual(w, S.WIDTH, msg=file)
+            self.assertGreater(w, 400, msg=file)        # tile_positions repite aunque la imagen sea más angosta que la pantalla
             izq = [img.getpixel((0, y)) for y in range(h)]
             der = [img.getpixel((w - 1, y)) for y in range(h)]
             dif = sum(abs(a - b) for p, q in zip(izq, der) for a, b in zip(p, q)) / (h * 4)
-            self.assertLess(dif, 6.0, msg=f"{file}: borde con salto ({dif:.1f})")
+            self.assertLess(dif, 1.0, msg=f"{file}: borde con salto ({dif:.1f})")      # espejo: casi idénticos
+            mitad = [img.getpixel((w // 2 - 1, y)) for y in range(h)]
+            mitad2 = [img.getpixel((w // 2, y)) for y in range(h)]
+            self.assertEqual(mitad, mitad2, msg=f"{file}: el espejo no es exacto")
+
+    def test_el_cielo_cubre_la_pantalla_y_las_capas_no_se_salen_por_abajo(self):
+        cielo = self.Image.open(FONDOS_DIR / "aldea_cielo.png")
+        self.assertEqual(cielo.size, (S.WIDTH, S.HEIGHT))
+        for file, _, bottom, _ in FONDOS["aldea"]:
+            self.assertLessEqual(bottom, S.HEIGHT, msg=file)
+        # las casas y los árboles terminan detrás del suelo (el suelo empieza en y = 480)
+        bases = {f: b for f, _, b, _ in FONDOS["aldea"]}
+        self.assertGreaterEqual(bases["aldea"], 480)
+        self.assertGreaterEqual(bases["arboles"], 480)
+
+    def test_las_capas_tienen_transparencia_donde_va_el_cielo(self):
+        for file in ("montanas_lejos", "montanas_cerca", "aldea", "arboles"):
+            img = self.Image.open(FONDOS_DIR / f"aldea_{file}.png").convert("RGBA")
+            self.assertEqual(img.getpixel((img.width // 2, 2))[3], 0, msg=f"{file}: arriba debe ser transparente")
+            self.assertEqual(img.getpixel((img.width // 2, img.height - 2))[3], 255, msg=f"{file}: la base debe ser opaca")
+
+    def test_no_queda_magenta(self):
+        for file, _, _, _ in FONDOS["aldea"]:
+            img = self.Image.open(FONDOS_DIR / f"aldea_{file}.png").convert("RGBA")
+            datos = img.tobytes()
+            malos = sum(1 for r, g, b, a in zip(datos[0::4], datos[1::4], datos[2::4], datos[3::4]) if a > 200 and min(r, b) - g > 120)
+            self.assertLess(malos / (img.width * img.height), 0.001, msg=file)
 
 
 if __name__ == "__main__":

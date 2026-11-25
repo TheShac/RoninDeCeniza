@@ -45,23 +45,24 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 
 ## Controles
 
-| Entrada                            | Acción                                                                           |
-| ---------------------------------- | --------------------------------------------------------------------------------- |
-| `A` / `D` o flechas            | Mover                                                                             |
-| `W`, `Espacio` o flecha arriba | Saltar (mantener para más altura)                                                |
-| `S` (mantener)                   | Agacharse; si además se mueve, avanza agachado (más lento)                      |
-| Clic izquierdo o `J`             | Tajo hacia donde mira el Ronin (hiere en un arco de 120°; el mouse no lo cambia) |
+| Entrada                            | Acción                                                                                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `A` / `D` o flechas            | Mover                                                                                                                                   |
+| `W`, `Espacio` o flecha arriba | Saltar (mantener para más altura)                                                                                                      |
+| `S` (mantener)                   | Agacharse; si además se mueve, avanza agachado (más lento)                                                                            |
+| Clic izquierdo o `J`             | Tajo hacia donde mira el Ronin (hiere en un arco de 120°; el mouse no lo cambia)                                                       |
 | Clic derecho o `K`               | Desvío. Clic derecho: la flecha sale hacia el cursor. `K`: hacia la dirección de WASD que mantengas (por defecto, hacia donde mira) |
-| `E`                              | Lanzar shuriken                                                                   |
-| `Shift`                          | Dash. Con `W` + `A`/`D` mantenidas sale en diagonal hacia arriba (llega más lejos) |
-| `Esc`                            | Salir (la pausa vendrá con los menús)                                           |
-| `R`                              | Reiniciar nivel                                                                   |
-| `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte)                       |
-| `F4`                             | Fondo con / sin parallax (para comparar la perspectiva)                          |
-| `F11`                            | Pantalla completa (alterna)                                                      |
-| `1` a `7`                        | Solo en el nivel de pruebas: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado) |
+| `E`                              | Lanzar shuriken                                                                                                                         |
+| `Shift`                          | Dash. Con `W` + `A`/`D` mantenidas sale en diagonal hacia arriba (llega más lejos)                                               |
+| `Esc`                            | Salir (la pausa vendrá con los menús)                                                                                                 |
+| `R`                              | Reiniciar nivel                                                                                                                         |
+| `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte)                                                                             |
+| `F4`                             | Fondo con / sin parallax (para comparar la perspectiva)                                                                                 |
+| `F11`                            | Pantalla completa (alterna)                                                                                                             |
+| `1` a `7`                      | Solo en el nivel de pruebas: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado)               |
 
 Notas sobre los controles:
+
 - El Ronin siempre mira hacia donde se mueve (`A`/`D`). El mouse no lo gira: el tajo y el shuriken salen hacia donde mira. Solo el desvío tiene dirección propia.
 - `J`, `E` y `K` se pueden usar caminando, saltando, cayendo o agachado. Mientras dura la acción se avanza al 50 % de la velocidad (`ACTION_SPEED_MULT` en `settings.py`).
 - Con `F1` se muestran las teclas mantenidas y las acciones recibidas. Sirve para detectar si el teclado "pierde" alguna combinación de teclas pulsadas a la vez (*ghosting*, depende del hardware).
@@ -69,14 +70,14 @@ Notas sobre los controles:
 
 ## Conceptos de física y matemáticas aplicados
 
-| Concepto              | Aplicación en el juego                                                                                                | Estado                    |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Leyes de movimiento   | Gravedad, salto, aceleración, fricción e inercia (`player.py`, `physics.py`); embestida del corredor con aceleración constante (`enemy.py`)                                     | Implementado              |
-| Colisiones            | Cajas AABB resueltas por eje con subpasos (`physics.py`)                                                             | Implementado              |
+| Concepto              | Aplicación en el juego                                                                                                                                 | Estado                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Leyes de movimiento   | Gravedad, salto, aceleración, fricción e inercia (`player.py`, `physics.py`); embestida del corredor con aceleración constante (`enemy.py`)    | Implementado              |
+| Colisiones            | Cajas AABB resueltas por eje con subpasos (`physics.py`)                                                                                              | Implementado              |
 | Álgebra de vectores  | `Vector2` para posición y velocidad; producto punto en el arco del tajo, knockback; reflexión de las flechas en el desvío (`v' = v − 2(v·n)n`) | Implementado              |
-| Movimiento rotacional | Arco del tajo, shuriken giratorio, sierras                                                                             | En curso (shuriken hecho) |
-| Tiro parabólico      | Shuriken y rocas del Oni                                                                                               | En curso (shuriken hecho) |
-| Perspectiva           | Parallax de fondo en 6 capas (`x = -x_cámara · k`, capas en bucle)                                                     | Hecho (nivel 1)           |
+| Movimiento rotacional | Arco del tajo, shuriken giratorio, sierras                                                                                                              | En curso (shuriken hecho) |
+| Tiro parabólico      | Shuriken y rocas del Oni                                                                                                                                | En curso (shuriken hecho) |
+| Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle)                                                                                  | Hecho (nivel 1)           |
 
 ## Tecnologías
 
@@ -120,15 +121,12 @@ Por defecto la ventana ocupa tu pantalla (descontando las barras de título y de
 - `ancho` y `alto`: píxeles (por ejemplo `1280` y `720`) o `"auto"`. Se pueden fijar por separado. El mínimo es 480x270.
 - `pantalla_completa`: `true` para abrir a pantalla completa. `F11` lo alterna dentro del juego.
 - La ventana también se puede redimensionar con el mouse.
-- El juego se dibuja siempre en un lienzo de 960x544 y se escala a la ventana **sin deformarse** (si la proporción no
-  coincide quedan barras negras). Así la jugabilidad es idéntica en cualquier tamaño.
+- El juego se dibuja siempre en un lienzo de 960x544 y se escala a la ventana **sin deformarse** (si la proporción no coincide quedan barras negras). Así la jugabilidad es idéntica en cualquier tamaño.
 - Si `config.json` falta o está mal escrito, se usan los valores por defecto.
 
 ### Galería de animaciones
 
-`python tools/ver_animaciones.py` (Ronin) o `python tools/ver_animaciones.py zombi` (una fila por variante) muestran
-todas las animaciones en bucle. La ventana nunca supera el tamaño de tu pantalla: si no caben, se desplaza con la rueda
-del mouse, las flechas arriba/abajo, `RePág`/`AvPág` o `Inicio`/`Fin`.
+`python tools/ver_animaciones.py` (Ronin) o `python tools/ver_animaciones.py zombi` (una fila por variante) muestran todas las animaciones en bucle. La ventana nunca supera el tamaño de tu pantalla: si no caben, se desplaza con la rueda del mouse, las flechas arriba/abajo, `RePág`/`AvPág` o `Inicio`/`Fin`.
 
 ### Pruebas
 
@@ -137,8 +135,7 @@ python -m unittest discover -s tests -v
 ```
 
 Las pruebas usan su propio nivel fijo (`tests/niveles/pruebas.txt`), así que se puede editar `levels/nivel1.txt` sin romperlas.
-Las pruebas verifican gravedad, altura del salto, frenado, hielo, colisiones a alta velocidad y
-tiempo de gracia del salto (coyote time).
+Las pruebas verifican gravedad, altura del salto, frenado, hielo, colisiones a alta velocidad y tiempo de gracia del salto (coyote time).
 
 ## Estructura del repositorio
 
@@ -177,7 +174,6 @@ RoninDeCeniza/
 - [X] Sierras giratorias (fijas y con riel): movimiento rotacional y colisión círculo contra caja
 - [X] Suelo de hielo (`~`) y plataformas móviles lineales y circulares (arrastre, empuje, momentum al saltar)
 - [X] Suelo de lodo (`=`): se camina a la mitad de velocidad y se salta más bajo (también frena a los zombis)
-- [X] Parallax del nivel 1 (6 capas, `F4` lo activa/desactiva); falta el fondo del nivel 2
 - [ ] Nivel 1 completo y primer jefe
 - [ ] Dash, menús y estados del juego, sonido
 - [ ] Nivel 2 y segundo jefe
@@ -187,4 +183,3 @@ RoninDeCeniza/
 
 - Autor: _Leonardo Rodriguez_
 - Asignatura: E.F.P. Fundamentos Teóricos de Videojuegos. Profesor: Raúl Herrera A.
-- Los recursos gráficos y sonoros de terceros, si se usan, se listarán aquí con su licencia.

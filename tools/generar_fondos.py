@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-OUT = Path(__file__).resolve().parent.parent / "assets" / "images" / "fondos"
+OUT = Path(__file__).resolve().parent.parent / "assets" / "fuentes" / "procedural"   # alternativa; el juego usa assets/images/fondos (tools/importar_fondos.py)
 W, H = 960, 544
 SS = 2                                   # supersampling
 
