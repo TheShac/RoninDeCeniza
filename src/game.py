@@ -281,8 +281,8 @@ class Game:
         self.draw_hearts()
         self.draw_text("A/D mover | W saltar | S agacharse | Shift dash (con W + A/D: en diagonal) | Esc salir", 10, 8)
         if self.player.dead:
-            self.draw_text("Has caido... reiniciando", S.WIDTH // 2 - 90, S.HEIGHT // 2, S.RED)
-        self.draw_text("Clic izq o J tajo | Clic der (hacia el cursor) o K desvio | E shuriken | F1 debug | R reiniciar", 10, 26)
+            self.draw_text("Has caído... reiniciando", S.WIDTH // 2 - 90, S.HEIGHT // 2, S.RED)
+        self.draw_text("Clic izq o J tajo | Clic der (hacia el cursor) o K desvío | E shuriken | F1 debug | R reiniciar", 10, 26)
         if self.level.test_mode:
             self.draw_text("MODO PRUEBAS: 1-2 caminantes | 3-4 corredores | 5-6 arqueros | 7 hinchado", 10, 44, S.RED)
 

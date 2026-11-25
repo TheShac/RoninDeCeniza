@@ -10,38 +10,42 @@ Ingeniería en Computación e Informática, Universidad de Tarapacá (Arica, Chi
 
 ## Acerca del proyecto
 
-*Ronin de Ceniza* es un plataformas de desplazamiento lateral con oleadas de enemigos y jefes finales.
+*Ronin de Ceniza* es un plataformas de desplazamiento lateral con zombis y peligros en el escenario.
 El jugador controla a un ronin que atraviesa una región devastada por una plaga de muertos vivientes. No hay armas de fuego: se combate con la katana, con shuriken y con el **desvío**, una técnica que devuelve los proyectiles enemigos usando álgebra de vectores.
 
 El juego nació de la idea de un run and gun clásico, pero se rediseñó para ser un concepto original:
 cambia la mecánica central (combate de precisión y reflejos en lugar de disparos continuos), los enemigos, el objetivo de cada nivel y el estilo visual (tinta sobre papel).
 
-**Enfoque educativo.** La física del juego es visible. El modo debug (`F1`) muestra hitboxes, vectores de velocidad y la trayectoria parabólica del shuriken, y el tutorial explica en pantalla qué ley física se está aplicando en cada acción.
+**Enfoque educativo.** La física del juego es visible: el modo debug (`F1`) muestra hitboxes, el vector velocidad del Ronin, la dirección del desvío, los estados de los enemigos, el radio de las explosiones y la velocidad angular y tangencial de las sierras.
 
 ## Historia
 
 Hace una generación, el monasterio de Hai-no-Yama encendió en lo alto de la montaña un faro sagrado, cuya luz mantenía en reposo a los muertos del valle. Una noche el faro se apagó. Desde entonces los caídos caminan, y las aldeas arden una tras otra.
 
-El ronin, un samurái sin señor que lleva años vagando por los caminos, regresa al valle y encuentra su antigua aldea en llamas. Entre los muertos reconoce al general bajo cuyo mando sirvió, ahora convertido en una sombra que no descansa. Para detener la plaga, el ronin debe abrirse paso por la aldea hasta el templo de la montaña y volver a encender el faro, enfrentando en el camino a los dos guardianes corrompidos que custodian el valle: el **Samurái Caído** y el **Oni**.
+El ronin, un samurái sin señor que lleva años vagando por los caminos, regresa al valle y encuentra su antigua aldea en llamas. Entre los muertos reconoce al general bajo cuyo mando sirvió, ahora convertido en una sombra que no descansa. Para detener la plaga, el ronin debe abrirse paso por la aldea hasta el templo de la montaña y volver a encender el faro.
 
 ## Características
 
-- Combate con katana: tajo en arco dirigido con el mouse
-- Desvío de proyectiles: refleja flechas y ondas de energía contra los enemigos
-- Shuriken con trayectoria parabólica y vista previa de la puntería
+- Combate con katana: tajo en arco hacia donde mira el Ronin
+- Desvío de proyectiles: refleja flechas contra los enemigos
+- Shuriken con trayectoria parabólica y rotación
 - Dash con impulso e invulnerabilidad breve
-- Cuatro tipos de enemigos con comportamientos distintos, más dos jefes
-- Dos niveles con mecánicas de terreno propias (suelo helado, plataformas en movimiento, sierras)
+- Cuatro tipos de enemigos con comportamientos distintos
+- Mecánicas de terreno: hielo, lodo, plataformas móviles y sierras
+- Escenario temático: tierra, muros de piedra, tejados y tablones atados con cuerdas
 - Niveles definidos en archivos de texto: agregar uno nuevo no requiere modificar el código
 - Protagonista con 12 animaciones (movimiento, agacharse, dash, tajo, desvío, lanzamiento, daño y muerte) generadas con un esqueleto de ángulos
 - Modo debug para visualizar la física en tiempo real
 
 ## Niveles
 
-| Nivel                    | Ambientación        | Elementos                                                          | Jefe            |
-| ------------------------ | -------------------- | ------------------------------------------------------------------ | --------------- |
-| 1. Aldea en llamas       | Noche, humo y niebla | Zombis caminantes, corredores y arqueros                           | Samurái Caído |
-| 2. Templo de la montaña | Nieve y hielo        | Suelo helado, plataformas en movimiento, sierras, zombis hinchados | Oni             |
+| Nivel                   | Ambientación             | Elementos previstos                                              | Estado    |
+| ----------------------- | ------------------------ | ---------------------------------------------------------------- | --------- |
+| Práctica (`nivel1.txt`) | Aldea en llamas          | Todas las mecánicas y enemigos (teclas `1` a `7` para generarlos) | Hecho     |
+| 1. Aldea en llamas      | Atardecer, humo y fuego  | Zombis caminantes, corredores y arqueros                          | Pendiente |
+| 2. Templo de la montaña | Nieve y hielo            | Suelo helado, plataformas en movimiento, sierras, zombis hinchados | Pendiente |
+
+Los jefes (Samurái Caído y Oni) quedan como contenido **opcional**: el enunciado no los exige.
 
 ## Controles
 
@@ -75,8 +79,8 @@ Notas sobre los controles:
 | Leyes de movimiento   | Gravedad, salto, aceleración, fricción e inercia (`player.py`, `physics.py`); embestida del corredor con aceleración constante (`enemy.py`)    | Implementado              |
 | Colisiones            | Cajas AABB resueltas por eje con subpasos (`physics.py`)                                                                                              | Implementado              |
 | Álgebra de vectores  | `Vector2` para posición y velocidad; producto punto en el arco del tajo, knockback; reflexión de las flechas en el desvío (`v' = v − 2(v·n)n`) | Implementado              |
-| Movimiento rotacional | Arco del tajo, shuriken giratorio, sierras                                                                                                              | En curso (shuriken hecho) |
-| Tiro parabólico      | Shuriken y rocas del Oni                                                                                                                                | En curso (shuriken hecho) |
+| Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`) y plataformas circulares | Implementado |
+| Tiro parabólico      | Shuriken | Implementado |
 | Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle)                                                                                  | Hecho (nivel 1)           |
 
 ## Tecnologías
@@ -84,7 +88,7 @@ Notas sobre los controles:
 - Python 3.11 o superior
 - [pygame-ce](https://pyga.me/) (versión comunitaria de pygame)
 - Visual Studio Code
-- Pillow (opcional, solo para regenerar los sprites con `tools/`)
+- Pillow (opcional, solo para regenerar sprites, fondos y piezas del escenario con `tools/`)
 - Niveles en texto plano (`levels/*.txt`)
 
 ## Instalación y ejecución
@@ -141,14 +145,16 @@ Las pruebas verifican gravedad, altura del salto, frenado, hielo, colisiones a a
 
 ```
 RoninDeCeniza/
-  src/          código fuente (main, game, config, controls, player, enemy, hazard, combat, projectile, animation, level, camera, physics, settings)
-  tests/        pruebas de la física, las animaciones, el combate y los enemigos
-  tools/        generadores de sprites (Ronin y zombis) y galería de animaciones
+  src/          código fuente (main, game, config, controls, player, enemy, hazard, combat, projectile,
+                animation, level, tiles, moving_platform, parallax, camera, physics, settings)
+  tests/        pruebas automáticas
+  tools/        generadores de sprites y piezas del escenario, importador de fondos y galería
   levels/       mapas de los niveles (.txt)
   assets/
-    images/     sprites: ronin/ y zombi/<tipo>/ (caminante, corredor, arquero, hinchado), una hoja por animación
+    images/     ronin/, zombi/<tipo>/, fondos/ (parallax) y tiles/<tema>/ (escenario)
+    fuentes/    imágenes originales de los fondos
     sounds/     efectos y música
-  docs/         documentación de diseño (protagonista y enemigos)
+  docs/         documentación de diseño
   requirements.txt
 ```
 
@@ -157,7 +163,9 @@ RoninDeCeniza/
 | Documento                                         | Contenido                                              |
 | ------------------------------------------------- | ------------------------------------------------------ |
 | [docs/01_protagonista.md](docs/01_protagonista.md) | El Ronin: atributos, movimiento, habilidades y estados |
-| [docs/02_enemigos.md](docs/02_enemigos.md)         | Enemigos, peligros del escenario y jefes               |
+| [docs/02_enemigos.md](docs/02_enemigos.md)         | Enemigos, peligros del escenario y jefes (opcionales) |
+| [docs/03_parallax.md](docs/03_parallax.md)         | Fondo con parallax y perspectiva                      |
+| [docs/04_plataformas.md](docs/04_plataformas.md)   | Piezas del escenario y plataformas                    |
 
 ## Estado del desarrollo
 
@@ -174,12 +182,17 @@ RoninDeCeniza/
 - [X] Sierras giratorias (fijas y con riel): movimiento rotacional y colisión círculo contra caja
 - [X] Suelo de hielo (`~`) y plataformas móviles lineales y circulares (arrastre, empuje, momentum al saltar)
 - [X] Suelo de lodo (`=`): se camina a la mitad de velocidad y se salta más bajo (también frena a los zombis)
-- [ ] Nivel 1 completo y primer jefe
-- [ ] Dash, menús y estados del juego, sonido
-- [ ] Nivel 2 y segundo jefe
-- [ ] Pruebas finales, manual de usuario y presentación
+- [X] Fondo con parallax del nivel 1 y plataformas con la temática de la aldea
+- [ ] Meta de nivel, menú, pausa, victoria y derrota
+- [ ] Nivel 1
+- [ ] Nivel 2 con su fondo y su tema visual
+- [ ] Corrección de errores y sonido
+- [ ] Informe de desarrollo, manual de usuario y presentación
+- [ ] Opcional: jefes
 
 ## Créditos y licencias
 
 - Autor: _Leonardo Rodriguez_
 - Asignatura: E.F.P. Fundamentos Teóricos de Videojuegos. Profesor: Raúl Herrera A.
+- Fondos de la aldea: generados con Gemini (ver [docs/prompt_gemini_fondos.md](docs/prompt_gemini_fondos.md)) y procesados con `tools/importar_fondos.py`.
+- Sprites de personajes y piezas del escenario: generados con los scripts de `tools/`.

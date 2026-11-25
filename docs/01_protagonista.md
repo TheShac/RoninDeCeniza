@@ -11,7 +11,7 @@ tiempo de reacción (desvío), el posicionamiento (dash y saltos) y la puntería
 | Atributo | Valor |
 |---|---|
 | Vida | 5 corazones |
-| Munición de shuriken | 10 (se recogen más en los niveles) |
+| Shuriken | Sin límite de munición |
 | Hitbox | 24 x 58 px (40 px de alto al agacharse) |
 | Daño del tajo | 1 |
 
@@ -29,7 +29,7 @@ Todo el movimiento usa delta time (`dt`, en segundos), de modo que la velocidad 
 | Salto variable | Soltar el botón en ascenso multiplica la velocidad vertical por 0,45 | `JUMP_CUT` |
 | Coyote time | Se puede saltar hasta 0,10 s después de dejar un borde | `COYOTE_TIME` |
 | Jump buffer | Un salto pedido hasta 0,12 s antes de aterrizar se ejecuta al tocar el suelo | `JUMP_BUFFER` |
-| Hielo | `grip` del nivel multiplica aceleración y fricción del suelo (0,15 en hielo) | parámetro `;grip=` del nivel |
+| Hielo | Sobre los bloques `~` la aceleración y la fricción se multiplican por 0,10 | `ICE_GRIP` (`;grip=` ajusta todo el nivel) |
 
 Cálculos de referencia:
 - Altura máxima del salto: `h = v² / (2g) = 780² / (2 * 2200) ≈ 138 px` (unos 4,3 bloques).
@@ -38,31 +38,29 @@ Cálculos de referencia:
 
 ## Habilidades
 
-Estado: implementados el movimiento, agacharse, el dash y el shuriken (con su trayectoria). El tajo ya hiere a los enemigos. El desvío ya devuelve las flechas del arquero hacia el cursor.
+Estado: implementados el movimiento, agacharse, el dash, el tajo, el desvío y el shuriken.
 
-### Tajo (clic izquierdo)
-- La katana barre un arco de 120° centrado en la dirección del mouse.
-- Duración 0,2 s, es decir, una velocidad angular de 600°/s. Recarga de 0,35 s.
-- Golpea a un enemigo si su centro está dentro del radio (80 px) y su ángulo respecto del jugador cae dentro del arco que ya recorrió la hoja.
-- Física: movimiento rotacional y ángulos entre vectores (`atan2`).
+### Tajo (clic izquierdo o J)
+- La katana barre un sector de 120° y 64 px hacia donde mira el Ronin (el mouse no lo cambia).
+- La acción dura 0,30 s y hiere entre los 0,06 s y los 0,22 s, una sola vez por enemigo.
+- Golpea si el punto de la caja del enemigo más cercano al hombro está dentro del alcance y cumple `v · f >= |v| · cos(60°)`.
+- Física: álgebra de vectores (distancia y producto punto).
 
 ### Desvío (clic derecho o K)
 - Abre una ventana de 0,2 s (de los 0,05 s a los 0,25 s del movimiento) en la que las flechas que tocan la hoja, una caja de 48 x 56 px delante del Ronin, rebotan.
 - **Dirección de salida.** Con el **clic derecho** la flecha sale hacia el cursor. Con la tecla **`K`** sale hacia la dirección de las teclas WASD que se mantengan (8 direcciones: por ejemplo `K` + `W` la manda hacia arriba y `K` + `D` hacia la derecha); si no se mantiene ninguna, sale hacia donde mira el Ronin, o sea de vuelta hacia quien disparó. En ningún caso el desvío gira al Ronin: solo cambia hacia dónde sale la flecha. Si se pulsa `W` junto con `K`, no cuenta como salto.
 - Cálculo (álgebra de vectores): sea `v` la velocidad de la flecha y `a` la dirección unitaria apuntada. Para que la flecha salga hacia `a`, la hoja debe tener la normal `n = (|v|·a − v) / ‖|v|·a − v‖`. Después se aplica la **ley de reflexión** `v' = v − 2 (v · n) n`, que conserva el módulo, y se multiplica por 1,25. Si la flecha ya iba hacia donde se apunta, la hoja queda de canto y solo la acelera.
 - Si el desvío no toca ninguna flecha, queda **inutilizable 0,6 s**.
-- La flecha devuelta deja de herir al Ronin, hiere a los enemigos que toque (2 de daño) y es la única forma de herir seriamente al Samurái Caído.
+- La flecha devuelta deja de herir al Ronin, hiere a los enemigos que toque (2 de daño) y sería la forma principal de dañar al Samurái Caído (jefe opcional).
 - Durante el dash el Ronin es invulnerable y las flechas lo atraviesan. Con el desvío no hay invulnerabilidad: si la flecha llega fuera de la ventana o de la hoja, hiere.
 - Física: álgebra de vectores (producto punto, normalización, reflexión).
 
 ### Shuriken (E)
-- **Versión actual:** al pulsar E sale en línea recta hacia donde mira el Ronin (con una leve subida inicial de 60 px/s) y cae por gravedad (600 px/s²). Aún sin munición, sin apuntar con el mouse y sin daño.
-- **Versión planificada** (lo que sigue es el diseño completo):
-- Al mantener la tecla se dibuja la trayectoria punteada hacia el mouse; al soltar, se lanza.
-- Velocidad de lanzamiento 700 px/s. Gira a 720°/s.
-- Trayectoria: `x = x0 + vx t`, `y = y0 + vy t + ½ g t²`. La vista previa muestrea la misma fórmula.
-- Daño 1. Consume 1 de munición.
-- Física: tiro parabólico y descomposición de la velocidad en componentes.
+- Al pulsar `E` sale de la mano a los 0,15 s, hacia donde mira el Ronin.
+- Velocidad horizontal 700 px/s, subida inicial 60 px/s y gravedad propia de 600 px/s². Gira a 720°/s.
+- Trayectoria: `x = x0 + vx t`, `y = y0 + vy t + ½ g t²`.
+- Hace 1 de daño y se clava en los bloques. Sin límite de munición.
+- Física: tiro parabólico y rotación de vértices.
 
 ### Dash (Shift)
 - Impulso horizontal de 650 px/s durante 0,15 s, con invulnerabilidad en ese lapso.
@@ -76,7 +74,7 @@ Estado: implementados el movimiento, agacharse, el dash y el shuriken (con su tr
 ### Daño y vida
 - Cada golpe quita 1 corazón y empuja al jugador (knockback) en dirección opuesta al atacante.
 - Tras recibir daño, 1 s de invulnerabilidad con parpadeo.
-- Con 0 corazones, el nivel se reinicia desde el último checkpoint.
+- Con 0 corazones, el nivel se reinicia desde el principio (sin checkpoints por ahora).
 
 ## Diseño visual y animaciones
 
@@ -143,9 +141,9 @@ de 96 x 96 px, con los pies en la fila 90. Para regenerar los actuales: `pip ins
 | Mouse | Solo apunta el desvío (con el clic derecho). Nunca gira al Ronin ni cambia el tajo o el shuriken |
 | Clic izquierdo | Tajo |
 | Clic derecho | Desvío |
-| E (mantener y soltar) | Shuriken |
+| E | Shuriken |
 | Shift | Dash (con W + A/D, en diagonal hacia arriba) |
-| Esc / P | Pausa |
+| Esc | Salir (la pausa está pendiente) |
 | R | Reiniciar nivel |
 | F1 | Modo debug |
 
@@ -162,7 +160,7 @@ Quieto <-> Corriendo
    +--> Desviando (parry)     --> vuelve al estado anterior (con recarga si falló)
    +--> Dash                  --> Corriendo / Cayendo
    +--> Herido (knockback)    --> Quieto / Cayendo
-   +--> Muerto                --> reinicio desde checkpoint
+   +--> Muerto                --> reinicio del nivel
 ```
 
 ## Estado de implementación
@@ -174,9 +172,9 @@ Quieto <-> Corriendo
 | Agacharse y avanzar agachado (hitbox reducida, velocidad al 40 % y animación propia) | Hecho |
 | Dash (impulso, inercia, recarga de 1 s e invulnerabilidad) | Hecho |
 | Diseño visual y las 12 animaciones | Hecho |
-| Recibir daño y morir (animación y knockback) | Hecho; falta conectarlo a los enemigos |
+| Recibir daño y morir (animación y knockback) | Hecho |
 | Tajo | Hecho: arco de 120° y 64 px, hiere durante 0,16 s y una vez por enemigo (producto punto) |
 | Desvío | Hecho: ventana de 0,2 s, reflexión de vectores hacia el cursor, +25 % de velocidad y bloqueo de 0,6 s si falla |
-| Shuriken | Hecho: sale de la mano a los 0,15 s, 700 px/s, tiro parabólico, gira a 720°/s y se clava en el mapa; falta que dañe enemigos |
+| Shuriken | Hecho: sale de la mano a los 0,15 s, 700 px/s, tiro parabólico, gira a 720°/s, hace 1 de daño y se clava en el mapa |
 | Vida en corazones (5), invulnerabilidad de 1 s tras un golpe y reinicio al morir | Hecho |
 | Checkpoints | Pendiente |

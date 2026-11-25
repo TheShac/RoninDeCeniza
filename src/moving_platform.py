@@ -73,7 +73,7 @@ class MovingPlatform:
         self.rect.topleft = self._topleft()
 
     # ------------------------------------------------------------------ dibujo
-    def draw(self, surface, camera, debug=False):
+    def draw(self, surface, camera, debug=False, tileset=None):
         r = self.rect
         x, y = r.x - camera.x, r.y - camera.y
         sw, sh = surface.get_size()
@@ -89,13 +89,27 @@ class MovingPlatform:
                 pygame.draw.circle(surface, S.GREY, (round(end[0]), round(end[1])), 3)
         if x + r.w < 0 or x > sw or y + r.h < 0 or y > sh:
             return
-        pygame.draw.rect(surface, S.WOOD, (round(x), round(y), r.w, r.h))
-        for px in range(16, r.w, 16):                     # junta entre tablas
-            pygame.draw.line(surface, S.INK, (round(x + px), round(y)), (round(x + px), round(y + r.h - 1)), 1)
-        pygame.draw.rect(surface, S.INK, (round(x), round(y), r.w, r.h), 2)
+        if tileset:
+            self._draw_planks(surface, round(x), round(y), tileset)
+        else:
+            pygame.draw.rect(surface, S.WOOD, (round(x), round(y), r.w, r.h))
+            for px in range(16, r.w, 16):                 # junta entre tablas
+                pygame.draw.line(surface, S.INK, (round(x + px), round(y)), (round(x + px), round(y + r.h - 1)), 1)
+            pygame.draw.rect(surface, S.INK, (round(x), round(y), r.w, r.h), 2)
         if debug:
             pygame.draw.line(surface, S.GREEN, (round(x + r.w / 2), round(y)),
                              (round(x + r.w / 2 + self.vel.x * 0.3), round(y + self.vel.y * 0.3)), 2)
+
+    def _draw_planks(self, surface, x, y, tileset):
+        """Tablones atados con cuerdas: extremo, tramos centrales y extremo. El último se recorta al ancho exacto."""
+        width = self.rect.w
+        if width <= S.TILE:
+            surface.blit(tileset["tabla_solo"], (x, y), (0, 0, width, self.h))
+            return
+        for off in range(0, width - S.TILE, S.TILE):
+            name = "tabla_izq" if off == 0 else "tabla_centro"
+            surface.blit(tileset[name], (x + off, y), (0, 0, min(S.TILE, width - S.TILE - off), self.h))
+        surface.blit(tileset["tabla_der"], (x + width - S.TILE, y))
 
 
 # ---------------------------------------------------------------------- interacción con quienes están cerca

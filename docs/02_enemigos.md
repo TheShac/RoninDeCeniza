@@ -96,7 +96,6 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 | Sierras giratorias | Giran en su sitio y dañan al contacto (colisión círculo contra caja) | Movimiento rotacional | 1 y 2 |
 | Plataformas móviles | Se desplazan en línea recta (ida y vuelta) o en círculo: `pos = centro + r (cos θ, sin θ)`, con `θ = ω t` | Movimiento uniforme y circular uniforme, sistemas de referencia | 2 |
 | Suelo de hielo | `grip` multiplicado por `ICE_GRIP` (0,10): cuesta arrancar y frenar | Fricción e inercia | 2 |
-
 | Suelo de lodo | Velocidad máxima ×0,50 y rapidez de salto ×0,75 | Altura de salto `h = v²/2g` (≈ 56 % de la normal) | 1 y 2 |
 
 ### Plataformas móviles y hielo (hecho)
@@ -117,7 +116,9 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 - Parámetros en `settings.py`: `SAW_RADIUS`, `SAW_HIT_SCALE`, `SAW_OMEGA`, `SAW_TEETH`, `SAW_PATH_SPEED`, `SAW_DAMAGE`. El código está en `src/hazard.py` (clase `Saw`) y `resolve_hazards` en `src/combat.py`.
 - Por ahora solo hiere al Ronin (no a los zombis ni a los proyectiles).
 
-## Jefes
+## Jefes (opcionales, sin implementar)
+
+El enunciado no los exige: solo se harán si queda tiempo después de los dos niveles y los documentos.
 
 ### Samurái Caído (nivel 1, vida 10)
 El antiguo general del ronin, convertido en un muerto viviente.
@@ -136,7 +137,7 @@ Un demonio que custodia el templo y el faro.
 
 ## Botín (propuesta)
 
-Los enemigos pueden soltar corazones o shuriken (aprox. 20 %). Los jefes sueltan un checkpoint.
+Sin implementar. Los enemigos podrían soltar corazones (aprox. 20 %).
 
 ## Estado de implementación
 
@@ -149,5 +150,5 @@ Los enemigos pueden soltar corazones o shuriken (aprox. 20 %). Los jefes sueltan
 | Zombi hinchado (sumo) y explosión radial | Hecho |
 | Sierras giratorias (fijas y con riel) | Hecho |
 | Plataformas móviles y suelo de hielo | Hecho |
-| Samurái Caído (jefe) | Pendiente |
-| Oni | Pendiente |
+| Samurái Caído (jefe) | Opcional |
+| Oni | Opcional |

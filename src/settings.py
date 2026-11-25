@@ -24,6 +24,7 @@ ICE_LINE = (232, 244, 250)
 WOOD = (150, 118, 74)
 MUD = (92, 70, 48)
 MUD_DARK = (58, 42, 30)
+EARTH_SHADOW = (30, 22, 22)   # interior de las zanjas en los niveles con tema
 
 # --- Física del jugador ---
 GRAVITY = 2200.0          # px/s^2 (se puede cambiar por nivel)

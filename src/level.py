@@ -12,15 +12,17 @@ Formato de levels/*.txt:
       ;plataforma=circular,col,fila,ancho,radio[,omega]                         (gira alrededor del centro de la casilla;
                                                                                radio en casillas, omega en rad/s)
   - ;fondo=aldea  fondo con parallax (capas en assets/images/fondos; ver src/parallax.py)
+  - ;tema=aldea  piezas dibujadas para los bloques y plataformas (ver src/tiles.py); sin tema se ven lisos
   - ;letrero=col,fila,texto  rótulo de ayuda que se dibuja en el mundo (solo en el modo pruebas)
   - 'O' sierra giratoria fija (centrada en la casilla). Una sierra con riel: ;sierra=col,fila,recorrido_x,recorrido_y[,velocidad[,radio]]
 Agregar un nivel nuevo = agregar un .txt, sin tocar el código.
 """
 import pygame
 
+import tiles
 from moving_platform import MovingPlatform, step as platform_step
 from settings import (TILE, GRAVITY, PLAYER_SIZE, PAPER, INK, SAW_RADIUS, SAW_PATH_SPEED, ICE_GRIP, ICE, ICE_LINE, MUD, MUD_DARK,
-                      PLATFORM_H, PLATFORM_SPEED, PLATFORM_OMEGA)
+                      PLATFORM_H, PLATFORM_SPEED, PLATFORM_OMEGA, EARTH_SHADOW)
 
 
 ENEMY_CHARS = {                       # letra -> (tipo, variante)
@@ -41,6 +43,8 @@ class Level:
         self.grip = 1.0           # 1.0 suelo normal, valores bajos = hielo (poca fricción)
         self.solids = []
         self.background = None    # nombre del fondo con parallax (;fondo=aldea)
+        self.theme = None         # tema visual de los bloques (;tema=aldea)
+        self._tileset = False     # piezas cargadas; False = todavía no se intentó
         self.test_mode = False    # ;modo=pruebas habilita las teclas 1 y 2 para generar zombis
         self.spawn = (TILE, TILE)
         self.enemy_spawns = []    # (tipo, variante, x de los pies, y de los pies)
@@ -81,6 +85,9 @@ class Level:
 
         self.width = max((len(row) for row in rows), default=0) * TILE
         self.height = len(rows) * TILE
+        cells = {(c, r): ch for r, row in enumerate(rows) for c, ch in enumerate(row) if ch in "#~="}
+        self.tile_map = tiles.classify(cells, len(rows))          # solo apariencia: qué pieza lleva cada bloque
+        self.floor_y = tiles.ground_row(cells, len(rows)) * TILE  # altura de la superficie del suelo
         # Las plataformas móviles comparten la lista `solids` (sus rectángulos se mueven en el lugar), así toda la
         # física (jugador, enemigos, proyectiles) las trata como bloques. `static_count` separa los bloques fijos.
         self.static_count = len(self.solids)
@@ -182,12 +189,21 @@ class Level:
                 print(f"Aviso: letrero ignorado ({value!r})")
         elif key == "fondo":
             self.background = value or None
+        elif key == "tema":
+            self.theme = value or None
         elif key == "modo":
             self.test_mode = value == "pruebas"
         elif key == "nombre":
             self.name = value
 
     def draw(self, surface, camera, debug=False):
+        if self.theme and self._tileset is False:                # se carga al dibujar: ya hay ventana abierta
+            self._tileset = tiles.load_tileset(self.theme)
+        if self._tileset:
+            self._draw_themed(surface, camera, self._tileset)
+            for p in self.platforms:
+                p.draw(surface, camera, debug, self._tileset)
+            return
         sw, sh = surface.get_size()
         ice_ids = {id(b) for b in self.ice}
         mud_ids = {id(b) for b in self.mud}
@@ -208,3 +224,23 @@ class Level:
                 pygame.draw.rect(surface, INK, (int(x), int(y), r.w, r.h))
         for p in self.platforms:
             p.draw(surface, camera, debug)
+
+    def _draw_themed(self, surface, camera, tileset):
+        """Bloques fijos con las piezas del tema. Solo se dibujan las casillas visibles."""
+        sw, sh = surface.get_size()
+        top = round(self.floor_y - camera.y)
+        if top < sh:                                              # fondo oscuro de las zanjas, bajo el nivel del suelo
+            surface.fill(EARTH_SHADOW, (0, top, sw, sh - top))
+        first_c, first_r = int(camera.x // TILE), int(camera.y // TILE)
+        for r in range(first_r, first_r + sh // TILE + 2):
+            for c in range(first_c, first_c + sw // TILE + 2):
+                tile = self.tile_map.get((c, r))
+                if tile is None:
+                    continue
+                piece, variant, left, right = tile
+                at = (round(c * TILE - camera.x), round(r * TILE - camera.y))
+                surface.blit(tileset[piece][variant], at)
+                if left:
+                    surface.blit(tileset["borde_izq"][0], at)
+                if right:
+                    surface.blit(tileset["borde_der"][0], at)
