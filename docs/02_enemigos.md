@@ -116,18 +116,13 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 - Parámetros en `settings.py`: `SAW_RADIUS`, `SAW_HIT_SCALE`, `SAW_OMEGA`, `SAW_TEETH`, `SAW_PATH_SPEED`, `SAW_DAMAGE`. El código está en `src/hazard.py` (clase `Saw`) y `resolve_hazards` en `src/combat.py`.
 - Por ahora solo hiere al Ronin (no a los zombis ni a los proyectiles).
 
-## Jefes (sin implementar)
+## Jefes
 
-El Samurái Caído cerrará el nivel 1, en el templo, tras cruzar el torii. El Oni está por decidir. El enunciado no exige jefes.
+El enunciado no exige jefes. El **Samurái Caído** cierra el nivel 1 y está implementado: ataques, fases y física en
+[07_jefe.md](07_jefe.md). El Oni del nivel 2 es solo una propuesta, sin implementar; por ahora ese nivel termina en
+el torii.
 
-### Samurái Caído (nivel 1, vida 10)
-El antiguo general del ronin, convertido en un muerto viviente.
-
-- **Carga:** corre en línea recta hacia el jugador hasta 500 px/s y queda aturdido 1,5 s al terminar. Es la ventana para el tajo directo (1 de daño).
-- **Onda de energía:** lanza un proyectil a 380 px/s cada 3 s. Solo el proyectil devuelto con el desvío le hace daño grande (3). Así el jefe enseña la mecánica central.
-- **Fase 2 (menos de la mitad de vida):** carga más rápida y lanza dos ondas en abanico (±15°).
-
-### Oni (nivel 2, vida 15)
+### Oni (propuesta para el nivel 2, vida 15)
 Un demonio que custodia el templo y el faro.
 
 - **Salto:** salta en parábola hacia donde está el jugador. La velocidad inicial se calcula con las ecuaciones del tiro parabólico para caer sobre el punto objetivo.

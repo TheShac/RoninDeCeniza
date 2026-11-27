@@ -7,7 +7,7 @@ LEVELS_DIR = BASE_DIR / "levels"
 SPRITES_DIR = BASE_DIR / "assets" / "images"
 
 # --- Niveles del menú principal: (nombre que se muestra, archivo en levels/) ---
-LEVELS = (("Tutorial", "tutorial.txt"), ("Nivel 1", "nivel1.txt"), ("Práctica", "practica.txt"))
+LEVELS = (("Tutorial", "tutorial.txt"), ("Nivel 1", "nivel1.txt"), ("Nivel 2", "nivel2.txt"), ("Práctica", "practica.txt"))
 
 # --- Ventana ---
 WIDTH, HEIGHT = 960, 544
@@ -28,6 +28,7 @@ WOOD = (150, 118, 74)
 MUD = (92, 70, 48)
 MUD_DARK = (58, 42, 30)
 EARTH_SHADOW = (30, 22, 22)   # interior de las zanjas en los niveles con tema
+THEME_SHADOW = {"nieve": (30, 38, 60)}     # los temas que usan otro color en las zanjas
 
 # --- Meta del nivel: torii ---
 GOAL_HALF_WIDTH = 12         # px a cada lado del centro del torii: al cruzar esa franja se llega a la meta

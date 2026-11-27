@@ -1,4 +1,4 @@
-"""Pruebas de los mapas del menú (tutorial, nivel 1 y práctica): carga, letreros, recorrido y obstáculos."""
+"""Pruebas de los mapas del menú (tutorial, niveles 1 y 2 y práctica): carga, letreros, recorrido y obstáculos."""
 import contextlib
 import io
 import sys
@@ -48,8 +48,8 @@ def alcance_en_plano(cuadro_del_dash=None):
 
 
 class TestMapasDelMenu(unittest.TestCase):
-    def test_el_menu_ofrece_tutorial_nivel_1_y_practica(self):
-        self.assertEqual([nombre for nombre, _ in S.LEVELS], ["Tutorial", "Nivel 1", "Práctica"])
+    def test_el_menu_ofrece_tutorial_los_dos_niveles_y_practica(self):
+        self.assertEqual([nombre for nombre, _ in S.LEVELS], ["Tutorial", "Nivel 1", "Nivel 2", "Práctica"])
         for _, archivo in S.LEVELS:
             self.assertTrue((S.LEVELS_DIR / archivo).is_file(), archivo)
 
@@ -62,10 +62,10 @@ class TestMapasDelMenu(unittest.TestCase):
             self.assertIsNotNone(nivel.goal, archivo)
 
     def test_solo_la_practica_es_modo_pruebas(self):
-        self.assertEqual([cargar(a)[0].test_mode for _, a in S.LEVELS], [False, False, True])
+        self.assertEqual([cargar(a)[0].test_mode for _, a in S.LEVELS], [False, False, False, True])
 
     def test_solo_el_tutorial_oculta_los_controles_en_pantalla(self):
-        self.assertEqual([cargar(a)[0].show_help for _, a in S.LEVELS], [False, True, True])
+        self.assertEqual([cargar(a)[0].show_help for _, a in S.LEVELS], [False, True, True, True])
 
     def test_el_tutorial_explica_cada_control_en_orden(self):
         letreros = [texto for _, _, texto in sorted(cargar("tutorial.txt")[0].signs)]
@@ -110,6 +110,35 @@ class TestObstaculosDelTutorial(unittest.TestCase):
         self.assertGreater(5 * S.TILE, S.JUMP_SPEED ** 2 / (2 * S.GRAVITY))     # más alto que el salto
         self.assertTrue(all(hay_bloque(self.nivel, 112, fila) for fila in range(10, 15)))
         self.assertTrue(buscar(self.nivel, hasta_x=120 * S.TILE, inicio=(102 * S.TILE, 15 * S.TILE - 58))[0])
+
+
+class TestNivel2(unittest.TestCase):
+    """La montaña: nieve y hielo, plataformas en movimiento, sierras e hinchados; sin jefe."""
+
+    def setUp(self):
+        self.nivel = cargar("nivel2.txt")[0]
+
+    def test_usa_el_tema_y_el_fondo_de_nieve(self):
+        n = self.nivel
+        self.assertEqual((n.theme, n.background, n.zone[0], n.arena), ("nieve", "nieve", "cumbre", None))
+
+    def test_reune_las_mecanicas_de_la_montana(self):
+        n = self.nivel
+        self.assertGreaterEqual(len(n.ice), 30)
+        self.assertGreaterEqual(len(n.mud), 10)                       # nieve blanda: la misma física del lodo
+        self.assertEqual(sorted({p.kind for p in n.platforms}), ["circular", "linear"])
+        self.assertTrue(any(p.path[1] < 0 for p in n.platforms))      # un elevador
+        self.assertGreaterEqual(len(n.saw_specs), 3)
+        self.assertGreaterEqual(sum(e[0] == "hinchado" for e in n.enemy_spawns), 2)
+
+    def test_las_plataformas_bastan_sin_usar_el_dash(self):
+        self.assertTrue(buscar(self.nivel, sin=("dash", "diagonal"))[0])
+
+    def test_sin_las_plataformas_y_sin_dash_no_se_pasa(self):
+        self.nivel.platforms = []
+        llego, x, _ = buscar(self.nivel, sin=("dash", "diagonal"), limite=8000, alturas=(0.5,))
+        self.assertFalse(llego)
+        self.assertLess(x, 106 * S.TILE)                              # no se cruza la primera zanja
 
 
 if __name__ == "__main__":

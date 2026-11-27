@@ -26,4 +26,9 @@ El borde superior de cada pieza marca dónde se pisa. Las zanjas se rellenan con
 `python tools/generar_tiles.py --preview` (necesita Pillow) crea los PNG en `assets/images/tiles/aldea/` y la vista
 previa. Para usar dibujos propios basta reemplazar los PNG respetando el tamaño y la cantidad de variantes.
 
-Un nivel sin `;tema=` se dibuja con los bloques lisos. El tema visual del nivel 2 está pendiente.
+Un nivel sin `;tema=` se dibuja con los bloques lisos.
+
+## Tema nieve
+
+El nivel 2 usa `;tema=nieve` (`python tools/generar_tiles_nieve.py`, piezas en `assets/images/tiles/nieve/`). Las
+mismas reglas de clasificación, con roca y muros nevados; `~` es hielo azul y `=` nieve blanda (frena igual que el lodo).

@@ -1,0 +1,52 @@
+# Nivel 2: Templo de la montaña
+
+El Ronin sube de noche hasta el monasterio, donde está el faro sagrado. Es el nivel difícil: el peligro principal ya no
+son los enemigos solos, sino el **terreno en movimiento** y el suelo que cambia cómo se controla al Ronin. Por ahora
+no tiene jefe: se gana al cruzar el torii junto al faro.
+
+## Recorrido (`levels/nivel2.txt`, 240 casillas)
+
+| Columnas | Contenido |
+|---|---|
+| 1–42 | Hielo sin peligro y después con un caminante |
+| 43–68 | Terrazas de piedra con arquero; hielo antes de un vacío de 4 casillas |
+| 69–92 | Nieve blanda y un corredor |
+| 93–113 | Zanja de 12 casillas con plataforma de ida y vuelta, y un elevador de 7 casillas |
+| 114–133 | Repisa alta con arquero y bajada en escalones |
+| 134–158 | Sierras: una fija, una que sube y baja y una que recorre el hielo |
+| 159–180 | Dos plataformas giratorias en sentidos opuestos, con un pilar de descanso entre ellas |
+| 181–197 | Hinchado entre dos caminantes sobre el hielo |
+| 198–210 | Última terraza con arquero y salto de 5 casillas |
+| 211–239 | Guardia del templo (hinchado y corredor) y torii junto al faro (columna 228) |
+
+Desde la columna 204 aparece el faro en el fondo (`;zona=cumbre,204`).
+
+## Física que se ve
+
+| Elemento | Concepto | Valores |
+|---|---|---|
+| Hielo (`~`) | Aceleración y fricción reducidas (agarre ×0,10) | Frenar desde 300 px/s: `d = v²/2a` ≈ 205 px (≈ 6 casillas); en suelo normal, ≈ 20 px |
+| Nieve blanda (`=`) | Rapidez máxima ×0,50 y de despegue ×0,75 | Altura de salto `h = v²/2g`: 56 % de la normal |
+| Plataforma de ida y vuelta | MRU con onda triangular | 70 px/s; recorre 288 px: período 8,2 s |
+| Elevador | MRU vertical; al saltar se conserva su velocidad | 70 px/s; sube 224 px: período 6,4 s |
+| Plataformas giratorias | Movimiento circular uniforme, `v = ω·r` | `ω = ±0,8 rad/s`, `r = 80 px`: 64 px/s, período 7,9 s |
+| Sierras | Rotación y colisión círculo contra caja | `ω = 18 rad/s`; los rieles van a 80 y 90 px/s |
+
+La nieve blanda usa la misma física que el lodo del nivel de práctica; cambia solo el dibujo (lo decide el tema).
+
+## Apariencia
+
+- `;tema=nieve`: piezas en `assets/images/tiles/nieve/` (`python tools/generar_tiles_nieve.py`). Roca y muros con nieve
+  encima, tejados nevados, hielo azul brillante, nieve blanda en montículos y tablones nevados.
+- `;fondo=nieve` y `;zona=cumbre`: cinco capas con parallax (cielo con luna, dos cordilleras, monasterio y pinos) más
+  el faro. Las seis imágenes son de Gemini. `tools/generar_fondo_nieve.py` dibuja una versión provisional solo de las
+  capas que no tengan su imagen. En la cumbre, los pinos dejan un claro anclado delante del faro.
+- Para usar imágenes de Gemini ([09_prompts_gemini_nieve.md](09_prompts_gemini_nieve.md)): guardarlas en
+  `assets/fuentes/gemini/` y ejecutar `python tools/importar_fondos.py`. Cada imagen reemplaza solo su capa; pueden
+  llegar de a una.
+
+## Comprobaciones
+
+`tests/test_niveles.py` busca con la física real (sin enemigos) un camino hasta el torii, comprueba que las plataformas
+bastan sin usar el dash y que sin ellas y sin dash no se cruza la primera zanja. Con dash se pueden saltar algunos
+tramos: es un atajo para quien lo domine. La dificultad con enemigos hay que ajustarla jugando.

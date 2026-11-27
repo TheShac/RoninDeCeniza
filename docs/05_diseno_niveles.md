@@ -18,6 +18,7 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 |---|---|---|---|
 | Tutorial | `levels/tutorial.txt` | 196 casillas | Enseña los controles; no cuenta como nivel |
 | Nivel 1: Aldea en llamas | `levels/nivel1.txt` | 242 casillas | Primer nivel |
+| Nivel 2: Templo de la montaña | `levels/nivel2.txt` | 240 casillas | Segundo nivel, por ahora sin jefe ([08_nivel2.md](08_nivel2.md)) |
 | Práctica | `levels/practica.txt` | 256 casillas | Modo pruebas con todas las mecánicas |
 
 ### Tutorial

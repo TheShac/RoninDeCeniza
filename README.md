@@ -45,13 +45,14 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 | ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Tutorial (`tutorial.txt`)                | Aldea en llamas         | Enseña un control a la vez con letreros: mover, saltar, agacharse, los dos dash y el combate | Hecho                                                     |
 | Nivel 1: Aldea en llamas (`nivel1.txt`)  | Atardecer, humo y fuego | Caminantes, corredores, arqueros, hinchado, vacíos, una sierra y una plataforma móvil        | Jugable de principio a fin, con jefe                         |
-| Nivel 2: Templo de la montaña            | Nieve y hielo           | Suelo helado, plataformas en movimiento, sierras, zombis hinchados                          | Pendiente                                                 |
+| Nivel 2: Templo de la montaña (`nivel2.txt`) | Nieve y hielo, de noche | Suelo helado, nieve blanda, plataformas lineales y giratorias, elevador, sierras, hinchados | Jugable de principio a fin |
 | Práctica (`practica.txt`)                | Aldea en llamas         | Modo pruebas: todas las mecánicas y enemigos (teclas `1` a `7` para generarlos)             | Hecho                                                     |
 
 El tutorial y la práctica son de apoyo: los niveles del juego son el 1 y el 2.
 
 El nivel 1 termina en un templo: al cruzar su **torii** se cierra el paso y aparece el **Samurái Caído**; se gana al
-derrotarlo ([docs/07_jefe.md](docs/07_jefe.md)). El segundo jefe (Oni) está por decidir. Detalles en [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md).
+derrotarlo ([docs/07_jefe.md](docs/07_jefe.md)). El nivel 2 por ahora no tiene jefe (un Oni está por decidir): se gana al cruzar el torii junto al faro
+([docs/08_nivel2.md](docs/08_nivel2.md)). Detalles en [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md).
 
 ## Cómo se juega
 
@@ -95,7 +96,7 @@ Notas sobre los controles:
 | Álgebra de vectores  | `Vector2` para posición y velocidad; producto punto en el arco del tajo, knockback; reflexión de las flechas en el desvío (`v' = v − 2(v·n)n`) | Implementado              |
 | Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`) y plataformas circulares | Implementado |
 | Tiro parabólico      | Shuriken y salto del jefe, que cae donde estaba el Ronin (`boss.py`) | Implementado |
-| Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle)                                                                                  | Hecho (nivel 1)           |
+| Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle)                                                                                  | Hecho                     |
 
 ## Tecnologías
 
@@ -191,6 +192,8 @@ RoninDeCeniza/
 | [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md) | Decisiones de diseño: meta, jefe, pausa y reglas |
 | [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md) | Prompts para el templo, el torii, el jefe y personajes |
 | [docs/07_jefe.md](docs/07_jefe.md) | El Samurái Caído: arena, ataques, estados, física y dificultad |
+| [docs/08_nivel2.md](docs/08_nivel2.md) | Nivel 2: recorrido, física y apariencia |
+| [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md) | Prompts para el fondo nevado |
 
 ## Estado del desarrollo
 
@@ -213,7 +216,7 @@ RoninDeCeniza/
 - [X] Meta de nivel con el torii
 - [X] Fondo de la zona del templo (cambio gradual) y torii
 - [X] Tutorial y nivel 1 con su jefe, el Samurái Caído
-- [ ] Nivel 2 con su fondo y su tema visual
+- [X] Nivel 2 con su tema de nieve y su fondo
 - [ ] Sonido
 - [ ] Informe de desarrollo, manual de usuario y presentación
 - [ ] Por decidir: jefe del nivel 2
@@ -224,4 +227,5 @@ RoninDeCeniza/
 - Asignatura: E.F.P. Fundamentos Teóricos de Videojuegos. Profesor: Raúl Herrera A.
 - Fondos de la aldea: generados con Gemini (ver [docs/prompt_gemini_fondos.md](docs/prompt_gemini_fondos.md)) y procesados con `tools/importar_fondos.py`.
 - Fondo del templo, torii y jefe: generados con Gemini (ver [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md)) y procesados con `tools/importar_fondos.py` y `tools/importar_jefe.py`.
+- Fondo del nivel 2: generado con Gemini (ver [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md)) y procesado con `tools/importar_fondos.py`.
 - Sprites de personajes y piezas del escenario: generados con los scripts de `tools/`.

@@ -57,5 +57,12 @@ y el humo mezclados con el magenta (los lleva a un gris cálido para que no qued
 **Uso.** `;fondo=aldea` en el archivo del nivel. `F4` activa o desactiva el parallax (útil para mostrar la diferencia
 en la presentación); la elección queda guardada en `config.json`.
 
+## Nivel 2: montaña nevada
+
+`;fondo=nieve` usa cinco capas con los mismos factores `k` que la aldea (cielo con luna, montañas lejos, montañas cerca,
+monasterio y pinos) y `;zona=cumbre,204` agrega el faro (`k = 0,72`), anclado junto al torii; en esa zona los
+pinos se anclan al mismo punto, con el claro entre dos grupos delante del faro. Las capas sin imagen de Gemini usan
+las provisionales de `tools/generar_fondo_nieve.py` (ver [08_nivel2.md](08_nivel2.md)).
+
 **Código.** `src/parallax.py` (funciones puras `layer_offset` y `tile_positions`, clases `Layer` y `Parallax`),
 `tools/importar_fondos.py`, `tests/test_parallax.py`, `tests/test_templo.py` y `tests/test_importar_fondos.py`.

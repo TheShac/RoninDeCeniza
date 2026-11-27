@@ -15,6 +15,7 @@ from settings import TILE
 
 DT = 1 / 60
 PASO = 6
+CERCANIA = 420      # px: solo las plataformas y sierras así de cerca distinguen un estado de otro
 
 # nombre -> (dirección, pulsa salto, mantiene salto, agachado, pulsa dash, dash hacia arriba)
 ACCIONES = {
@@ -84,6 +85,13 @@ class Mundo:
         p.rect.topleft = topleft
         p.vel.update(*vel)
 
+    def fase_sierras(self, cuadro, x_ronin):
+        """Dónde está y hacia dónde va cada sierra móvil cercana (para poder esperar a que se aparte)."""
+        self.hasta(cuadro + 1)
+        return tuple((int(x // 24), int(y // 24), sx > x, sy > y)
+                     for (x, y, _), (sx, sy, _) in zip(self.sierras[cuadro], self.sierras[cuadro + 1])
+                     if (x, y) != (sx, sy) and abs(x - x_ronin) < CERCANIA)
+
     def toca_sierra(self, cuadro, rect):
         self.hasta(cuadro)
         x, y, w, h = rect
@@ -102,12 +110,13 @@ def copiar(p):
 
 
 def clave(p, nivel, cuadro):
-    fase = tuple((r.rect.x // 24, r.rect.y // 24, r.vel.x > 0) for r in nivel.platforms if r.length or r.kind == "circular")
+    fase = tuple((r.rect.x // 24, r.rect.y // 24, r.vel.x > 0, r.vel.y > 0) for r in nivel.platforms
+                 if (r.length or r.kind == "circular") and abs(r.rect.centerx - p.pos.x) < CERCANIA)
     return (round(p.pos.x / 12), round(p.pos.y / 12), round(p.vel.x / 120), round(p.vel.y / 200), p.on_ground,
             p.jumping, p.crouching, p.action, p.dash_cooldown > 0, fase)
 
 
-def buscar(nivel, hasta_x=None, sin=(), limite=60000, inicio=None, alturas=(0.0, 2.0)):
+def buscar(nivel, hasta_x=None, sin=(), limite=60000, inicio=None, alturas=(0.5, 0.0, 2.0)):
     """Busca cómo llegar a la meta (o a `hasta_x` px, pisando suelo). Devuelve (llegó, x máxima, pasos usados).
 
     `sin`: nombres de acciones prohibidas (para comprobar que un obstáculo obliga a usar cierta habilidad).
@@ -157,7 +166,7 @@ def _buscar(nivel, hasta_x, sin, limite, inicio, peso_altura):
                 continue
             siguiente = cuadro + PASO
             mundo.poner(siguiente)
-            k = clave(p, nivel, siguiente)
+            k = clave(p, nivel, siguiente), mundo.fase_sierras(siguiente, p.pos.x)
             if k in vistos:
                 continue
             vistos.add(k)

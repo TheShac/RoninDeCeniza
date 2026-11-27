@@ -110,10 +110,13 @@ class TestNivel(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertIsNone(Level(r).background)
 
-    def test_los_mapas_del_menu_usan_el_fondo_aldea(self):
+    def test_cada_mapa_del_menu_usa_su_fondo(self):
+        fondos = {}
         for _, archivo in S.LEVELS:
             with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(Level(S.LEVELS_DIR / archivo).background, "aldea", archivo)
+                fondos[archivo] = Level(S.LEVELS_DIR / archivo).background
+        self.assertEqual(fondos, {"tutorial.txt": "aldea", "nivel1.txt": "aldea", "nivel2.txt": "nieve",
+                                  "practica.txt": "aldea"})
 
 
 class TestCapasGeneradas(unittest.TestCase):

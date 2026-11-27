@@ -28,8 +28,8 @@ import pygame
 import tiles
 from moving_platform import MovingPlatform, step as platform_step
 from settings import (TILE, GRAVITY, PLAYER_SIZE, PAPER, INK, RED, SAW_RADIUS, SAW_PATH_SPEED, ICE_GRIP, ICE, ICE_LINE, MUD,
-                      MUD_DARK, PLATFORM_H, PLATFORM_SPEED, PLATFORM_OMEGA, EARTH_SHADOW, SPRITES_DIR, GOAL_HALF_WIDTH,
-                      TORII_SIZE, ZONE_RAMP)
+                      MUD_DARK, PLATFORM_H, PLATFORM_SPEED, PLATFORM_OMEGA, EARTH_SHADOW, THEME_SHADOW, SPRITES_DIR,
+                      GOAL_HALF_WIDTH, TORII_SIZE, ZONE_RAMP)
 
 
 ENEMY_CHARS = {                       # letra -> (tipo, variante)
@@ -299,7 +299,7 @@ class Level:
         sw, sh = surface.get_size()
         top = round(self.floor_y - camera.y)
         if top < sh:                                              # fondo oscuro de las zanjas, bajo el nivel del suelo
-            surface.fill(EARTH_SHADOW, (0, top, sw, sh - top))
+            surface.fill(THEME_SHADOW.get(self.theme, EARTH_SHADOW), (0, top, sw, sh - top))
         first_c, first_r = int(camera.x // TILE), int(camera.y // TILE)
         for r in range(first_r, first_r + sh // TILE + 2):
             for c in range(first_c, first_c + sw // TILE + 2):

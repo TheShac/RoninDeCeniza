@@ -412,6 +412,12 @@ class Game:
     def draw_text(self, text, x, y, color=S.GREY):
         self.screen.blit(self.font.render(text, True, color), (x, y))
 
+    def draw_outlined(self, text, x, y, color=S.INK):
+        """Texto con borde claro: se lee igual sobre el cielo de la aldea que sobre el cielo nocturno."""
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 1)):
+            self.draw_text(text, x + dx, y + dy, S.PAPER)
+        self.draw_text(text, x, y, color)
+
     def draw_hearts(self):
         size = 22
         for i in range(S.PLAYER_MAX_HEALTH):
@@ -440,11 +446,12 @@ class Game:
         if self.boss:
             self.draw_boss_bar()
         if self.cfg["ayuda"] and self.level.show_help:
-            self.draw_text("A/D mover | W saltar | S agacharse | Shift dash (con W + A/D: en diagonal) | Esc pausa", 10, 8)
-            self.draw_text("Clic izq o J tajo | Clic der (hacia el cursor) o K desvío | E shuriken | F1 debug | R reiniciar",
-                           10, 26)
+            self.draw_outlined("A/D mover | W saltar | S agacharse | Shift dash (con W + A/D: en diagonal) | Esc pausa",
+                               10, 8)
+            self.draw_outlined("Clic izq o J tajo | Clic der (hacia el cursor) o K desvío | E shuriken | F1 debug | R reiniciar",
+                               10, 26)
         if self.level.test_mode and self.cfg["ayuda"]:
-            self.draw_text("MODO PRUEBAS: 1-2 caminantes | 3-4 corredores | 5-6 arqueros | 7 hinchado", 10, 44, S.RED)
+            self.draw_outlined("MODO PRUEBAS: 1-2 caminantes | 3-4 corredores | 5-6 arqueros | 7 hinchado", 10, 44, S.RED)
 
     def draw_debug(self):
         p, cam = self.player, self.camera

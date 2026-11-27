@@ -1,5 +1,6 @@
 """Importa las imágenes generadas con Gemini (assets/fuentes/gemini/*.png) y deja listas para el juego las capas
-de los fondos (assets/images/fondos/aldea_<capa>.png y templo_<capa>.png) y el torii (assets/images/objetos/).
+de los fondos (assets/images/fondos/aldea_<capa>.png, templo_<capa>.png y, para el nivel 2, nieve_<capa>.png y
+cumbre_faro.png) y el torii (assets/images/objetos/).
 
 Qué hace con cada imagen (RGB, con fondo magenta #FF00FF salvo el cielo; las de la aldea llegan en 2752x1536 y
 las del templo en 1376x768):
@@ -49,6 +50,24 @@ TEMPLO = {
     "salon":   ("templo_salon.png",   0.42, 0.18, False),
     "cedros":  ("templo_cedros.png",  0.68, 0.46, True),
 }
+# Nivel 2 (montaña nevada): nombre: (archivo fuente, archivo de salida, ancho en pantalla, bruma 0..1, repetible)
+# El ancho se fija en píxeles de pantalla, así da lo mismo la resolución con que llegue la imagen. Las que aún no
+# existen se omiten (mientras tanto se usan las provisionales de tools/generar_fondo_nieve.py).
+NIEVE = {
+    "cielo":          ("nieve_cielo.png",          "nieve_cielo.png",          960,  0.00, False),
+    "montanas_lejos": ("nieve_montanas_lejos.png", "nieve_montanas_lejos.png", 1150, 0.00, True),
+    "montanas_cerca": ("nieve_montanas_cerca.png", "nieve_montanas_cerca.png", 1050, 0.08, True),
+    "monasterio":     ("nieve_monasterio.png",     "nieve_monasterio.png",     800,  0.26, True),
+    "pinos":          ("nieve_pinos.png",          "nieve_pinos.png",          940,  0.34, True),
+    "faro":           ("nieve_faro.png",           "cumbre_faro.png",          640,  0.18, False),
+}
+AIRE_NIEVE = (152, 172, 188)         # color de la bruma de noche de invierno
+# Los pinos y el faro se ajustan por ALTO en pantalla (llegan mucho más grandes de lo pedido). A los pinos además se les
+# recortan los árboles cortados de los bordes y se les deja aire a los lados, para que no tapen la acción.
+RECORTE_PINOS = (0.262, 0.846)       # fracciones del ancho: los cortes caen en huecos entre árboles
+ALTO_PINOS = 250
+AIRE_ENTRE_PINOS = 170               # px transparentes a cada lado del grupo
+ALTO_FARO = 360
 BASE_SALON = 0.78                    # desde esta fracción del alto empieza la base de piedra del salón
 FUNDIDO_SALON = 0.14                 # fracción del ancho que se funde a cada costado de esa base
 ALTO_TORII = 180                     # px en pantalla (el Ronin mide 58)
@@ -71,12 +90,12 @@ def recortar_arriba(im, fraccion=0.001):
     return im
 
 
-def bruma(im, cantidad):
+def bruma(im, cantidad, aire=AIRE):
     if cantidad <= 0:
         return im
     r, g, b, a = im.split()
     rgb = Image.merge("RGB", (r, g, b))
-    rgb = Image.blend(rgb, Image.new("RGB", im.size, AIRE), cantidad)
+    rgb = Image.blend(rgb, Image.new("RGB", im.size, aire), cantidad)
     return Image.merge("RGBA", (*rgb.split(), a))
 
 
@@ -139,6 +158,41 @@ def quitar_magenta_con_niebla(im):
     return Image.merge("RGBA", (*color.split(), limpio.getchannel("A")))
 
 
+def quitar_magenta_frio(im, lo=0, hi=208, fondo=6):
+    """Como quitar_magenta, para la nieve: dibujos claros que se funden con el magenta en un halo suave.
+
+    La mezcla es  visto = a * dibujo + (1 - a) * magenta ; se despeja el dibujo con el canal verde (el magenta casi no
+    tiene) y se le da un tono frío. Así el borde queda como niebla blanca y no como una sombra gris o rosada."""
+    out = []
+    datos = im.convert("RGB").tobytes()
+    for i in range(0, len(datos), 3):
+        r, g, b = datos[i], datos[i + 1], datos[i + 2]
+        m = min(r, b) - g
+        if m <= lo:
+            out += (r, g, b, 255)
+            continue
+        a = max(0.0, 1.0 - (m - lo) / (hi - lo))
+        if a == 0.0:
+            out += (0, 0, 0, 0)
+            continue
+        claro = max(0.0, min(255.0, (g - (1.0 - a) * fondo) / a))
+        peso = min(1.0, (m - lo) / 8)                        # transición suave desde el color original
+        nuevo = (claro * 0.88, claro, claro * 1.07)
+        viejo = (r - m, g, b - m)
+        out += [min(255, max(0, round(v + (n - v) * peso))) for v, n in zip(viejo, nuevo)]
+        out.append(round(255 * a))
+    return Image.frombytes("RGBA", im.size, bytes(out))
+
+
+def recortar_banda_oscura(im, oscuro=60, margen=3):
+    """Quita la franja casi negra que Gemini a veces deja bajo la línea del suelo (con `margen` filas de su borde)."""
+    gris = im.convert("L").resize((1, im.height), Image.BOX)
+    y = im.height
+    while y > 1 and gris.getpixel((0, y - 1)) < oscuro:
+        y -= 1
+    return im if y == im.height else im.crop((0, 0, im.width, y - margen))
+
+
 def procesar_templo(nombre):
     archivo, escala, nube, repetible = TEMPLO[nombre]
     im = quitar_magenta_con_niebla(Image.open(FUENTES / archivo))
@@ -149,6 +203,38 @@ def procesar_templo(nombre):
     im = recortar_arriba(im)
     im = im.resize((round(im.width * escala), round(im.height * escala)), Image.LANCZOS)
     im = bruma(im, nube)
+    return espejo(im) if repetible else im
+
+
+def procesar_nieve(nombre):
+    """Una capa del nivel 2, o None si todavía no está la imagen."""
+    archivo, _, ancho, nube, repetible = NIEVE[nombre]
+    if not (FUENTES / archivo).exists():
+        return None
+    im = Image.open(FUENTES / archivo)
+    if nombre == "cielo":                                  # se escala hasta cubrir la pantalla y se recorta al centro
+        s = max(W / im.width, H / im.height)
+        im = im.convert("RGB").resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        x0, y0 = (im.width - W) // 2, (im.height - H) // 2
+        return im.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
+    if nombre == "pinos":
+        im = im.crop((round(im.width * RECORTE_PINOS[0]), 0, round(im.width * RECORTE_PINOS[1]), im.height))
+    im = quitar_magenta_frio(recortar_banda_oscura(im.convert("RGB")))
+    if nombre == "pinos":
+        im = recortar_franja_inferior(im)                  # la franja de nieve bajo los troncos
+    arriba = im.getchannel("A").point(lambda v: 255 if v > 4 else 0).getbbox()[1]
+    im = im.crop((0, arriba, im.width, im.height))          # se recorta sin cortar el halo de niebla
+    if nombre == "faro":                                   # un edificio solo: se recorta también a los costados
+        im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+    alto = {"pinos": ALTO_PINOS, "faro": ALTO_FARO}.get(nombre)
+    if alto:
+        ancho = round(im.width * alto / im.height)
+    im = im.resize((ancho, alto or round(im.height * ancho / im.width)), Image.LANCZOS)
+    im = bruma(im, nube, AIRE_NIEVE)
+    if nombre == "pinos":
+        suelto = Image.new("RGBA", (im.width + 2 * AIRE_ENTRE_PINOS, im.height))
+        suelto.paste(im, (AIRE_ENTRE_PINOS, 0))
+        im = suelto
     return espejo(im) if repetible else im
 
 
@@ -228,6 +314,12 @@ def main():
         im = procesar_templo(nombre)
         guardar(im, SALIDA / f"templo_{nombre}.png")
         print(f"templo_{nombre:8s} {im.width}x{im.height}")
+    for nombre in NIEVE:
+        im = procesar_nieve(nombre)
+        if im is None:
+            continue
+        guardar(im, SALIDA / NIEVE[nombre][1])
+        print(f"nieve {nombre:15s} {im.width}x{im.height}")
     torii = procesar_torii()
     guardar(torii, OBJETOS / "torii.png")
     print(f"torii           {torii.width}x{torii.height}")

@@ -33,6 +33,13 @@ FONDOS = {
         ("aldea",          0.58, 494, True),     # las casas "pisan" justo detrás del suelo del juego (y = 480)
         ("arboles",        0.82, 490, True),
     ],
+    "nieve": [                                   # nivel 2 (tools/importar_fondos.py o, mientras, generar_fondo_nieve.py)
+        ("cielo",          0.00, 544, False),
+        ("montanas_lejos", 0.18, 544, True),
+        ("montanas_cerca", 0.34, 544, True),
+        ("monasterio",     0.58, 494, True),
+        ("pinos",          0.82, 492, True),
+    ],
 }
 
 # zona -> capas nuevas, de atrás hacia delante: (archivo, factor, y de la base, en bucle, capa a la que reemplaza,
@@ -42,6 +49,10 @@ ZONAS = {
         ("muralla", 0.58, 486, True,  "aldea",   None),
         ("salon",   0.72, 490, False, "aldea",   0.5),     # el salón principal, centrado en su ancla
         ("cedros",  0.82, 492, True,  "arboles", 0.254),   # el claro entre los cedros, sobre la misma ancla
+    ],
+    "cumbre": [
+        ("faro",    0.72, 490, False, "monasterio", 0.5),  # el faro sagrado, al final del nivel 2
+        ("pinos",   0.82, 492, True,  "pinos", 0.5),       # los mismos pinos, con un claro anclado delante del faro
     ],
 }
 
@@ -126,15 +137,16 @@ class Parallax:
     def add_zone(self, name, start, ramp, anchor):
         """Agrega la zona `name`: desde que el centro de la vista pasa por `start` (px) cambian las capas.
 
-        Cada capa nueva se dibuja encima de la que reemplaza. Si falta una imagen, esa capa se omite y la antigua
-        se queda como estaba."""
+        Cada capa nueva se dibuja encima de la que reemplaza. Una capa que se llama igual que la que reemplaza usa
+        la misma imagen (solo cambia su anclaje). Si falta una imagen, esa capa se omite y la antigua se queda como
+        estaba."""
         self.zone_start, self.zone_ramp = start, max(1.0, ramp)
         for file, factor, bottom, loop, replaces, pivot in ZONAS.get(name, []):
             path = FONDOS_DIR / f"{name}_{file}.png"
             old = [i for i, layer in enumerate(self.layers) if layer.name == replaces]
-            if not path.exists() or not old:
+            if not old or (file != replaces and not path.exists()):
                 continue
-            image = pygame.image.load(str(path)).convert_alpha()
+            image = self.layers[old[0]].image if file == replaces else pygame.image.load(str(path)).convert_alpha()
             new = Layer(image, factor, bottom - image.get_height(), loop, name=file, fade="in",
                         anchor=None if pivot is None else anchor, pivot=0.5 if pivot is None else pivot)
             at = old[0] + 1
