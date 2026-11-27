@@ -13,7 +13,7 @@ from player import Player, InputState
 from projectile import Shuriken
 
 DT = 1 / 60
-SUELO = 15 * S.TILE          # y de la superficie del suelo en nivel1
+SUELO = 15 * S.TILE          # y de la superficie del suelo en los mapas
 
 
 def nivel():

@@ -16,7 +16,9 @@ Formato de levels/*.txt:
   - ;zona=templo,col[,ancho]  desde esa columna (centro de la vista) el fondo cambia al de la zona, de forma gradual
                               durante `ancho` casillas (por defecto ZONE_RAMP)
   - ;tema=aldea  piezas dibujadas para los bloques y plataformas (ver src/tiles.py); sin tema se ven lisos
-  - ;letrero=col,fila,texto  rótulo de ayuda que se dibuja en el mundo (solo en el modo pruebas)
+  - ;letrero=col,fila,texto  rótulo de ayuda en el mundo ('col,fila' es su esquina superior izquierda;
+                             el carácter | separa líneas)
+  - ;ayuda=no  oculta los controles en pantalla (el tutorial los explica con letreros)
   - 'O' sierra giratoria fija (centrada en la casilla). Una sierra con riel: ;sierra=col,fila,recorrido_x,recorrido_y[,velocidad[,radio]]
 Agregar un nivel nuevo = agregar un .txt, sin tocar el código.
 """
@@ -58,7 +60,8 @@ class Level:
         self.saw_specs = []       # (cx, cy, radio, dx, dy, velocidad): sierras (todo en px)
         self.ice = []             # bloques de hielo (subconjunto de solids)
         self.mud = []             # bloques de lodo (subconjunto de solids)
-        self.signs = []           # (x, y, texto): rótulos del modo pruebas
+        self.signs = []           # (x, y, texto): letreros; '|' en el texto separa líneas
+        self.show_help = True     # controles en pantalla (;ayuda=no los oculta en este nivel)
         self.platform_specs = []  # kwargs de MovingPlatform
         self.platforms = []
 
@@ -233,6 +236,8 @@ class Level:
                 print(f"Aviso: zona ignorada ({value!r})")
         elif key == "tema":
             self.theme = value or None
+        elif key == "ayuda":
+            self.show_help = value.lower() != "no"
         elif key == "modo":
             self.test_mode = value == "pruebas"
         elif key == "nombre":

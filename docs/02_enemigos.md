@@ -102,7 +102,7 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 - Lineal: `s(t) = L − |(v·t mod 2L) − L|` (onda triangular). Circular: velocidad `v = ω·r`, tangente al círculo.
 - Quien va encima (Ronin o zombi) se desplaza con la plataforma; si salta conserva su velocidad: `v_salto = v_propia + v_plataforma`.
 - Si la plataforma choca con alguien lo empuja (en diagonal, por el eje en que haya que moverlo menos). Si lo aplasta contra una pared o un techo recibe 1 de daño y queda encima de la plataforma o, si ahí no cabe, en el hueco libre más cercano: nunca dentro de un bloque.
-- Nivel: `;plataforma=lineal,col,fila,ancho,dx,dy[,vel]`, `;plataforma=circular,col,fila,ancho,radio[,omega]`, `;letrero=col,fila,texto`; `~` es un bloque de hielo (el agarre se mide bajo los pies) y `=` uno de lodo.
+- Nivel: `;plataforma=lineal,col,fila,ancho,dx,dy[,vel]`, `;plataforma=circular,col,fila,ancho,radio[,omega]`, `;letrero=col,fila,texto` (`|` separa líneas), `;ayuda=no` (oculta los controles en pantalla); `~` es un bloque de hielo (el agarre se mide bajo los pies) y `=` uno de lodo.
 
 ### Sierra giratoria (hecha)
 - Un disco de acero con 12 dientes que **gira** a 18 rad/s (unas 2,9 vueltas por segundo). Al tocar al Ronin le quita **1 corazón** y lo empuja hacia atrás y arriba (el knockback de cualquier golpe). Sigue las mismas reglas: la invulnerabilidad de 1 s tras un golpe y la del **dash**, que la atraviesa sin daño.

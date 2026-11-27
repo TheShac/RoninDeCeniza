@@ -1,7 +1,7 @@
 """Genera las piezas del escenario del tema "aldea" (estilo tinta, Japón feudal) en assets/images/tiles/aldea/.
 
     python tools/generar_tiles.py              genera las piezas
-    python tools/generar_tiles.py --preview    además guarda docs/img/plataformas_aldea.png (mapa de nivel1 con ellas)
+    python tools/generar_tiles.py --preview    además guarda docs/img/plataformas_aldea.png (mapa de práctica con ellas)
 
 Se dibuja a 4x y se reduce (suavizado). Necesita Pillow (requirements-dev.txt). Las semillas son fijas: siempre
 salen las mismas imágenes.
@@ -263,8 +263,8 @@ def capas_de_fondo():
 
 
 def preview(first_cols=(0, 36, 84, 120, 200), view=(30, 17)):
-    """Dibuja varias vistas de 960 x 544 de nivel1 (las columnas indicadas son el borde izquierdo de cada una)."""
-    lines = (BASE / "levels" / "nivel1.txt").read_text(encoding="utf-8").splitlines()
+    """Dibuja varias vistas de 960 x 544 de practica (las columnas indicadas son el borde izquierdo de cada una)."""
+    lines = (BASE / "levels" / "practica.txt").read_text(encoding="utf-8").splitlines()
     rows = [l for l in lines if l.strip() and not l.startswith(";")]
     cells = {(c, r): ch for r, row in enumerate(rows) for c, ch in enumerate(row) if ch in "#~="}
     kinds = tiles.classify(cells, len(rows))

@@ -7,7 +7,7 @@ LEVELS_DIR = BASE_DIR / "levels"
 SPRITES_DIR = BASE_DIR / "assets" / "images"
 
 # --- Niveles del menú principal: (nombre que se muestra, archivo en levels/) ---
-LEVELS = (("Práctica", "nivel1.txt"),)
+LEVELS = (("Tutorial", "tutorial.txt"), ("Nivel 1", "nivel1.txt"), ("Práctica", "practica.txt"))
 
 # --- Ventana ---
 WIDTH, HEIGHT = 960, 544

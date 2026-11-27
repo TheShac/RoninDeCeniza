@@ -352,9 +352,8 @@ class Game:
             self.screen.fill(S.PAPER)
         self.level.draw(self.screen, self.camera, self.debug)
         self.level.draw_goal(self.screen, self.camera)
-        if self.level.test_mode:                                    # rótulos de zona del nivel de pruebas
-            for sx, sy, text in self.level.signs:
-                self.draw_text(text, int(sx - self.camera.x), int(sy - self.camera.y), S.INK)
+        for sx, sy, text in self.level.signs:
+            ui.draw_sign(self.screen, self.font, text.split("|"), int(sx - self.camera.x), int(sy - self.camera.y))
         for saw in self.saws:
             saw.draw(self.screen, self.camera, self.debug)
         for enemy in self.enemies:
@@ -393,7 +392,7 @@ class Game:
         self.draw_hearts()
         if self.flow.state != menu.PLAYING:                       # bajo un menú solo quedan los corazones
             return
-        if self.cfg["ayuda"]:
+        if self.cfg["ayuda"] and self.level.show_help:
             self.draw_text("A/D mover | W saltar | S agacharse | Shift dash (con W + A/D: en diagonal) | Esc pausa", 10, 8)
             self.draw_text("Clic izq o J tajo | Clic der (hacia el cursor) o K desvío | E shuriken | F1 debug | R reiniciar",
                            10, 26)

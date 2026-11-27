@@ -1,4 +1,6 @@
 """Pruebas de la meta del nivel (el torii, letra 'T' en el mapa)."""
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
@@ -57,14 +59,16 @@ class TestMeta(unittest.TestCase):
         gx, gy = nivel.goal
         self.assertFalse(nivel.goal_reached((gx - 12, gy + 4, 24, 58)))
 
-    def test_el_mapa_de_practica_termina_en_un_torii_sobre_suelo_plano(self):
-        nivel = Level(S.LEVELS_DIR / "nivel1.txt")
-        gx, gy = nivel.goal
-        self.assertGreater(gx, nivel.width - 20 * S.TILE)
-        for dx in range(-7, 4):                                    # unas casillas a cada lado: suelo sin obstáculos
-            x = gx + dx * S.TILE
-            self.assertTrue(any(r.collidepoint(x, gy + 1) for r in nivel.static_solids), dx)
-            self.assertFalse(any(r.collidepoint(x, gy - 16) for r in nivel.static_solids), dx)
+    def test_cada_mapa_del_menu_termina_en_un_torii_sobre_suelo_plano(self):
+        for _, archivo in S.LEVELS:
+            with contextlib.redirect_stdout(io.StringIO()):
+                nivel = Level(S.LEVELS_DIR / archivo)
+            gx, gy = nivel.goal
+            self.assertGreater(gx, nivel.width - 20 * S.TILE, archivo)
+            for dx in range(-7, 4):                                # unas casillas a cada lado: suelo sin obstáculos
+                x = gx + dx * S.TILE
+                self.assertTrue(any(r.collidepoint(x, gy + 1) for r in nivel.static_solids), (archivo, dx))
+                self.assertFalse(any(r.collidepoint(x, gy - 16) for r in nivel.static_solids), (archivo, dx))
 
 
 if __name__ == "__main__":

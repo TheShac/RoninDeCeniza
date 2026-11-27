@@ -24,7 +24,7 @@ TITLES = {MENU: "Ronin de Ceniza", PAUSED: "Pausa", SETTINGS: "Configuración", 
 
 # Posición de las opciones en el lienzo lógico (para dibujarlas y para el mouse)
 ITEM_W, ITEM_H, ITEM_GAP = 440, 40, 8
-ITEMS_TOP = {MENU: 250, PAUSED: 180, SETTINGS: 180, VICTORY: 260, DEFEAT: 260}
+ITEMS_TOP = {MENU: 204, PAUSED: 180, SETTINGS: 180, VICTORY: 260, DEFEAT: 260}
 
 
 def format_time(seconds):

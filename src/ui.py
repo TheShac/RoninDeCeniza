@@ -20,6 +20,22 @@ def _centered(screen, font, text, y, color):
     screen.blit(image, ((S.WIDTH - image.get_width()) // 2, y))
 
 
+def draw_sign(screen, font, lines, x, y):
+    """Letrero del mundo: una hoja de papel con borde y las líneas de texto. (x, y) es su esquina en pantalla."""
+    images = [font.render(line.strip(), True, S.INK) for line in lines]
+    w = max(i.get_width() for i in images) + 20
+    line_h = max(i.get_height() for i in images) + 3
+    h = line_h * len(images) + 13
+    if x + w < 0 or x > S.WIDTH:
+        return
+    box = pygame.Rect(x, y, w, h)
+    pygame.draw.rect(screen, S.PAPER, box)
+    pygame.draw.rect(screen, S.INK, box, 2)
+    pygame.draw.rect(screen, S.RED, (x + 4, y + 4, 3, h - 8))
+    for i, image in enumerate(images):
+        screen.blit(image, (x + 13, y + 8 + i * line_h))
+
+
 def draw_menu(screen, flow, fonts, values):
     """Pantalla actual de `flow` sobre lo que ya esté dibujado. `values`: {clave de ajuste: texto del valor}."""
     veil = pygame.Surface((S.WIDTH, S.HEIGHT), pygame.SRCALPHA)

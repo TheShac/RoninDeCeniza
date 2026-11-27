@@ -41,18 +41,21 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 
 ## Niveles
 
-| Nivel                   | Ambientación             | Elementos previstos                                              | Estado    |
-| ----------------------- | ------------------------ | ---------------------------------------------------------------- | --------- |
-| Práctica (`nivel1.txt`) | Aldea en llamas          | Todas las mecánicas y enemigos (teclas `1` a `7` para generarlos) | Hecho     |
-| 1. Aldea en llamas      | Atardecer, humo y fuego  | Zombis caminantes, corredores y arqueros                          | Pendiente |
-| 2. Templo de la montaña | Nieve y hielo            | Suelo helado, plataformas en movimiento, sierras, zombis hinchados | Pendiente |
+| Mapa                                     | Ambientación            | Contenido                                                                                   | Estado                                                    |
+| ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Tutorial (`tutorial.txt`)                | Aldea en llamas         | Enseña un control a la vez con letreros: mover, saltar, agacharse, los dos dash y el combate | Hecho                                                     |
+| Nivel 1: Aldea en llamas (`nivel1.txt`)  | Atardecer, humo y fuego | Caminantes, corredores, arqueros, hinchado, vacíos, una sierra y una plataforma móvil        | Primer tramo jugable; faltan el recinto del templo y el jefe |
+| Nivel 2: Templo de la montaña            | Nieve y hielo           | Suelo helado, plataformas en movimiento, sierras, zombis hinchados                          | Pendiente                                                 |
+| Práctica (`practica.txt`)                | Aldea en llamas         | Modo pruebas: todas las mecánicas y enemigos (teclas `1` a `7` para generarlos)             | Hecho                                                     |
+
+El tutorial y la práctica son de apoyo: los niveles del juego son el 1 y el 2.
 
 El nivel 1 terminará en un templo: tras cruzar su **torii** se enfrenta al **Samurái Caído**, y al derrotarlo se gana el nivel (pendiente).
 El segundo jefe (Oni) está por decidir. Detalles en [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md).
 
 ## Cómo se juega
 
-Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta. Al quedarse sin corazones aparece la pantalla de derrota para reintentar.
+Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta. La primera vez conviene empezar por el **Tutorial**. Al quedarse sin corazones aparece la pantalla de derrota para reintentar.
 
 Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espacio` o `J` (también con el mouse). En **Configuración** se cambian la pantalla completa, el tamaño de la ventana, el parallax y la ayuda en pantalla; los cambios se guardan solos.
 
@@ -72,7 +75,7 @@ Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espaci
 | `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte, `F5` ir cerca de la meta)                                                                             |
 | `F4`                             | Fondo con / sin parallax (para comparar la perspectiva; queda guardado)                                                                 |
 | `F11`                            | Pantalla completa (alterna)                                                                                                             |
-| `1` a `7`                      | Solo en el nivel de pruebas: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado)               |
+| `1` a `7`                      | Solo en Práctica: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado)               |
 
 Notas sobre los controles:
 
@@ -154,7 +157,9 @@ Estos valores también se cambian desde el menú **Configuración**, que vuelve 
 python -m unittest discover -s tests -v
 ```
 
-Las pruebas usan su propio nivel fijo (`tests/niveles/pruebas.txt`), así que se puede editar `levels/nivel1.txt` sin romperlas.
+Casi todas las pruebas usan su propio nivel fijo (`tests/niveles/pruebas.txt`). `tests/test_niveles.py` revisa además los
+mapas del menú: con la física del juego (sin enemigos) busca un camino hasta cada torii, y comprueba las medidas de los
+obstáculos del tutorial; si se cambia de lugar un obstáculo de `tutorial.txt`, hay que actualizar esa prueba.
 Cubren la física (gravedad, salto, frenado, hielo, colisiones), el combate, los enemigos, las plataformas y peligros,
 el parallax, los menús, la meta y la configuración.
 
