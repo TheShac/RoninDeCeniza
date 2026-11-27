@@ -64,7 +64,10 @@ class TestMeta(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 nivel = Level(S.LEVELS_DIR / archivo)
             gx, gy = nivel.goal
-            self.assertGreater(gx, nivel.width - 20 * S.TILE, archivo)
+            if nivel.arena is None:
+                self.assertGreater(gx, nivel.width - 20 * S.TILE, archivo)
+            else:                                                   # con jefe: el torii está a la entrada de la arena
+                self.assertEqual((gx - nivel.arena, nivel.width - nivel.arena), (3.5 * S.TILE, S.WIDTH), archivo)
             for dx in range(-7, 4):                                # unas casillas a cada lado: suelo sin obstáculos
                 x = gx + dx * S.TILE
                 self.assertTrue(any(r.collidepoint(x, gy + 1) for r in nivel.static_solids), (archivo, dx))

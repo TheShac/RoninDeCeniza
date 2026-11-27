@@ -19,6 +19,7 @@ Formato de levels/*.txt:
   - ;letrero=col,fila,texto  rótulo de ayuda en el mundo ('col,fila' es su esquina superior izquierda;
                              el carácter | separa líneas)
   - ;ayuda=no  oculta los controles en pantalla (el tutorial los explica con letreros)
+  - ;arena=col  nivel con jefe: al cruzar el torii se levanta un muro en esa columna y empieza la pelea
   - 'O' sierra giratoria fija (centrada en la casilla). Una sierra con riel: ;sierra=col,fila,recorrido_x,recorrido_y[,velocidad[,radio]]
 Agregar un nivel nuevo = agregar un .txt, sin tocar el código.
 """
@@ -62,6 +63,8 @@ class Level:
         self.mud = []             # bloques de lodo (subconjunto de solids)
         self.signs = []           # (x, y, texto): letreros; '|' en el texto separa líneas
         self.show_help = True     # controles en pantalla (;ayuda=no los oculta en este nivel)
+        self.arena = None         # x (px) del muro que cierra la arena del jefe; None = nivel sin jefe
+        self.barrier = None       # ese muro, una vez cerrada la arena
         self.platform_specs = []  # kwargs de MovingPlatform
         self.platforms = []
 
@@ -98,6 +101,7 @@ class Level:
         self.width = max((len(row) for row in rows), default=0) * TILE
         self.height = len(rows) * TILE
         cells = {(c, r): ch for r, row in enumerate(rows) for c, ch in enumerate(row) if ch in "#~="}
+        self._cells, self._row_count = cells, len(rows)
         self.tile_map = tiles.classify(cells, len(rows))          # solo apariencia: qué pieza lleva cada bloque
         self.floor_y = tiles.ground_row(cells, len(rows)) * TILE  # altura de la superficie del suelo
         # Las plataformas móviles comparten la lista `solids` (sus rectángulos se mueven en el lugar), así toda la
@@ -105,6 +109,17 @@ class Level:
         self.static_count = len(self.solids)
         self.platforms = [MovingPlatform(**spec) for spec in self.platform_specs]
         self.solids.extend(p.rect for p in self.platforms)
+
+    def close_arena(self):
+        """Levanta el muro que cierra la arena del jefe (desde arriba del mapa hasta el suelo)."""
+        if self.arena is None or self.barrier is not None:
+            return
+        self.barrier = pygame.Rect(int(self.arena), 0, TILE, int(self.floor_y))
+        self.solids.append(self.barrier)
+        cells = dict(self._cells)
+        for row in range(int(self.floor_y // TILE)):
+            cells[(int(self.arena // TILE), row)] = "#"
+        self.tile_map = tiles.classify(cells, self._row_count)
 
     @property
     def static_solids(self):
@@ -236,6 +251,11 @@ class Level:
                 print(f"Aviso: zona ignorada ({value!r})")
         elif key == "tema":
             self.theme = value or None
+        elif key == "arena":
+            try:
+                self.arena = int(value) * TILE
+            except ValueError:
+                print(f"Aviso: arena ignorada ({value!r})")
         elif key == "ayuda":
             self.show_help = value.lower() != "no"
         elif key == "modo":
@@ -269,6 +289,8 @@ class Level:
                 pygame.draw.rect(surface, INK, (int(x), int(y), r.w, r.h), 2)
             else:
                 pygame.draw.rect(surface, INK, (int(x), int(y), r.w, r.h))
+        if self.barrier:
+            pygame.draw.rect(surface, INK, (int(self.barrier.x - camera.x), int(-camera.y), TILE, self.barrier.h))
         for p in self.platforms:
             p.draw(surface, camera, debug)
 

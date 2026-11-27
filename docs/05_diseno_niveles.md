@@ -4,8 +4,8 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 
 | Tema | Decisión | Estado |
 |---|---|---|
-| Final del nivel 1 | El mapa continúa hasta un templo; se cruza su torii y empieza el combate con el jefe | Fondo del templo, torii y primer tramo del mapa listos; faltan el recinto del templo y el jefe |
-| Victoria | El nivel se gana al derrotar al jefe (Samurái Caído) | Pendiente |
+| Final del nivel 1 | El mapa continúa hasta un templo; se cruza su torii y empieza el combate con el jefe | Hecho ([07_jefe.md](07_jefe.md)) |
+| Victoria | El nivel se gana al derrotar al jefe (Samurái Caído) | Hecho |
 | Caída al vacío | Quita 1 corazón y devuelve al inicio del nivel | Hecho |
 | Checkpoints | No hay | Decidido |
 | `Esc` | Pausa con un menú: continuar, reiniciar, menú, configuración y salir | Hecho |
@@ -17,7 +17,7 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 | Mapa | Archivo | Largo | Papel |
 |---|---|---|---|
 | Tutorial | `levels/tutorial.txt` | 196 casillas | Enseña los controles; no cuenta como nivel |
-| Nivel 1: Aldea en llamas | `levels/nivel1.txt` | 224 casillas | Primer nivel |
+| Nivel 1: Aldea en llamas | `levels/nivel1.txt` | 242 casillas | Primer nivel |
 | Práctica | `levels/practica.txt` | 256 casillas | Modo pruebas con todas las mecánicas |
 
 ### Tutorial
@@ -27,7 +27,7 @@ En orden: moverse, saltar, salto alto (mantener), vacío, agacharse bajo una vig
 tajo, shuriken, desvío contra un arquero y torii. Los controles en pantalla se ocultan (`;ayuda=no`): cada letrero
 explica una sola cosa. Un muro separa cada enemigo para practicar de a uno.
 
-### Nivel 1: primer tramo
+### Nivel 1
 
 Cada peligro aparece primero solo y después combinado.
 
@@ -42,7 +42,7 @@ Cada peligro aparece primero solo y después combinado.
 | 155–180 | Hinchado entre dos caminantes (reacción en cadena) |
 | 181–200 | Último combate y arquero en altura |
 | 188 en adelante | El fondo cambia al templo |
-| 214 | Torii (meta provisional hasta que exista el jefe) |
+| 212–241 | Arena del jefe: el torii está en la columna 215 y al cruzarlo se cierra el paso |
 
 ## Pantallas
 
@@ -51,7 +51,7 @@ Cada peligro aparece primero solo y después combinado.
 | Menú principal | Un botón por nivel, Configuración, Salir | Al abrir el juego |
 | Pausa | Continuar, Reiniciar, Menú principal, Configuración, Salir | `Esc` jugando |
 | Configuración | Pantalla completa, Ventana, Fondo con parallax, Ayuda en pantalla, Volver | Desde el menú o la pausa |
-| Nivel superado | Jugar de nuevo, Menú principal, Salir (muestra el tiempo) | Cruzar el torii |
+| Nivel superado | Jugar de nuevo, Menú principal, Salir (muestra el tiempo) | Cruzar el torii o vencer al jefe |
 | Has caído | Reintentar, Menú principal, Salir | Quedarse sin corazones |
 
 La navegación es una máquina de estados sin dependencias de pygame (`src/menu.py`); `src/ui.py` la dibuja y
@@ -59,7 +59,7 @@ La navegación es una máquina de estados sin dependencias de pygame (`src/menu.
 Las pantallas de victoria y derrota ignoran "aceptar" durante 0,6 s para no saltarlas sin querer.
 
 En un mapa, la letra `T` coloca el torii. Se llega a la meta cuando la caja del Ronin cruza una franja de 24 px
-en el centro del torii (también saltando).
+en el centro del torii (también saltando). Si el mapa tiene `;arena=columna`, cruzarlo empieza la pelea con el jefe.
 
 ## Alcance del dash diagonal (medido en simulación a 60 fps)
 
@@ -69,9 +69,11 @@ en el centro del torii (también saltando).
 | 3 cuadros (0,05 s) | 134 px |
 | 8 cuadros (0,13 s) | 182 px |
 
-## Zona del templo (final del nivel 1, pendiente)
+## Zona del templo (final del nivel 1)
 
-1. Fin de la aldea y escalinata de piedra.
-2. Recinto del templo: muralla, faroles y cedros como fondo.
-3. Torii: al cruzarlo se cierra el paso y aparece el jefe.
-4. Patio plano frente al salón principal (al menos 30 casillas de ancho, es decir, una pantalla).
+| Parte | Estado |
+|---|---|
+| Fondo que cambia de la aldea al recinto del templo | Hecho |
+| Torii y muro que cierra el paso | Hecho |
+| Patio plano de una pantalla (30 casillas) frente al salón principal | Hecho |
+| Escalinata y suelo de piedra propios del templo | Opcional, si queda tiempo |

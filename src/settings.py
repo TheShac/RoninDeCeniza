@@ -178,3 +178,47 @@ ARCHER_SHOOT_TIME = 0.8      # duración de la animación de disparo
 ARCHER_RELEASE = 0.48        # s desde que empieza a tensar hasta que suelta la flecha
 ARCHER_BOW = (24, -35)       # salida de la flecha respecto a los pies (adelante, arriba)
 ARCHER_MAX_SLOPE = 0.7       # inclinación máxima del disparo (|dy| <= 0.7 |dx|)
+
+# --- Jefe: el Samurái Caído (pelea en la arena del templo; ver src/boss.py) ---
+BOSS_SIZE = (52, 112)        # hitbox; el Ronin salta unos 138 px
+BOSS_FRAME = (272, 176)      # lienzo de cada pose (tools/importar_jefe.py)
+BOSS_FEET_Y = 166            # fila del lienzo donde apoyan los pies
+BOSS_HEALTH = 18             # un golpe quita 1 (2 si está aturdido); a la mitad empieza la fase 2
+BOSS_SPAWN_COL = 22          # columna dentro de la arena donde cae al empezar
+BOSS_DROP_HEIGHT = 420.0     # px sobre el suelo desde donde cae
+BOSS_INTRO_TIME = 0.9        # s quieto tras aterrizar, antes de pelear
+BOSS_HEAL = True             # al cruzar el torii el Ronin recupera todos los corazones
+BOSS_WALK_SPEED = (90.0, 125.0)             # px/s en guardia: (fase 1, fase 2)
+BOSS_THINK = ((0.7, 1.2), (0.45, 0.8))      # s en guardia antes de atacar, por fase
+BOSS_CLOSE = 80.0            # px de separación entre cajas desde los que usa el tajo
+BOSS_WINDUP = {"slash": 0.60, "charge": 0.70, "leap": 0.55, "wave": 0.65}     # s de aviso antes de cada ataque
+BOSS_RECOVER = {"slash": 0.80, "charge": 0.50, "leap": 0.90, "wave": 0.70}    # s abierto después de cada ataque
+BOSS_PHASE2_SPEEDUP = 0.78   # en la fase 2 los avisos y las recuperaciones duran este % del tiempo
+BOSS_SLASH_TIME = 0.18       # s en que el tajo hiere
+BOSS_SLASH_REACH = 112.0     # px desde su hombro
+BOSS_SLASH_ARC = 150.0       # grados
+BOSS_CHARGE_ACCEL = 1400.0   # px/s^2 (movimiento uniformemente acelerado)
+BOSS_CHARGE_SPEED = (520.0, 620.0)          # rapidez máxima de la embestida por fase
+BOSS_CHARGE_PASS = 150.0     # px que sigue de largo después de pasar al Ronin
+BOSS_CHARGE_LOW = 22         # px: durante la embestida va agazapado y su parte alta no golpea
+BOSS_WALL_STUN = 1.4         # s aturdido si choca con una pared al embestir
+BOSS_PARRY_STUN = 1.1        # s aturdido si se desvía su tajo
+BOSS_WAVE_STUN = 1.5         # s aturdido si le devuelven la onda
+BOSS_LEAP_TIME = 0.90        # s en el aire: v_y = -g t / 2 y v_x = distancia / t
+BOSS_ROAR_TIME = 1.2         # s del rugido al pasar a la fase 2 (invulnerable, empuja al Ronin)
+BOSS_ROAR_PUSH = 520.0       # px/s del empuje del rugido
+BOSS_ROAR_RADIUS = 220.0
+BOSS_BLOCK_PUSH = 260.0      # px/s que retrocede el Ronin si su tajo es bloqueado
+BOSS_DEATH_TIME = 2.4        # s desde que cae hasta la pantalla de victoria
+
+SHOCK_SPEED = 330.0          # px/s de las ondas que salen por el suelo al aterrizar
+SHOCK_RANGE = 320.0          # px que recorren
+SHOCK_SIZE = (26, 28)
+
+WAVE_SPEED = (340.0, 400.0)  # onda de ceniza, por fase
+WAVE_SIZE = (22, 24)
+WAVE_HIGH = 56.0             # px sobre el suelo del centro de la onda alta (se esquiva agachado)
+WAVE_LOW = 20.0              # px de la onda baja de la fase 2 (se salta)
+WAVE_GAP = 0.45              # s entre las dos ondas de la fase 2
+WAVE_REFLECT_DAMAGE = 3      # daño al jefe si se le devuelve
+

@@ -118,7 +118,10 @@ def resolve_combat(player, enemies, projectiles, solids=()):
         if shot.friendly:
             for enemy in enemies:
                 if enemy.can_be_hit and rects_overlap(shot.rect, enemy.rect):
-                    enemy.damage(shot.damage, shot.pos.x)
+                    if hasattr(enemy, "on_shot"):                 # el jefe puede bloquear proyectiles
+                        enemy.on_shot(shot)
+                    else:
+                        enemy.damage(shot.damage, shot.pos.x)
                     shot.alive = False
                     break
         elif shot.reflectable and player.parry_active and rects_overlap(shot.rect, player.parry_zone):

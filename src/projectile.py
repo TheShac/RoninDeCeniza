@@ -124,3 +124,79 @@ class Arrow:
         for sign in (-1, 1):
             pygame.draw.line(surface, S.RED, (tail[0] + dx * 4, tail[1] + dy * 4),
                              (tail[0] - dx * 2 + px * 3 * sign, tail[1] - dy * 2 + py * 3 * sign), 1)
+
+
+class AshWave(Arrow):
+    """Onda de ceniza del jefe: vuela en horizontal y, como la flecha, se puede devolver con el desvío."""
+
+    @property
+    def rect(self):
+        w, h = S.WAVE_SIZE
+        return (self.pos.x - w / 2, self.pos.y - h / 2, w, h)
+
+    def __init__(self, x, y, vx):
+        super().__init__(x, y, vx, 0.0)
+
+    def reflect(self, nx, ny):
+        super().reflect(nx, ny)
+        self.damage = S.WAVE_REFLECT_DAMAGE
+
+    def draw(self, surface, camera):
+        speed = self.vel.length()
+        if speed == 0:
+            return
+        dx, dy = self.vel.x / speed, self.vel.y / speed
+        px, py = -dy, dx                                          # perpendicular al vuelo
+        x, y = self.pos.x - camera.x, self.pos.y - camera.y
+        half = S.WAVE_SIZE[1] / 2 + 3
+
+        def point(along, across):
+            return (x + dx * along + px * across, y + dy * along + py * across)
+
+        moon = [point(-8, -half), point(5, -half * 0.6), point(12, 0), point(5, half * 0.6), point(-8, half),
+                point(-1, half * 0.4), point(3, 0), point(-1, -half * 0.4)]       # media luna
+        pygame.draw.polygon(surface, S.RED if self.reflected else S.INK, moon)
+        pygame.draw.polygon(surface, S.PAPER if self.reflected else S.RED, moon, 2)
+        for k in range(1, 4):                                     # estela de ceniza
+            pygame.draw.circle(surface, S.GREY, (round(x - dx * (8 + 9 * k)),
+                                                 round(y - dy * (8 + 9 * k) + 5 * math.sin(self.age * 25 + k))), 4 - k)
+
+
+class Shockwave:
+    """Onda que corre por el suelo cuando el jefe aterriza: hay que saltarla (o atravesarla con el dash)."""
+
+    def __init__(self, x, floor_y, direction):
+        self.pos = Vector2(x, floor_y)                            # centro de la base
+        self.vel = Vector2(direction * S.SHOCK_SPEED, 0.0)
+        self.traveled = 0.0
+        self.age = 0.0
+        self.alive = True
+        self.friendly = False
+        self.reflectable = False
+        self.damage = 1
+
+    @property
+    def rect(self):
+        w, h = S.SHOCK_SIZE
+        return (self.pos.x - w / 2, self.pos.y - h, w, h)
+
+    def update(self, dt, level):
+        if not self.alive:
+            return
+        self.age += dt
+        self.pos.x += self.vel.x * dt
+        self.traveled += abs(self.vel.x) * dt
+        x, y, w, h = self.rect
+        if self.traveled > S.SHOCK_RANGE or any(overlaps(x, y, w, h, r) for r in level.solids):
+            self.alive = False
+
+    def draw(self, surface, camera):
+        x, y = self.pos.x - camera.x, self.pos.y - camera.y
+        d = 1 if self.vel.x >= 0 else -1
+        fade = max(0.35, 1.0 - self.traveled / S.SHOCK_RANGE * 0.65)      # se va achicando
+        h = S.SHOCK_SIZE[1] * fade
+        crest = [(x - d * 20, y), (x - d * 9, y - h * 0.55), (x - d * 5, y - h * 0.25), (x + d * 5, y - h),
+                 (x + d * 7, y - h * 0.45), (x + d * 14, y - h * 0.5), (x + d * 13, y)]
+        pygame.draw.polygon(surface, S.PAPER, crest)
+        pygame.draw.polygon(surface, S.INK, crest, 2)
+

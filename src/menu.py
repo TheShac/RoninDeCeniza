@@ -98,8 +98,9 @@ class Flow:
     def update(self, dt):
         self.lock = max(0.0, self.lock - dt)
 
-    def finish_level(self, seconds):
+    def finish_level(self, seconds, achievement="Cruzaste el torii"):
         self.time = seconds
+        self.achievement = achievement
         self._go(VICTORY)
         self.lock = S.MENU_LOCK
 

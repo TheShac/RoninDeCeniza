@@ -53,7 +53,7 @@ def draw_menu(screen, flow, fonts, values):
 
     _centered(screen, fonts.title, flow.title, panel.y + 24, S.RED if flow.state in (menu.MENU, menu.DEFEAT) else S.INK)
     if flow.state == menu.VICTORY:
-        _centered(screen, fonts.item, f"Cruzaste el torii en {menu.format_time(flow.time)}", panel.y + 82, S.INK)
+        _centered(screen, fonts.item, f"{flow.achievement} en {menu.format_time(flow.time)}", panel.y + 82, S.INK)
     elif flow.state == menu.DEFEAT:
         _centered(screen, fonts.item, "Te quedaste sin corazones", panel.y + 82, S.INK)
 

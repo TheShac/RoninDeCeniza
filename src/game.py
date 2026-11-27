@@ -11,6 +11,7 @@ import settings as S
 import tiles
 import ui
 from animation import Animator, ENEMY_VARIANTS, load_ronin_animations, load_enemy_animations
+from boss import Boss, load_boss_images
 from camera import Camera
 from parallax import Parallax
 from combat import apply_blast, resolve_combat, resolve_hazards
@@ -82,6 +83,8 @@ class Game:
         self.ronin_animations = load_ronin_animations()
         self.last_actions, self.last_actions_time = [], 0.0   # acciones recibidas (diagnóstico de teclas con F1)
         self.enemy_animations = {(k, v): load_enemy_animations(k, v) for k, vs in ENEMY_VARIANTS.items() for v in vs}
+        self.boss_images = load_boss_images()
+        self.boss = None                                     # el jefe, desde que se cruza el torii de un nivel con arena
         self.flow = menu.Flow([(name, file) for name, file in S.LEVELS if (S.LEVELS_DIR / file).exists()])
         self.level = None                                    # se carga al elegirlo en el menú
         self.level_path = None
@@ -148,6 +151,7 @@ class Game:
         self.saws = [Saw(cx, cy, r, (dx, dy), v) for cx, cy, r, dx, dy, v in self.level.saw_specs]
         self.death_timer = self.level_time = 0.0
         self.last_actions, self.last_actions_time = [], 0.0
+        self.boss = None
         self.enemies = [ENEMY_CLASSES[k](v, x, y, self.enemy_animations.get((k, v))) for k, v, x, y in self.level.enemy_spawns]
         if self.ronin_animations:
             self.player.animator = Animator(self.ronin_animations)
@@ -157,9 +161,23 @@ class Game:
             self.parallax.enabled = self.cfg["parallax"]
             if self.level.zone:
                 name, start, ramp = self.level.zone
-                anchor = self.level.goal[0] - S.TEMPLE_HALL_OFFSET if self.level.goal else start + ramp
+                if self.level.arena is not None:                      # el salón queda al fondo de la arena del jefe
+                    anchor = self.level.arena + S.WIDTH / 2
+                else:
+                    anchor = self.level.goal[0] - S.TEMPLE_HALL_OFFSET if self.level.goal else start + ramp
                 self.parallax.add_zone(name, start, ramp, anchor)
         self.camera.update(*self.player.center, 1.0)          # la cámara empieza ya sobre el Ronin
+
+    def start_boss(self):
+        """Se cruzó el torii de un nivel con jefe: se cierra la arena, la cámara queda fija en ella y cae el jefe."""
+        left = self.level.arena
+        self.level.close_arena()
+        self.boss = Boss(left + S.BOSS_SPAWN_COL * S.TILE, self.level.goal[1],
+                         (left + S.TILE, self.level.width - S.TILE), self.boss_images)
+        self.enemies, self.projectiles = [self.boss], []
+        self.camera.focus_x = left + S.WIDTH / 2
+        if S.BOSS_HEAL:
+            self.player.health = S.PLAYER_MAX_HEALTH
 
     def spawn_enemy(self, kind, variant):
         """Modo pruebas: genera un zombi delante del Ronin (o detrás si delante no hay sitio ni suelo)."""
@@ -302,6 +320,15 @@ class Game:
                 blast, enemy.blast = enemy.blast, None
                 apply_blast(blast, self.player, [e for e in self.enemies if e is not enemy])
                 self.rings.append((blast["x"], blast["y"], blast["radius"], S.BLAST_RING_TIME))
+        if self.boss:                                              # chispas y anillos que dejó el jefe
+            for kind, (x, y) in self.boss.events:
+                if kind == "spark":
+                    self.sparks.append((x, y, 0.15))
+                else:
+                    self.rings.append((x, y, 70.0, S.BLAST_RING_TIME))
+            self.boss.events.clear()
+            if self.boss.dead:                                     # sin jefe no quedan peligros en el aire
+                self.projectiles = [s for s in self.projectiles if s.friendly]
         self.rings = [(x, y, r, t - dt) for x, y, r, t in self.rings if t - dt > 0]
         self.enemies = [e for e in self.enemies if not e.removable]
         self.projectiles = [s for s in self.projectiles if s.alive]
@@ -311,10 +338,18 @@ class Game:
             self.death_timer += dt
             if self.death_timer >= S.DEATH_SCREEN_DELAY:
                 self.flow.player_died()
+        elif self.boss:
+            if not self.boss.dead:
+                self.level_time += dt
+            elif self.boss.finished:
+                self.flow.finish_level(self.level_time, "Venciste al Samurái Caído")
         else:
             self.level_time += dt
             if self.level.goal_reached(self.player.rect):
-                self.flow.finish_level(self.level_time)
+                if self.level.arena is None:
+                    self.flow.finish_level(self.level_time)
+                else:
+                    self.start_boss()
 
     # ----------------------------------------------------------------- dibujo
     def draw(self):
@@ -388,10 +423,22 @@ class Game:
             pygame.draw.polygon(self.screen, color, [(x + 1, 16 + size * 0.4), (x + size - 1, 16 + size * 0.4),
                                                      (x + size * 0.5, 16 + size * 0.95)])
 
+    def draw_boss_bar(self):
+        """Nombre y vida del jefe, abajo al centro; la marca del medio es donde empieza la fase 2."""
+        w, x, y = 520, (S.WIDTH - 520) // 2, S.HEIGHT - 24
+        pygame.draw.rect(self.screen, S.INK, (x - 6, y - 24, w + 12, 42))
+        name = self.font.render(self.boss.name, True, S.PAPER)
+        self.screen.blit(name, ((S.WIDTH - name.get_width()) // 2, y - 20))
+        pygame.draw.rect(self.screen, S.GREY, (x, y, w, 12))
+        pygame.draw.rect(self.screen, S.RED, (x, y, round(w * self.boss.health / S.BOSS_HEALTH), 12))
+        pygame.draw.line(self.screen, S.PAPER, (x + w // 2, y - 2), (x + w // 2, y + 13), 2)
+
     def draw_hud(self):
         self.draw_hearts()
         if self.flow.state != menu.PLAYING:                       # bajo un menú solo quedan los corazones
             return
+        if self.boss:
+            self.draw_boss_bar()
         if self.cfg["ayuda"] and self.level.show_help:
             self.draw_text("A/D mover | W saltar | S agacharse | Shift dash (con W + A/D: en diagonal) | Esc pausa", 10, 8)
             self.draw_text("Clic izq o J tajo | Clic der (hacia el cursor) o K desvío | E shuriken | F1 debug | R reiniciar",
