@@ -12,7 +12,7 @@ import pygame
 from pygame.math import Vector2
 
 import settings as S
-from physics import overlaps, reflect
+from physics import overlaps, reflect, segment_blocked
 
 
 class Shuriken:
@@ -99,12 +99,14 @@ class Arrow:
         if not self.alive:
             return
         self.age += dt
+        start = (self.pos.x, self.pos.y)
         self.pos += self.vel * dt
-        if self.age > S.ARROW_LIFETIME or not (-100 < self.pos.x < level.width + 100) \
+        if segment_blocked(start, (self.pos.x, self.pos.y), level.solids):   # todo el tramo, no solo el final
+            self.pos.update(start)
+            self.alive = False                                    # se clava en el mapa
+        elif self.age > S.ARROW_LIFETIME or not (-100 < self.pos.x < level.width + 100) \
                 or not (-300 < self.pos.y < level.height + 300):
             self.alive = False
-        elif any(overlaps(self.pos.x, self.pos.y, 1, 1, r) for r in level.solids):
-            self.alive = False                                    # se clava en el mapa
 
     def draw(self, surface, camera):
         speed = self.vel.length()

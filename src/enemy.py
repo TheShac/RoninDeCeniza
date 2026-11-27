@@ -302,10 +302,12 @@ class Archer(Walker):
                 return False
         return True
 
-    def _ground_behind(self, level):
+    def _can_retreat(self, level):
+        """Puede dar un paso atrás: hay suelo detrás y no tiene una pared pegada a la espalda."""
+        wall = any(overlaps(self.pos.x - self.facing * 2, self.pos.y, self.size[0], self.size[1], r) for r in level.solids)
         px = self.center[0] - self.facing * (self.size[0] / 2 + 6)
         py = self.pos.y + self.size[1] + 4
-        return any(overlaps(px, py, 1, 1, r) for r in level.solids)
+        return not wall and any(overlaps(px, py, 1, 1, r) for r in level.solids)
 
     def _release(self, player):
         """Suelta la flecha hacia donde está el Ronin en ese instante (la velocidad es ARROW_SPEED)."""
@@ -332,8 +334,7 @@ class Archer(Walker):
         sees = (not player.dead and dist2 <= S.ARCHER_SIGHT ** 2 and self._line_of_sight(level, player.center))
         if sees and dx != 0:
             self.facing = 1 if dx > 0 else -1
-        cornered = self.hit_wall and self.state == "retreat"
-        if sees and dist2 < S.ARCHER_RETREAT_DIST ** 2 and self._ground_behind(level) and not cornered:
+        if sees and dist2 < S.ARCHER_RETREAT_DIST ** 2 and self._can_retreat(level):
             if self.state != "retreat":
                 self._set_state("retreat")
             self.vel.x = move_toward(self.vel.x, -self.facing * S.ARCHER_RETREAT_SPEED, S.WALKER_ACCEL * dt)

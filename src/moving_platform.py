@@ -6,8 +6,9 @@ Física que se ve:
                                                     velocidad = ω r (tangente al círculo)
   Sistemas de referencia: quien va encima se mueve con la plataforma (se le suma su desplazamiento) y, si salta,
   conserva su velocidad (momentum): v_salto = v_propia + v_plataforma.
-  Empuje: si la plataforma choca con alguien, lo empuja en la dirección en que se mueve; si no cabe (queda
-  aplastado entre la plataforma y una pared), recibe daño y queda encima de la plataforma.
+  Empuje: si la plataforma choca con alguien, lo empuja en la dirección en que se mueve (en diagonal, por el eje
+  en que haya que moverlo menos); si no cabe (queda aplastado entre la plataforma y una pared o un techo), recibe
+  daño y sale al hueco libre: encima de la plataforma o, si ahí no cabe, por debajo o por un costado.
 """
 import math
 
@@ -120,26 +121,39 @@ def standing_on(entity, rect):
             and entity.pos.x < rect.right and entity.pos.x + w > rect.left)
 
 
-def _crush(entity, rect):
-    """Aplastado entre la plataforma y una pared: recibe daño y se coloca encima de la plataforma."""
+def _crush(entity, rect, static):
+    """Aplastado entre la plataforma y una pared o un techo: recibe daño y sale a un lugar libre.
+
+    Se prefiere encima de la plataforma; si ahí hay un bloque, el hueco libre más cercano (debajo o a un lado).
+    Si no cabe en ninguno se queda donde está: nunca se le mete dentro de un bloque."""
     if hasattr(entity, "take_damage"):
         entity.take_damage(rect.centerx)
     elif hasattr(entity, "damage"):
         entity.damage(1, rect.centerx)
-    entity.pos.y = rect.top - entity.size[1]
+    w, h = entity.size
+    x, y = entity.pos.x, entity.pos.y
+    spots = [(x, rect.top - h), (x, rect.bottom), (rect.left - w, y), (rect.right, y)]
+    free = [s for s in spots if not any(overlaps(s[0], s[1], w, h, r) for r in (*static, rect))]
+    if free:
+        best = free[0] if free[0] == spots[0] else min(free, key=lambda s: abs(s[0] - x) + abs(s[1] - y))
+        entity.pos.update(*best)
 
 
 def _push(entity, rect, dx, dy, static, dt):
-    """Empuja a `entity` fuera de la plataforma en la dirección en que ésta se movió."""
+    """Empuja a `entity` fuera de la plataforma en la dirección en que ésta se movió.
+
+    Si se movió en diagonal se usa el eje que exige el empujón más corto (si no, un roce en la cabeza podría
+    arrastrar a la entidad todo el ancho de la plataforma)."""
     w, h = entity.size
-    if abs(dx) >= abs(dy):
-        need = (rect.right - entity.pos.x) if dx > 0 else (rect.left - w - entity.pos.x)
-        move_and_collide(entity.pos, Vector2(need / dt, 0.0), entity.size, static, dt)
-    else:
-        need = (rect.bottom - entity.pos.y) if dy > 0 else (rect.top - h - entity.pos.y)
-        move_and_collide(entity.pos, Vector2(0.0, need / dt), entity.size, static, dt)
+    options = []                                      # (empujón en x, empujón en y)
+    if dx:
+        options.append(((rect.right if dx > 0 else rect.left - w) - entity.pos.x, 0.0))
+    if dy:
+        options.append((0.0, (rect.bottom if dy > 0 else rect.top - h) - entity.pos.y))
+    need_x, need_y = min(options, key=lambda o: abs(o[0]) + abs(o[1]))
+    move_and_collide(entity.pos, Vector2(need_x / dt, need_y / dt), entity.size, static, dt)
     if overlaps(entity.pos.x, entity.pos.y, w, h, rect):
-        _crush(entity, rect)
+        _crush(entity, rect, static)
 
 
 def step(platform, dt, entities, static_solids):
@@ -154,6 +168,8 @@ def step(platform, dt, entities, static_solids):
     for e in riders:                                      # se mueven con la plataforma (respetando las paredes)
         move_and_collide(e.pos, Vector2(vx, vy), e.size, static_solids, dt)
         e.ride_vel = (platform.vel.x, platform.vel.y)     # velocidad exacta, para el momentum al saltar
+        if overlaps(e.pos.x, e.pos.y, e.size[0], e.size[1], r):   # un techo lo frenó y la plataforma siguió subiendo
+            _crush(e, r, static_solids)
     for e in others:
         if overlaps(e.pos.x, e.pos.y, e.size[0], e.size[1], r) and (dx or dy):
             _push(e, r, dx, dy, static_solids, dt)

@@ -3,10 +3,12 @@
 Tajo del Ronin: un sector circular delante de él (álgebra de vectores).
   Sea v el vector desde el hombro del Ronin hasta el punto del enemigo más cercano, y f = (facing, 0).
   Hay golpe si  |v| <= alcance   y   v . f >= |v| * cos(arco / 2)     (producto punto = ángulo entre vectores)
+  y además hay línea libre desde el hombro hasta alguna parte del enemigo (la katana no atraviesa muros).
 """
 import math
 
 import settings as S
+from physics import segment_blocked
 
 
 def rects_overlap(a, b):
@@ -26,6 +28,14 @@ def slash_hits_rect(origin, facing, rect, reach=S.SLASH_REACH, arc=S.SLASH_ARC):
     if dist2 == 0:
         return True                                # el origen está dentro de la caja
     return vx * facing >= math.sqrt(dist2) * math.cos(math.radians(arc / 2))
+
+
+def clear_path(origin, rect, solids):
+    """True si desde `origin` se ve algún punto de la caja `rect`: el más cercano, el centro o la cabeza."""
+    rx, ry, rw, rh = rect
+    nearest = (min(max(origin[0], rx), rx + rw), min(max(origin[1], ry), ry + rh))
+    points = (nearest, (rx + rw / 2, ry + rh / 2), (rx + rw / 2, ry + 4))
+    return any(not segment_blocked(origin, p, solids) for p in points)
 
 
 def blast_push(center, target, radius=S.BLAST_RADIUS, strength=S.BLAST_IMPULSE, lift=S.BLAST_LIFT):
@@ -54,15 +64,15 @@ def apply_blast(blast, player, enemies):
     """Aplica una explosión {x, y, radius} al Ronin y a los zombis (menos el que explota: no está en `enemies`).
 
     Cada uno dentro del radio recibe daño (si puede) y el impulso radial de `blast_push`.
-    El impulso se aplica aunque el Ronin sea invulnerable (el dash esquiva el daño, no la onda de choque)."""
+    El impulso se aplica aunque el Ronin sea invulnerable (el dash esquiva el daño, no la onda de choque, que
+    además interrumpe el dash)."""
     center = (blast["x"], blast["y"])
     radius = blast.get("radius", S.BLAST_RADIUS)
     if not player.dead:
         push = blast_push(center, player.center, radius)
         if push:
             player.take_damage(center[0], S.BLAST_PLAYER_DAMAGE)
-            player.vel.x += push[0]
-            player.vel.y += push[1]
+            player.apply_impulse(push[0], push[1])
     for enemy in enemies:
         if enemy.dead or not enemy.can_be_hit:
             continue
@@ -86,10 +96,10 @@ def resolve_hazards(player, saws):
     return events
 
 
-def resolve_combat(player, enemies, projectiles):
+def resolve_combat(player, enemies, projectiles, solids=()):
     """Aplica el combate de este frame y devuelve los eventos visuales [(tipo, (x, y))].
 
-    - Tajo del Ronin: hiere a cada enemigo del arco una sola vez.
+    - Tajo del Ronin: hiere a cada enemigo del arco una sola vez, si ningún bloque de `solids` se interpone.
     - Proyectiles amistosos (shuriken, flechas devueltas): hieren al primer enemigo que tocan.
     - Proyectiles hostiles (flechas): el desvío los devuelve si están dentro de la hoja; si no, hieren al Ronin
       (salvo que sea invulnerable, p. ej. durante el dash: entonces lo atraviesan).
@@ -98,7 +108,8 @@ def resolve_combat(player, enemies, projectiles):
     if player.slash_active:
         for enemy in enemies:
             if enemy.can_be_hit and id(enemy) not in player.slash_hits \
-                    and slash_hits_rect(player.slash_origin, player.facing, enemy.rect):
+                    and slash_hits_rect(player.slash_origin, player.facing, enemy.rect) \
+                    and clear_path(player.slash_origin, enemy.rect, solids):
                 player.slash_hits.add(id(enemy))
                 enemy.damage(1, player.center[0])
     for shot in projectiles:

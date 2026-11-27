@@ -3,13 +3,14 @@
 Ecuaciones usadas (por frame, con dt en segundos):
   v.x  -> se acerca a (dirección * RUN_SPEED) con aceleración; sin input, frena con fricción
   v.y += g * dt                 (gravedad, con velocidad terminal)
-  pos  += v * dt                (en move_and_collide, por ejes y con subpasos)
+  pos  += v * dt                (en move_and_collide, por ejes y con subpasos; en Y con la velocidad promedio)
   dash -> v = dirección * DASH_SPEED durante 0,15 s; después la inercia se disipa con la fricción
           con W + A/D la dirección es la diagonal (±1, -1)/raiz(2) y la rapidez DASH_DIAGONAL_SPEED
 
 Las acciones (attack, parry, throw, dash, hurt, death) duran lo mismo que su animación (S.ACTION_TIME).
 - attack: el arco del tajo hiere a los enemigos durante una ventana corta (ver combat.py).
 - throw: suelta un shuriken a mitad de la animación.
+- attack, throw y parry también se pueden hacer agachado: la postura se decide al empezar y se mantiene.
 - parry: durante una ventana corta devuelve las flechas que tocan la hoja hacia el cursor (ley de reflexión);
   si no toca ninguna, queda inutilizable un tiempo.
 """
@@ -73,6 +74,8 @@ class Player:
     def state(self):
         """Nombre de la animación a mostrar."""
         if self.action:
+            if self.crouching and self.action in S.CROUCH_ACTIONS:
+                return "crouch_" + self.action
             return self.action
         if self.crouching:
             return "crouch_walk" if abs(self.vel.x) > 20 else "crouch"
@@ -147,6 +150,7 @@ class Player:
     @property
     def parry_zone(self):
         w, h = S.PARRY_ZONE
+        h = min(h, self.size[1])              # agachado, la hoja cubre menos altura
         x = self.pos.x + self.size[0] if self.facing > 0 else self.pos.x - w
         return (x, self.pos.y + self.size[1] - h, w, h)
 
@@ -184,6 +188,28 @@ class Player:
         self.iframes = S.PLAYER_IFRAMES
         self.pos.update(*spawn)
         self.vel.update(0, 0)
+        self.facing = 1
+        self.jumping = False
+        self.coyote = self.jump_buffer = self.parry_lock = 0.0
+        self.ride_vel = (0.0, 0.0)
+
+    def fall_out(self, spawn):
+        """Caída al vacío: cuesta FALL_DAMAGE corazones (aunque sea invulnerable) y vuelve al inicio del nivel.
+        Si se queda sin corazones, muere."""
+        self.health = max(0, self.health - S.FALL_DAMAGE)
+        if self.health == 0:
+            self.die()
+        else:
+            self.respawn(spawn)
+
+    def apply_impulse(self, vx, vy):
+        """Suma un golpe de velocidad (onda expansiva). Si iba en dash, lo interrumpe: si no, el dash lo anularía."""
+        if self.action == "dash":
+            self.action = None
+            self.vel.update(0, 0)
+        self.jumping = False                  # soltar el botón de salto no debe recortar el empuje
+        self.vel.x += vx
+        self.vel.y += vy
 
     def _tick_action(self, dt):
         self.dash_cooldown = max(0.0, self.dash_cooldown - dt)
@@ -191,7 +217,7 @@ class Player:
         self.parry_lock = max(0.0, self.parry_lock - dt)
         if self.action == "throw" and not self._thrown and S.ACTION_TIME["throw"] - self.action_time >= S.THROW_RELEASE:
             self._thrown = True
-            hx, hy = S.SHURIKEN_HAND
+            hx, hy = S.SHURIKEN_HAND_CROUCH if self.crouching else S.SHURIKEN_HAND
             self.new_projectiles.append(
                 Shuriken(self.pos.x + self.size[0] / 2 + self.facing * hx, self.pos.y + self.size[1] + hy, self.facing))
         if self.action and not self.dead:
@@ -242,7 +268,12 @@ class Player:
         return not any(overlaps(self.pos.x, new_y, self.size[0], S.PLAYER_SIZE[1], r) for r in level.solids)
 
     def _update_crouch(self, inp, level):
-        want = inp.crouch and self.on_ground and self.action is None and not inp.jump_pressed
+        want = inp.crouch and self.on_ground and not inp.jump_pressed
+        if self.action in S.CROUCH_ACTIONS:
+            if self.action_time < S.ACTION_TIME[self.action]:
+                return                        # ya empezó: la postura se mantiene hasta que termine
+        elif self.action is not None:
+            want = False                      # dash, golpe y muerte son de pie
         if want and not self.crouching:
             self._resize(S.PLAYER_CROUCH_H)
             self.crouching = True
@@ -295,18 +326,19 @@ class Player:
 
         # --- Gravedad (el dash es un impulso en línea recta, sin caída) ---
         if self.action == "dash":
-            self.vel.y = self.dash_dir[1] * self.dash_speed
+            self.vel.y = vy_prev = self.dash_dir[1] * self.dash_speed
         else:
+            vy_prev = self.vel.y
             self.vel.y = min(self.vel.y + level.gravity * dt, S.MAX_FALL_SPEED)
 
         # --- Mover y resolver colisiones ---
-        self.on_ground, _, _ = move_and_collide(self.pos, self.vel, self.size, level.solids, dt)
+        self.on_ground, _, _ = move_and_collide(self.pos, self.vel, self.size, level.solids, dt, vy_prev)
         if self.on_ground:
             self.jumping = False
 
         # --- Caída al vacío ---
-        if self.pos.y > level.height + 300:
-            self.respawn(level.spawn)
+        if self.pos.y > level.height + 300 and not self.dead:
+            self.fall_out(level.spawn)
 
         # --- Animación (la velocidad del ciclo de carrera sigue a la velocidad real) ---
         if self.animator:

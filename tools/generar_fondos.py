@@ -158,7 +158,7 @@ def build():
         for name, y in (("cielo", 0), ("humo", 0), ("montanas_lejos", 190), ("montanas_cerca", 250), ("aldea", 250), ("arboles", 196)):
             layer = layers[name].crop((0, 0, W, layers[name].height))
             prev.alpha_composite(layer.crop((0, 0, W, min(layer.height, H - y))), (0, y))      # la vista previa mide 960x544
-        prev.convert("RGB").save(Path(__file__).resolve().parent.parent / "docs" / "img" / "fondo_aldea.png")
+        prev.convert("RGB").save(Path(__file__).resolve().parent.parent / "docs" / "img" / "fondo_procedural.png")
 
 
 if __name__ == "__main__":

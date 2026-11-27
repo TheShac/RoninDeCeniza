@@ -34,7 +34,9 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 - Mecánicas de terreno: hielo, lodo, plataformas móviles y sierras
 - Escenario temático: tierra, muros de piedra, tejados y tablones atados con cuerdas
 - Niveles definidos en archivos de texto: agregar uno nuevo no requiere modificar el código
-- Protagonista con 12 animaciones (movimiento, agacharse, dash, tajo, desvío, lanzamiento, daño y muerte) generadas con un esqueleto de ángulos
+- Menú principal, pausa, configuración guardada y pantallas de victoria y derrota
+- Meta de nivel: cruzar un torii
+- Protagonista con 15 animaciones (movimiento, agacharse, dash, tajo, desvío y lanzamiento de pie o agachado, daño y muerte) generadas con un esqueleto de ángulos
 - Modo debug para visualizar la física en tiempo real
 
 ## Niveles
@@ -45,7 +47,14 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 | 1. Aldea en llamas      | Atardecer, humo y fuego  | Zombis caminantes, corredores y arqueros                          | Pendiente |
 | 2. Templo de la montaña | Nieve y hielo            | Suelo helado, plataformas en movimiento, sierras, zombis hinchados | Pendiente |
 
-Los jefes (Samurái Caído y Oni) quedan como contenido **opcional**: el enunciado no los exige.
+El nivel 1 terminará en un templo: tras cruzar su **torii** se enfrenta al **Samurái Caído**, y al derrotarlo se gana el nivel (pendiente).
+El segundo jefe (Oni) está por decidir. Detalles en [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md).
+
+## Cómo se juega
+
+Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta. Al quedarse sin corazones aparece la pantalla de derrota para reintentar.
+
+Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espacio` o `J` (también con el mouse). En **Configuración** se cambian la pantalla completa, el tamaño de la ventana, el parallax y la ayuda en pantalla; los cambios se guardan solos.
 
 ## Controles
 
@@ -58,17 +67,19 @@ Los jefes (Samurái Caído y Oni) quedan como contenido **opcional**: el enuncia
 | Clic derecho o `K`               | Desvío. Clic derecho: la flecha sale hacia el cursor. `K`: hacia la dirección de WASD que mantengas (por defecto, hacia donde mira) |
 | `E`                              | Lanzar shuriken                                                                                                                         |
 | `Shift`                          | Dash. Con `W` + `A`/`D` mantenidas sale en diagonal hacia arriba (llega más lejos)                                               |
-| `Esc`                            | Salir (la pausa vendrá con los menús)                                                                                                 |
+| `Esc`                              | Pausa (continuar, reiniciar, menú principal, configuración y salir). En los menús, volver |
 | `R`                              | Reiniciar nivel                                                                                                                         |
-| `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte)                                                                             |
-| `F4`                             | Fondo con / sin parallax (para comparar la perspectiva)                                                                                 |
+| `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte, `F5` ir cerca de la meta)                                                                             |
+| `F4`                             | Fondo con / sin parallax (para comparar la perspectiva; queda guardado)                                                                 |
 | `F11`                            | Pantalla completa (alterna)                                                                                                             |
 | `1` a `7`                      | Solo en el nivel de pruebas: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado)               |
 
 Notas sobre los controles:
 
 - El Ronin siempre mira hacia donde se mueve (`A`/`D`). El mouse no lo gira: el tajo y el shuriken salen hacia donde mira. Solo el desvío tiene dirección propia.
-- `J`, `E` y `K` se pueden usar caminando, saltando, cayendo o agachado. Mientras dura la acción se avanza al 50 % de la velocidad (`ACTION_SPEED_MULT` en `settings.py`).
+- `J`, `E` y `K` se pueden usar caminando, saltando, cayendo o agachado. Mientras dura la acción de pie se avanza al 50 % de la velocidad (`ACTION_SPEED_MULT`); agachado, al 40 %, y el Ronin sigue agachado hasta que termina.
+- Dash diagonal: si se pulsa `W` un instante antes de `Shift`, el Ronin salta primero y el dash llega más alto.
+- Caer al vacío cuesta 1 corazón y devuelve al inicio del nivel.
 - Con `F1` se muestran las teclas mantenidas y las acciones recibidas. Sirve para detectar si el teclado "pierde" alguna combinación de teclas pulsadas a la vez (*ghosting*, depende del hardware).
 - Las teclas se pueden cambiar en el diccionario `KEYMAP` de `src/game.py`.
 
@@ -96,7 +107,7 @@ Notas sobre los controles:
 Requisitos: Python 3.11 o superior y Git. Instrucciones para Windows (PowerShell):
 
 ```powershell
-git clone <URL-del-repositorio>
+git clone https://github.com/TheShac/RoninDeCeniza.git
 cd RoninDeCeniza
 python -m venv .venv
 .venv\Scripts\activate
@@ -110,7 +121,7 @@ con `Ctrl+Shift+P` > "Python: Select Interpreter".
 
 La carpeta `.venv` no se versiona: cada equipo crea la suya a partir de `requirements.txt`.
 
-### Tamaño de la ventana
+### Configuración y tamaño de la ventana
 
 Por defecto la ventana ocupa tu pantalla (descontando las barras de título y de tareas). Se cambia en `config.json`:
 
@@ -118,12 +129,17 @@ Por defecto la ventana ocupa tu pantalla (descontando las barras de título y de
 {
   "ancho": "auto",
   "alto": "auto",
-  "pantalla_completa": false
+  "pantalla_completa": false,
+  "parallax": true,
+  "ayuda": true
 }
 ```
 
+Estos valores también se cambian desde el menú **Configuración**, que vuelve a guardar el archivo.
+
 - `ancho` y `alto`: píxeles (por ejemplo `1280` y `720`) o `"auto"`. Se pueden fijar por separado. El mínimo es 480x270.
-- `pantalla_completa`: `true` para abrir a pantalla completa. `F11` lo alterna dentro del juego.
+- `pantalla_completa`: `true` para abrir a pantalla completa. `F11` lo alterna dentro del juego y queda guardado.
+- `parallax` y `ayuda`: fondo en capas y ayuda de controles en pantalla (`true` o `false`).
 - La ventana también se puede redimensionar con el mouse.
 - El juego se dibuja siempre en un lienzo de 960x544 y se escala a la ventana **sin deformarse** (si la proporción no coincide quedan barras negras). Así la jugabilidad es idéntica en cualquier tamaño.
 - Si `config.json` falta o está mal escrito, se usan los valores por defecto.
@@ -139,20 +155,21 @@ python -m unittest discover -s tests -v
 ```
 
 Las pruebas usan su propio nivel fijo (`tests/niveles/pruebas.txt`), así que se puede editar `levels/nivel1.txt` sin romperlas.
-Las pruebas verifican gravedad, altura del salto, frenado, hielo, colisiones a alta velocidad y tiempo de gracia del salto (coyote time).
+Cubren la física (gravedad, salto, frenado, hielo, colisiones), el combate, los enemigos, las plataformas y peligros,
+el parallax, los menús, la meta y la configuración.
 
 ## Estructura del repositorio
 
 ```
 RoninDeCeniza/
   src/          código fuente (main, game, config, controls, player, enemy, hazard, combat, projectile,
-                animation, level, tiles, moving_platform, parallax, camera, physics, settings)
+                animation, level, tiles, moving_platform, parallax, camera, physics, menu, ui, settings)
   tests/        pruebas automáticas
-  tools/        generadores de sprites y piezas del escenario, importador de fondos y galería
+  tools/        generadores de sprites y piezas del escenario, importador de las imágenes de Gemini y galería
   levels/       mapas de los niveles (.txt)
   assets/
-    images/     ronin/, zombi/<tipo>/, fondos/ (parallax) y tiles/<tema>/ (escenario)
-    fuentes/    imágenes originales de los fondos
+    images/     ronin/, zombi/<tipo>/, fondos/ (parallax), tiles/<tema>/ (escenario) y objetos/ (torii)
+    fuentes/    imágenes originales de Gemini (fondos, templo, torii y jefe)
     sounds/     efectos y música
   docs/         documentación de diseño
   requirements.txt
@@ -163,16 +180,18 @@ RoninDeCeniza/
 | Documento                                         | Contenido                                              |
 | ------------------------------------------------- | ------------------------------------------------------ |
 | [docs/01_protagonista.md](docs/01_protagonista.md) | El Ronin: atributos, movimiento, habilidades y estados |
-| [docs/02_enemigos.md](docs/02_enemigos.md)         | Enemigos, peligros del escenario y jefes (opcionales) |
+| [docs/02_enemigos.md](docs/02_enemigos.md)         | Enemigos y peligros del escenario                      |
 | [docs/03_parallax.md](docs/03_parallax.md)         | Fondo con parallax y perspectiva                      |
 | [docs/04_plataformas.md](docs/04_plataformas.md)   | Piezas del escenario y plataformas                    |
+| [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md) | Decisiones de diseño: meta, jefe, pausa y reglas |
+| [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md) | Prompts para el templo, el torii, el jefe y personajes |
 
 ## Estado del desarrollo
 
 - [X] Estructura del proyecto, bucle principal con delta time y modo debug
 - [X] Jugador: movimiento, gravedad, salto variable y colisiones
 - [X] Carga de niveles desde archivos de texto y cámara con seguimiento
-- [X] Diseño del Ronin y sus 12 animaciones
+- [X] Diseño del Ronin y sus 15 animaciones
 - [X] Agacharse, avanzar agachado y dash
 - [X] Shuriken (trayectoria parabólica y rotación)
 - [X] Tajo con arco de daño, zombi caminante (aldeano y samurái), vida en corazones y knockback
@@ -183,16 +202,20 @@ RoninDeCeniza/
 - [X] Suelo de hielo (`~`) y plataformas móviles lineales y circulares (arrastre, empuje, momentum al saltar)
 - [X] Suelo de lodo (`=`): se camina a la mitad de velocidad y se salta más bajo (también frena a los zombis)
 - [X] Fondo con parallax del nivel 1 y plataformas con la temática de la aldea
-- [ ] Meta de nivel, menú, pausa, victoria y derrota
-- [ ] Nivel 1
+- [X] Tajo, desvío y shuriken agachado; correcciones del dash ante explosiones, tajo contra muros, salto según FPS y caída al vacío
+- [X] Menú principal, pausa, configuración, victoria y derrota
+- [X] Meta de nivel con el torii
+- [X] Fondo de la zona del templo (cambio gradual) y torii
+- [ ] Nivel 1 completo: tramo del templo en el mapa y jefe Samurái Caído
 - [ ] Nivel 2 con su fondo y su tema visual
-- [ ] Corrección de errores y sonido
+- [ ] Sonido
 - [ ] Informe de desarrollo, manual de usuario y presentación
-- [ ] Opcional: jefes
+- [ ] Por decidir: jefe del nivel 2
 
 ## Créditos y licencias
 
 - Autor: _Leonardo Rodriguez_
 - Asignatura: E.F.P. Fundamentos Teóricos de Videojuegos. Profesor: Raúl Herrera A.
 - Fondos de la aldea: generados con Gemini (ver [docs/prompt_gemini_fondos.md](docs/prompt_gemini_fondos.md)) y procesados con `tools/importar_fondos.py`.
+- Fondo del templo, torii y diseño del jefe: generados con Gemini (ver [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md)).
 - Sprites de personajes y piezas del escenario: generados con los scripts de `tools/`.

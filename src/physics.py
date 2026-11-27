@@ -1,7 +1,9 @@
 """Física reutilizable: movimiento hacia un valor y colisiones AABB.
 
 Para el informe:
-- Integración (Euler semiimplícito): v += a*dt ; pos += v*dt
+- Integración: v += a*dt ; pos += v*dt (Euler semiimplícito). En la vertical del Ronin se avanza con la velocidad
+  PROMEDIO del cuadro, pos += (v_antes + v_después)/2 * dt, que es exacta con aceleración constante: así la altura
+  del salto (v²/2g) no depende de los fps.
 - Colisión AABB (Axis-Aligned Bounding Box): dos rectángulos se solapan si se solapan en X e Y a la vez.
 - Resolución por eje: se mueve y se corrige primero en X y luego en Y, así se sabe contra qué lado se chocó.
 - Subpasos: el desplazamiento por frame se divide en pasos de a lo más TILE/2 px para no atravesar paredes
@@ -32,10 +34,31 @@ def overlaps(x, y, w, h, rect):
     return x < rect.right and x + w > rect.left and y < rect.bottom and y + h > rect.top
 
 
-def move_and_collide(pos, vel, size, solids, dt):
+def segment_blocked(a, b, solids):
+    """True si el segmento de `a` a `b` atraviesa el interior de algún bloque (tocar un borde no cuenta).
+
+    Se recorta el segmento a + t (b - a), con t en [0, 1], contra las franjas X e Y de cada caja."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    for r in solids:
+        t0, t1 = 0.0, 1.0
+        for start, delta, low, high in ((a[0], dx, r.left, r.right), (a[1], dy, r.top, r.bottom)):
+            if delta == 0:
+                if not low < start < high:
+                    break
+            else:
+                ta, tb = (low - start) / delta, (high - start) / delta
+                t0, t1 = max(t0, min(ta, tb)), min(t1, max(ta, tb))
+        else:
+            if t1 - t0 > 1e-9:
+                return True
+    return False
+
+
+def move_and_collide(pos, vel, size, solids, dt, vy_prev=None):
     """Mueve `pos` según `vel*dt` resolviendo colisiones con `solids`.
 
     Modifica `pos` y `vel` en el lugar. Devuelve (en_suelo, choco_pared, choco_techo).
+    Si se da `vy_prev` (velocidad vertical antes de aplicar la gravedad), en Y se avanza con el promedio.
     """
     w, h = size
     on_ground = hit_wall = hit_ceiling = False
@@ -57,7 +80,7 @@ def move_and_collide(pos, vel, size, solids, dt):
                 break
 
     # --- Eje Y ---
-    dy = vel.y * dt
+    dy = (vel.y if vy_prev is None else (vy_prev + vel.y) / 2) * dt
     if dy != 0:
         steps = max(1, math.ceil(abs(dy) / MAX_STEP))
         step = dy / steps

@@ -396,7 +396,7 @@ def anim_inflate():
         t = i / 4
         shake = 5 * (1 if i % 2 else -1) * (0.4 + t)
         frames.append(finish(draw_zombie(Pose(
-            dx=shake, inf=0.08 + 0.5 * t, glow=0.25 + 0.75 * t, arm_l=8 + 18 * t, arm_r=8 + 18 * t,
+            dx=shake, dy=-14 * t, inf=0.08 + 0.5 * t, glow=0.25 + 0.75 * t, arm_l=8 + 18 * t, arm_r=8 + 18 * t,
             head_dy=-4 * t, sy=1 - 0.03 * t))))
     return frames
 
@@ -453,7 +453,7 @@ def anim_explode():
 def anim_hurt():
     frames = []
     for i, (rot, dx) in enumerate(((-5.0, -10.0), (-3.0, -6.0))):
-        frames.append(finish(draw_zombie(Pose(rot=rot, dx=dx, inf=0.05, glow=0.45, arm_l=14, arm_r=14,
+        frames.append(finish(draw_zombie(Pose(rot=rot, dx=dx, dy=-14, inf=0.05, glow=0.45, arm_l=14, arm_r=14,
                                               head_dx=-8, head_dy=4, hit=(i == 0)))))
     return frames
 

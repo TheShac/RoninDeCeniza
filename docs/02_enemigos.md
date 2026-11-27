@@ -16,7 +16,7 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 
 - **Detección:** distancia entre centros. Se compara el cuadrado de la distancia con el cuadrado del rango para evitar la raíz.
 - **Patrulla:** avanzan en línea recta y dan la vuelta al llegar a un borde o a una pared.
-- **Daño al jugador:** todos infligen 1 corazón y producen knockback. El knockback es un impulso en dirección `normalizar(jugador - enemigo)`.
+- **Daño al jugador:** los golpes quitan 1 corazón (la explosión del hinchado quita 2) y producen knockback. El knockback es un impulso en dirección `normalizar(jugador - enemigo)`.
 - **Al recibir un golpe:** son empujados hacia atrás y quedan aturdidos un instante.
 
 ## Enemigos comunes
@@ -71,7 +71,7 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 
 ![Animaciones del zombi arquero](img/zombi_arquero.png)
 
-**Flecha (`Arrow`)**: se mueve en línea recta con `pos += v · dt`, se clava en los bloques y desaparece a los 3 s. Se dibuja orientada según su velocidad. Una flecha devuelta cambia de dueño: deja de herir al Ronin, hiere a cualquier enemigo que toque (2 de daño) y sale un 25 % más rápida.
+**Flecha (`Arrow`)**: se mueve en línea recta con `pos += v · dt`, se clava en los bloques (se comprueba todo el tramo recorrido en el cuadro, para no saltarse bloques delgados) y desaparece a los 3 s. Se dibuja orientada según su velocidad. Una flecha devuelta cambia de dueño: deja de herir al Ronin, hiere a cualquier enemigo que toque (2 de daño) y sale un 25 % más rápida.
 
 ### Zombi hinchado
 - Es un **luchador de sumo zombi**: enorme (hitbox de 60x62 px, el sprite mide 160x128), pálido, con tatuajes de **higanbana** (la flor de la muerte), sangre, piel desgarrada, pantalón blanco ancho, faja roja y moño. No ataca: **explota**.
@@ -82,9 +82,9 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
   - `falloff = 1 - r / radio` (1 en el centro, 0 en el borde)
   - dirección `n = normalizar(d + (0, -0,6 · r))`, o sea radial con un empujón hacia arriba
   - impulso `Δv = 560 px/s · falloff · n`, que se suma a la velocidad (después actúan la gravedad y la fricción)
-- Daño: **2 corazones al Ronin** y **3 a los otros zombis** (mata a cualquiera, incluso a otro hinchado: **reacción en cadena**). El Ronin invulnerable (durante el dash o tras un golpe) esquiva el daño, pero no el empuje.
+- Daño: **2 corazones al Ronin** y **3 a los otros zombis** (mata a cualquiera, incluso a otro hinchado: **reacción en cadena**). El Ronin invulnerable (durante el dash o tras un golpe) esquiva el daño, pero no el empuje: la onda interrumpe el dash.
 - Cómo vencerlo: **shuriken desde lejos** (3 impactos), usar su explosión contra otros zombis, o un tajo seguido de alejarse (o hacer dash) antes de que reviente.
-- Animaciones (`assets/images/zombi/hinchado/sumo_<animación>.png`, cuadros de 160x128, de frente: no se voltean): `idle` (4), `walk` (6), `inflate` (5, el cuadro sigue a la mecha), `explode` (5, dura 0,6 s) y `hurt` (2). No hay `death`: morir es explotar.
+- Animaciones (`assets/images/zombi/hinchado/sumo_<animación>.png`, cuadros de 160x128, de frente: no se voltean): `walk` (6), `inflate` (5, el cuadro sigue a la mecha), `explode` (5, dura 0,6 s) y `hurt` (2). No hay `death`: morir es explotar. La tira `idle` se genera, pero hoy el juego no la usa.
 - En el nivel de pruebas se coloca con la letra `H` o con la tecla `7`. Con `F1` se ve el radio de la explosión mientras se infla.
 
 ![Animaciones del zombi hinchado](img/zombi_hinchado.png)
@@ -101,7 +101,7 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 ### Plataformas móviles y hielo (hecho)
 - Lineal: `s(t) = L − |(v·t mod 2L) − L|` (onda triangular). Circular: velocidad `v = ω·r`, tangente al círculo.
 - Quien va encima (Ronin o zombi) se desplaza con la plataforma; si salta conserva su velocidad: `v_salto = v_propia + v_plataforma`.
-- Si la plataforma choca con alguien lo empuja; si lo aplasta contra una pared recibe 1 de daño y queda encima.
+- Si la plataforma choca con alguien lo empuja (en diagonal, por el eje en que haya que moverlo menos). Si lo aplasta contra una pared o un techo recibe 1 de daño y queda encima de la plataforma o, si ahí no cabe, en el hueco libre más cercano: nunca dentro de un bloque.
 - Nivel: `;plataforma=lineal,col,fila,ancho,dx,dy[,vel]`, `;plataforma=circular,col,fila,ancho,radio[,omega]`, `;letrero=col,fila,texto`; `~` es un bloque de hielo (el agarre se mide bajo los pies) y `=` uno de lodo.
 
 ### Sierra giratoria (hecha)
@@ -116,9 +116,9 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 - Parámetros en `settings.py`: `SAW_RADIUS`, `SAW_HIT_SCALE`, `SAW_OMEGA`, `SAW_TEETH`, `SAW_PATH_SPEED`, `SAW_DAMAGE`. El código está en `src/hazard.py` (clase `Saw`) y `resolve_hazards` en `src/combat.py`.
 - Por ahora solo hiere al Ronin (no a los zombis ni a los proyectiles).
 
-## Jefes (opcionales, sin implementar)
+## Jefes (sin implementar)
 
-El enunciado no los exige: solo se harán si queda tiempo después de los dos niveles y los documentos.
+El Samurái Caído cerrará el nivel 1, en el templo, tras cruzar el torii. El Oni está por decidir. El enunciado no exige jefes.
 
 ### Samurái Caído (nivel 1, vida 10)
 El antiguo general del ronin, convertido en un muerto viviente.
@@ -150,5 +150,5 @@ Sin implementar. Los enemigos podrían soltar corazones (aprox. 20 %).
 | Zombi hinchado (sumo) y explosión radial | Hecho |
 | Sierras giratorias (fijas y con riel) | Hecho |
 | Plataformas móviles y suelo de hielo | Hecho |
-| Samurái Caído (jefe) | Opcional |
-| Oni | Opcional |
+| Samurái Caído (jefe del nivel 1) | Pendiente |
+| Oni | Por decidir |

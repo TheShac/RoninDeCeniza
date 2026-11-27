@@ -34,7 +34,7 @@ Todo el movimiento usa delta time (`dt`, en segundos), de modo que la velocidad 
 Cálculos de referencia:
 - Altura máxima del salto: `h = v² / (2g) = 780² / (2 * 2200) ≈ 138 px` (unos 4,3 bloques).
 - Tiempo hasta el punto más alto: `t = v / g ≈ 0,35 s`.
-- Cada frame: `v += a * dt`, luego `pos += v * dt` (Euler semiimplícito), resolviendo las colisiones eje por eje.
+- Cada frame: `v += a * dt`, luego `pos += v * dt`, resolviendo las colisiones eje por eje. En la vertical se usa la velocidad promedio del cuadro, `pos.y += (v_antes + v_después)/2 · dt`, que es exacta con aceleración constante: la altura del salto no depende de los fps.
 
 ## Habilidades
 
@@ -43,6 +43,7 @@ Estado: implementados el movimiento, agacharse, el dash, el tajo, el desvío y e
 ### Tajo (clic izquierdo o J)
 - La katana barre un sector de 120° y 64 px hacia donde mira el Ronin (el mouse no lo cambia).
 - La acción dura 0,30 s y hiere entre los 0,06 s y los 0,22 s, una sola vez por enemigo.
+- Un muro entre el hombro y el enemigo bloquea el golpe.
 - Golpea si el punto de la caja del enemigo más cercano al hombro está dentro del alcance y cumple `v · f >= |v| · cos(60°)`.
 - Física: álgebra de vectores (distancia y producto punto).
 
@@ -51,7 +52,7 @@ Estado: implementados el movimiento, agacharse, el dash, el tajo, el desvío y e
 - **Dirección de salida.** Con el **clic derecho** la flecha sale hacia el cursor. Con la tecla **`K`** sale hacia la dirección de las teclas WASD que se mantengan (8 direcciones: por ejemplo `K` + `W` la manda hacia arriba y `K` + `D` hacia la derecha); si no se mantiene ninguna, sale hacia donde mira el Ronin, o sea de vuelta hacia quien disparó. En ningún caso el desvío gira al Ronin: solo cambia hacia dónde sale la flecha. Si se pulsa `W` junto con `K`, no cuenta como salto.
 - Cálculo (álgebra de vectores): sea `v` la velocidad de la flecha y `a` la dirección unitaria apuntada. Para que la flecha salga hacia `a`, la hoja debe tener la normal `n = (|v|·a − v) / ‖|v|·a − v‖`. Después se aplica la **ley de reflexión** `v' = v − 2 (v · n) n`, que conserva el módulo, y se multiplica por 1,25. Si la flecha ya iba hacia donde se apunta, la hoja queda de canto y solo la acelera.
 - Si el desvío no toca ninguna flecha, queda **inutilizable 0,6 s**.
-- La flecha devuelta deja de herir al Ronin, hiere a los enemigos que toque (2 de daño) y sería la forma principal de dañar al Samurái Caído (jefe opcional).
+- La flecha devuelta deja de herir al Ronin, hiere a los enemigos que toque (2 de daño) y sería la forma principal de dañar al Samurái Caído (jefe del nivel 1, pendiente).
 - Durante el dash el Ronin es invulnerable y las flechas lo atraviesan. Con el desvío no hay invulnerabilidad: si la flecha llega fuera de la ventana o de la hoja, hiere.
 - Física: álgebra de vectores (producto punto, normalización, reflexión).
 
@@ -70,11 +71,14 @@ Estado: implementados el movimiento, agacharse, el dash, el tajo, el desvío y e
 
 ### Agacharse (S)
 - Reduce la hitbox de 58 a 40 px de alto (los pies no se mueven) y la velocidad al 40 %. Solo se levanta si hay espacio sobre la cabeza. Permite pasar bajo proyectiles altos y bajo obstáculos bajos.
+- Agachado se puede atacar, desviar y lanzar. La postura se decide al empezar la acción y se mantiene hasta que termina. Mientras tanto no se puede saltar.
+- Agachado, el tajo sale desde más abajo, la zona del desvío mide 40 px de alto y el shuriken sale a 20 px del suelo.
 
 ### Daño y vida
 - Cada golpe quita 1 corazón y empuja al jugador (knockback) en dirección opuesta al atacante.
 - Tras recibir daño, 1 s de invulnerabilidad con parpadeo.
-- Con 0 corazones, el nivel se reinicia desde el principio (sin checkpoints por ahora).
+- Caer al vacío quita 1 corazón (aunque haya invulnerabilidad) y devuelve al inicio del nivel.
+- Con 0 corazones aparece la pantalla de derrota; al reintentar, el nivel empieza desde el principio (sin checkpoints).
 
 ## Diseño visual y animaciones
 
@@ -105,6 +109,9 @@ La paleta es negro tinta, grises, paja ocre, rojo y acero, coherente con el esti
 | `throw` | 4 | 0,30 s | E | Sí: la estrella sale en el cuadro 3 (a los 0,15 s) |
 | `hurt` | 2 | 0,40 s | Recibir un golpe (F2 en modo debug) | Sí, con knockback |
 | `death` | 5 | 0,80 s | Quedarse sin vida (F3 en modo debug) | Sí |
+| `crouch_attack` | 6 | 0,30 s | Tajo agachado | Sí |
+| `crouch_parry` | 4 | 0,35 s | Desvío agachado | Sí |
+| `crouch_throw` | 4 | 0,30 s | Shuriken agachado | Sí |
 
 Las animaciones de acción duran exactamente lo mismo que la acción (`ACTION_TIME` en `settings.py`):
 la velocidad de cuadros se calcula como `cuadros / duración`.
@@ -143,7 +150,7 @@ de 96 x 96 px, con los pies en la fila 90. Para regenerar los actuales: `pip ins
 | Clic derecho | Desvío |
 | E | Shuriken |
 | Shift | Dash (con W + A/D, en diagonal hacia arriba) |
-| Esc | Salir (la pausa está pendiente) |
+| Esc | Pausa |
 | R | Reiniciar nivel |
 | F1 | Modo debug |
 
@@ -160,7 +167,7 @@ Quieto <-> Corriendo
    +--> Desviando (parry)     --> vuelve al estado anterior (con recarga si falló)
    +--> Dash                  --> Corriendo / Cayendo
    +--> Herido (knockback)    --> Quieto / Cayendo
-   +--> Muerto                --> reinicio del nivel
+   +--> Muerto                --> pantalla de derrota
 ```
 
 ## Estado de implementación
@@ -171,10 +178,10 @@ Quieto <-> Corriendo
 | Colisiones con el mapa y caída al vacío | Hecho |
 | Agacharse y avanzar agachado (hitbox reducida, velocidad al 40 % y animación propia) | Hecho |
 | Dash (impulso, inercia, recarga de 1 s e invulnerabilidad) | Hecho |
-| Diseño visual y las 12 animaciones | Hecho |
+| Diseño visual y las 15 animaciones | Hecho |
 | Recibir daño y morir (animación y knockback) | Hecho |
 | Tajo | Hecho: arco de 120° y 64 px, hiere durante 0,16 s y una vez por enemigo (producto punto) |
 | Desvío | Hecho: ventana de 0,2 s, reflexión de vectores hacia el cursor, +25 % de velocidad y bloqueo de 0,6 s si falla |
 | Shuriken | Hecho: sale de la mano a los 0,15 s, 700 px/s, tiro parabólico, gira a 720°/s, hace 1 de daño y se clava en el mapa |
-| Vida en corazones (5), invulnerabilidad de 1 s tras un golpe y reinicio al morir | Hecho |
-| Checkpoints | Pendiente |
+| Vida en corazones (5), invulnerabilidad de 1 s tras un golpe y pantalla de derrota al morir | Hecho |
+| Checkpoints | Descartados |

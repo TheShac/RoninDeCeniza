@@ -1,5 +1,7 @@
 {
   "ancho": "auto",
   "alto": "auto",
-  "pantalla_completa": false
+  "pantalla_completa": true,
+  "parallax": true,
+  "ayuda": true
 }

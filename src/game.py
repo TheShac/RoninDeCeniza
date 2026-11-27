@@ -1,15 +1,21 @@
-"""Bucle principal: eventos -> actualizar (con dt) -> dibujar."""
+"""Bucle principal: eventos -> actualizar (con dt) -> dibujar.
+
+Qué pantalla se ve (menú, juego, pausa, configuración, victoria o derrota) lo decide menu.Flow; aquí se
+ejecutan sus efectos y solo se actualiza el mundo cuando se está jugando."""
 import math
 
 import pygame
 
+import menu
 import settings as S
+import tiles
+import ui
 from animation import Animator, ENEMY_VARIANTS, load_ronin_animations, load_enemy_animations
 from camera import Camera
 from parallax import Parallax
 from combat import apply_blast, resolve_combat, resolve_hazards
 from hazard import Saw
-from config import fit, load_config, to_logical, window_size
+from config import change_setting, fit, load_config, save_config, setting_label, to_logical, window_size
 from controls import jump_pressed, keyboard_aim, mouse_aim
 from enemy import ENEMY_CLASSES
 from level import Level
@@ -33,6 +39,14 @@ KEYMAP = {
 KEY_ACTION = {key: action for action, keys in KEYMAP.items()
               if action in ("up", "jump", "attack", "parry", "throw", "dash") for key in keys}
 
+# Teclas de los menús -> orden para menu.Flow
+MENU_KEYS = {
+    pygame.K_w: "up", pygame.K_UP: "up", pygame.K_s: "down", pygame.K_DOWN: "down",
+    pygame.K_a: "left", pygame.K_LEFT: "left", pygame.K_d: "right", pygame.K_RIGHT: "right",
+    pygame.K_RETURN: "accept", pygame.K_KP_ENTER: "accept", pygame.K_SPACE: "accept", pygame.K_j: "accept",
+    pygame.K_ESCAPE: "back",
+}
+
 # Modo pruebas: tecla -> (tipo, variante)
 SPAWN_KEYS = {
     pygame.K_1: ("caminante", "aldeano"),
@@ -48,27 +62,33 @@ SPAWN_KEYS = {
 class Game:
     def __init__(self):
         pygame.init()
-        cfg = load_config(S.BASE_DIR / "config.json")
+        self.config_path = S.BASE_DIR / "config.json"
+        self.cfg = load_config(self.config_path)
         try:
-            desktop = pygame.display.get_desktop_sizes()[0]
+            self.desktop = pygame.display.get_desktop_sizes()[0]
         except (AttributeError, IndexError, pygame.error):
-            desktop = (S.WIDTH, S.HEIGHT)
-        self.window_size = window_size(cfg, desktop)         # tamaño de la ventana (configurable en config.json)
-        self.fullscreen = bool(cfg["pantalla_completa"])
+            self.desktop = (S.WIDTH, S.HEIGHT)
+        self.window_size = window_size(self.cfg, self.desktop)   # tamaño de la ventana (configurable)
+        self.fullscreen = bool(self.cfg["pantalla_completa"])
         self._open_window()
         self.screen = pygame.Surface((S.WIDTH, S.HEIGHT))    # lienzo lógico: se escala a la ventana al presentar
         self.view_scale, self.view_offset = 1.0, (0, 0)
         pygame.display.set_caption("Ronin de Ceniza")
         self.clock = pygame.time.Clock()
         self.font = pygame.font.Font(None, 22)
+        self.fonts = ui.Fonts()
         self.running = True
         self.debug = False
         self.ronin_animations = load_ronin_animations()
         self.last_actions, self.last_actions_time = [], 0.0   # acciones recibidas (diagnóstico de teclas con F1)
         self.enemy_animations = {(k, v): load_enemy_animations(k, v) for k, vs in ENEMY_VARIANTS.items() for v in vs}
-        self.level_path = S.LEVELS_DIR / "nivel1.txt"
-        self.death_timer = 0.0
-        self.load_level(self.level_path)
+        self.flow = menu.Flow([(name, file) for name, file in S.LEVELS if (S.LEVELS_DIR / file).exists()])
+        self.level = None                                    # se carga al elegirlo en el menú
+        self.level_path = None
+        self.death_timer = self.level_time = 0.0
+        self.title_background = Parallax.load("aldea")       # fondo del menú principal, en movimiento
+        self.title_tiles = tiles.load_tileset("aldea")
+        self.title_scroll = 0.0
 
     def _open_window(self):
         if self.fullscreen:
@@ -76,9 +96,35 @@ class Game:
         else:
             pygame.display.set_mode(self.window_size, pygame.RESIZABLE)
 
-    def toggle_fullscreen(self):
-        self.fullscreen = not self.fullscreen
-        self._open_window()
+    def change_setting(self, key, step):
+        """Cambia un ajuste del menú, lo aplica y lo guarda en config.json."""
+        self.cfg = change_setting(self.cfg, key, step)
+        if key == "pantalla_completa":
+            self.fullscreen = self.cfg[key]
+            self._open_window()
+        elif key == "tamano":
+            self.window_size = window_size(self.cfg, self.desktop)
+            if not self.fullscreen:
+                self._open_window()
+        elif key == "parallax" and self.level and self.parallax:
+            self.parallax.enabled = self.cfg[key]
+        save_config(self.config_path, self.cfg)
+
+    def apply(self, effect):
+        """Ejecuta un efecto devuelto por menu.Flow."""
+        if effect is None:
+            return
+        kind = effect[0]
+        if kind == "load":
+            self.load_level(S.LEVELS_DIR / effect[1])
+        elif kind == "restart":
+            self.load_level(self.level_path)
+        elif kind == "menu":
+            self.level = None
+        elif kind == "setting":
+            self.change_setting(effect[1], effect[2])
+        elif kind == "quit":
+            self.running = False
 
     def present(self):
         """Escala el lienzo lógico a la ventana (manteniendo la proporción, centrado) y lo muestra."""
@@ -100,15 +146,20 @@ class Game:
         self.sparks = []                      # chispas del desvío: (x, y, tiempo restante)
         self.rings = []                       # anillos de explosión: (x, y, radio, tiempo restante)
         self.saws = [Saw(cx, cy, r, (dx, dy), v) for cx, cy, r, dx, dy, v in self.level.saw_specs]
-        self.death_timer = 0.0
+        self.death_timer = self.level_time = 0.0
+        self.last_actions, self.last_actions_time = [], 0.0
         self.enemies = [ENEMY_CLASSES[k](v, x, y, self.enemy_animations.get((k, v))) for k, v, x, y in self.level.enemy_spawns]
         if self.ronin_animations:
             self.player.animator = Animator(self.ronin_animations)
         self.camera = Camera(self.level.width, self.level.height)
-        enabled = getattr(getattr(self, "parallax", None), "enabled", True)       # F4 se conserva al cambiar de nivel
         self.parallax = Parallax.load(self.level.background) if self.level.background else None
         if self.parallax:
-            self.parallax.enabled = enabled
+            self.parallax.enabled = self.cfg["parallax"]
+            if self.level.zone:
+                name, start, ramp = self.level.zone
+                anchor = self.level.goal[0] - S.TEMPLE_HALL_OFFSET if self.level.goal else start + ramp
+                self.parallax.add_zone(name, start, ramp, anchor)
+        self.camera.update(*self.player.center, 1.0)          # la cámara empieza ya sobre el Ronin
 
     def spawn_enemy(self, kind, variant):
         """Modo pruebas: genera un zombi delante del Ronin (o detrás si delante no hay sitio ni suelo)."""
@@ -135,9 +186,17 @@ class Game:
         while self.running:
             dt = min(self.clock.tick(S.FPS) / 1000.0, S.MAX_DT)   # delta time en segundos
             pressed = self.handle_events()
-            self.update(dt, self.read_input(pressed))
+            self.step(dt, pressed)
             self.draw()
         pygame.quit()
+
+    def step(self, dt, pressed):
+        """Avanza un cuadro: el mundo solo se mueve mientras se está jugando (en pausa queda congelado)."""
+        self.flow.update(dt)
+        if self.flow.state == menu.PLAYING:
+            self.update(dt, self.read_input(pressed))
+        elif not self.flow.in_level:
+            self.title_scroll += S.TITLE_SCROLL_SPEED * dt
 
     def handle_events(self):
         """Devuelve el conjunto de acciones pulsadas en este frame (salto, ataque, etc.)."""
@@ -146,19 +205,25 @@ class Game:
             if event.type == pygame.QUIT:
                 self.running = False
             elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    self.running = False          # más adelante: menú de pausa
+                if event.key == pygame.K_F11:
+                    self.change_setting("pantalla_completa", 1)
+                elif self.flow.state != menu.PLAYING:                      # en un menú, las teclas lo manejan
+                    if event.key in MENU_KEYS:
+                        self.apply(self.flow.command(MENU_KEYS[event.key]))
+                elif event.key == pygame.K_ESCAPE:
+                    self.flow.command("back")                              # pausa
+                    pressed.clear()
                 elif event.key == pygame.K_F1:
                     self.debug = not self.debug
                 elif event.key == pygame.K_F4 and self.parallax:           # fondo con / sin parallax (para comparar)
-                    self.parallax.enabled = not self.parallax.enabled
-                elif event.key == pygame.K_F11:
-                    self.toggle_fullscreen()
+                    self.change_setting("parallax", 1)
                 elif event.key == pygame.K_F2 and self.debug:
                     # golpe de prueba: pasa por take_damage, así respeta la invulnerabilidad como uno real
                     self.player.take_damage(self.player.center[0] + self.player.facing * 40)
                 elif event.key == pygame.K_F3 and self.debug:
                     self.player.die()             # probar la animación de muerte
+                elif event.key == pygame.K_F5 and self.debug:
+                    self.jump_near_goal()
                 elif event.key in SPAWN_KEYS and self.level.test_mode:
                     self.spawn_enemy(*SPAWN_KEYS[event.key])
                 elif event.key == pygame.K_r:
@@ -167,8 +232,13 @@ class Game:
                     pressed.add(KEY_ACTION[event.key])
             elif event.type == pygame.VIDEORESIZE and not self.fullscreen:
                 self.window_size = (event.w, event.h)         # recuerda el tamaño para volver de pantalla completa
+            elif event.type == pygame.MOUSEMOTION and self.flow.state != menu.PLAYING:
+                self.flow.hover(self.menu_index(event.pos))
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == 1:
+                if self.flow.state != menu.PLAYING:
+                    if event.button in (1, 3):
+                        self.apply(self.flow.click(self.menu_index(event.pos), 1 if event.button == 1 else -1))
+                elif event.button == 1:
                     pressed.add("attack")
                 elif event.button == 3:
                     pressed.add("parry")
@@ -176,6 +246,19 @@ class Game:
         if pressed:
             self.last_actions, self.last_actions_time = sorted(pressed), 1.5
         return pressed
+
+    def menu_index(self, window_pos):
+        """Opción del menú bajo el mouse (posición en la ventana), o None."""
+        return menu.index_at(to_logical(window_pos, self.view_scale, self.view_offset), self.flow.rects)
+
+    def jump_near_goal(self):
+        """Debug (F5): deja al Ronin unas casillas antes del torii, para probar la meta sin recorrer el nivel."""
+        if self.level.goal:
+            gx, gy = self.level.goal
+            p = self.player
+            p.pos.update(gx - 7 * S.TILE, gy - p.size[1])
+            p.vel.update(0, 0)
+            self.camera.update(*p.center, 1.0)
 
     def read_input(self, pressed):
         keys = pygame.key.get_pressed()
@@ -207,7 +290,7 @@ class Game:
             shot.update(dt, self.level)
         for saw in self.saws:
             saw.update(dt)
-        events = resolve_combat(self.player, self.enemies, self.projectiles)
+        events = resolve_combat(self.player, self.enemies, self.projectiles, self.level.solids)
         events += resolve_hazards(self.player, self.saws)
         self.sparks = [(x, y, t - dt) for x, y, t in self.sparks if t - dt > 0]
         self.sparks += [(pos[0], pos[1], 0.15) for kind, pos in events if kind == "spark"]
@@ -222,20 +305,53 @@ class Game:
         self.rings = [(x, y, r, t - dt) for x, y, r, t in self.rings if t - dt > 0]
         self.enemies = [e for e in self.enemies if not e.removable]
         self.projectiles = [s for s in self.projectiles if s.alive]
-        if self.player.dead:                      # reinicia el nivel poco después de morir
-            self.death_timer += dt
-            if self.death_timer >= S.DEATH_RESTART:
-                self.load_level(self.level_path)
         cx, cy = self.player.center
         self.camera.update(cx, cy, dt)
+        if self.player.dead:                      # tras la animación de muerte, pantalla de derrota
+            self.death_timer += dt
+            if self.death_timer >= S.DEATH_SCREEN_DELAY:
+                self.flow.player_died()
+        else:
+            self.level_time += dt
+            if self.level.goal_reached(self.player.rect):
+                self.flow.finish_level(self.level_time)
 
     # ----------------------------------------------------------------- dibujo
     def draw(self):
+        if self.flow.in_level:
+            self.draw_world()
+            self.draw_hud()
+            if self.debug:
+                self.draw_debug()
+        else:
+            self.draw_title_background()
+        if self.flow.state != menu.PLAYING:
+            values = {key: setting_label(self.cfg, key) for key, _ in menu.SETTING_LABELS}
+            ui.draw_menu(self.screen, self.flow, self.fonts, values)
+        self.present()
+
+    def draw_title_background(self):
+        """Fondo del menú principal: la aldea desplazándose (se ve el parallax) sobre una franja de suelo."""
+        self.title_background.enabled = self.cfg["parallax"]
+        self.title_background.draw(self.screen, self.title_scroll, 0)
+        floor = 15 * S.TILE
+        if self.title_tiles:
+            first = int(self.title_scroll // S.TILE)
+            for i in range(S.WIDTH // S.TILE + 2):
+                x = round((first + i) * S.TILE - self.title_scroll)
+                for k, piece in enumerate(("tierra_sup", "tierra")):
+                    variants = self.title_tiles[piece]
+                    self.screen.blit(variants[(first + i) % len(variants)], (x, floor + k * S.TILE))
+        else:
+            self.screen.fill(S.INK, (0, floor, S.WIDTH, S.HEIGHT - floor))
+
+    def draw_world(self):
         if self.parallax:
             self.parallax.draw(self.screen, self.camera.x, self.camera.y)
         else:
             self.screen.fill(S.PAPER)
         self.level.draw(self.screen, self.camera, self.debug)
+        self.level.draw_goal(self.screen, self.camera)
         if self.level.test_mode:                                    # rótulos de zona del nivel de pruebas
             for sx, sy, text in self.level.signs:
                 self.draw_text(text, int(sx - self.camera.x), int(sy - self.camera.y), S.INK)
@@ -258,10 +374,6 @@ class Game:
             radius = max(2, round(r * p ** 0.5))
             pygame.draw.circle(self.screen, S.RED, (round(x - self.camera.x), round(y - self.camera.y)), radius,
                                max(1, round(6 * (1 - p))))
-        self.draw_hud()
-        if self.debug:
-            self.draw_debug()
-        self.present()
 
     def draw_text(self, text, x, y, color=S.GREY):
         self.screen.blit(self.font.render(text, True, color), (x, y))
@@ -279,11 +391,13 @@ class Game:
 
     def draw_hud(self):
         self.draw_hearts()
-        self.draw_text("A/D mover | W saltar | S agacharse | Shift dash (con W + A/D: en diagonal) | Esc salir", 10, 8)
-        if self.player.dead:
-            self.draw_text("Has caído... reiniciando", S.WIDTH // 2 - 90, S.HEIGHT // 2, S.RED)
-        self.draw_text("Clic izq o J tajo | Clic der (hacia el cursor) o K desvío | E shuriken | F1 debug | R reiniciar", 10, 26)
-        if self.level.test_mode:
+        if self.flow.state != menu.PLAYING:                       # bajo un menú solo quedan los corazones
+            return
+        if self.cfg["ayuda"]:
+            self.draw_text("A/D mover | W saltar | S agacharse | Shift dash (con W + A/D: en diagonal) | Esc pausa", 10, 8)
+            self.draw_text("Clic izq o J tajo | Clic der (hacia el cursor) o K desvío | E shuriken | F1 debug | R reiniciar",
+                           10, 26)
+        if self.level.test_mode and self.cfg["ayuda"]:
             self.draw_text("MODO PRUEBAS: 1-2 caminantes | 3-4 corredores | 5-6 arqueros | 7 hinchado", 10, 44, S.RED)
 
     def draw_debug(self):
@@ -320,7 +434,7 @@ class Game:
             f"pos ({p.pos.x:.0f}, {p.pos.y:.0f})",
             f"vel ({p.vel.x:.0f}, {p.vel.y:.0f}) px/s",
             f"estado: {p.state}   vida: {p.health}   suelo: {p.on_ground}   agachado: {p.crouching}   shurikens: {len(self.projectiles)}   enemigos: {len(self.enemies)}",
-            f"g = {self.level.gravity:.0f}   grip = {self.level.grip}   (F2 golpe de prueba, F3 muerte)",
+            f"g = {self.level.gravity:.0f}   grip = {self.level.grip}   (F2 golpe de prueba, F3 muerte, F5 ir a la meta)",
         ]
         for i, line in enumerate(lines):
             self.draw_text(line, 10, 70 + i * 18, S.INK)

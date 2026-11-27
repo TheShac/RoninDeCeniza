@@ -3,6 +3,7 @@
 Formato de levels/*.txt:
   - Líneas que empiezan con ';' son parámetros: ;clave=valor  (gravity, grip, nombre, modo=pruebas)
   - '#' bloque sólido, 'P' posición inicial del jugador, '.' vacío
+  - 'T' torii: la meta del nivel. Se apoya en el suelo de esa casilla; se llega al cruzar su centro
   - Zombis (aparecen apoyados en el suelo de esa casilla): 'Z' caminante aldeano, 'X' caminante samurai,
     'R' corredor campesino, 'A' corredor ashigaru, 'C' arquero cazador, 'Y' arquero kyudoka, 'H' hinchado (sumo)
   - '=' bloque de lodo (sólido y pegajoso: al pisarlo se camina a MUD_SPEED_MULT y se salta con MUD_JUMP_MULT)
@@ -12,6 +13,8 @@ Formato de levels/*.txt:
       ;plataforma=circular,col,fila,ancho,radio[,omega]                         (gira alrededor del centro de la casilla;
                                                                                radio en casillas, omega en rad/s)
   - ;fondo=aldea  fondo con parallax (capas en assets/images/fondos; ver src/parallax.py)
+  - ;zona=templo,col[,ancho]  desde esa columna (centro de la vista) el fondo cambia al de la zona, de forma gradual
+                              durante `ancho` casillas (por defecto ZONE_RAMP)
   - ;tema=aldea  piezas dibujadas para los bloques y plataformas (ver src/tiles.py); sin tema se ven lisos
   - ;letrero=col,fila,texto  rótulo de ayuda que se dibuja en el mundo (solo en el modo pruebas)
   - 'O' sierra giratoria fija (centrada en la casilla). Una sierra con riel: ;sierra=col,fila,recorrido_x,recorrido_y[,velocidad[,radio]]
@@ -21,8 +24,9 @@ import pygame
 
 import tiles
 from moving_platform import MovingPlatform, step as platform_step
-from settings import (TILE, GRAVITY, PLAYER_SIZE, PAPER, INK, SAW_RADIUS, SAW_PATH_SPEED, ICE_GRIP, ICE, ICE_LINE, MUD, MUD_DARK,
-                      PLATFORM_H, PLATFORM_SPEED, PLATFORM_OMEGA, EARTH_SHADOW)
+from settings import (TILE, GRAVITY, PLAYER_SIZE, PAPER, INK, RED, SAW_RADIUS, SAW_PATH_SPEED, ICE_GRIP, ICE, ICE_LINE, MUD,
+                      MUD_DARK, PLATFORM_H, PLATFORM_SPEED, PLATFORM_OMEGA, EARTH_SHADOW, SPRITES_DIR, GOAL_HALF_WIDTH,
+                      TORII_SIZE, ZONE_RAMP)
 
 
 ENEMY_CHARS = {                       # letra -> (tipo, variante)
@@ -43,10 +47,13 @@ class Level:
         self.grip = 1.0           # 1.0 suelo normal, valores bajos = hielo (poca fricción)
         self.solids = []
         self.background = None    # nombre del fondo con parallax (;fondo=aldea)
+        self.zone = None          # (nombre, x donde empieza, px que dura el cambio) de una zona con otro fondo
         self.theme = None         # tema visual de los bloques (;tema=aldea)
         self._tileset = False     # piezas cargadas; False = todavía no se intentó
         self.test_mode = False    # ;modo=pruebas habilita las teclas 1 y 2 para generar zombis
         self.spawn = (TILE, TILE)
+        self.goal = None          # (x del centro, y de la base) del torii; None = el nivel no tiene meta
+        self._goal_image = False  # False = todavía no se intentó cargar
         self.enemy_spawns = []    # (tipo, variante, x de los pies, y de los pies)
         self.saw_specs = []       # (cx, cy, radio, dx, dy, velocidad): sierras (todo en px)
         self.ice = []             # bloques de hielo (subconjunto de solids)
@@ -78,6 +85,8 @@ class Level:
                     self.ice.append(block)
                 elif ch == "P":
                     self.spawn = (c * TILE + (TILE - pw) / 2, (r + 1) * TILE - ph)
+                elif ch == "T":
+                    self.goal = (c * TILE + TILE / 2, (r + 1) * TILE)
                 elif ch == "O":
                     self.saw_specs.append((c * TILE + TILE / 2, r * TILE + TILE / 2, SAW_RADIUS, 0.0, 0.0, SAW_PATH_SPEED))
                 elif ch in ENEMY_CHARS:
@@ -113,6 +122,32 @@ class Level:
     def on_mud(self, rect):
         """True si pisa lodo (basta un pie)."""
         return self._foot_on(self.mud, rect)
+
+    def goal_reached(self, rect):
+        """True si la caja (x, y, w, h) cruza el centro del torii por encima de su base (también saltando)."""
+        if self.goal is None:
+            return False
+        x, y, w, h = rect
+        gx, gy = self.goal
+        return x < gx + GOAL_HALF_WIDTH and x + w > gx - GOAL_HALF_WIDTH and y < gy
+
+    def draw_goal(self, surface, camera):
+        """Dibuja el torii (va delante del escenario y detrás de los personajes)."""
+        if self.goal is None:
+            return
+        if self._goal_image is False:                            # se carga al dibujar: ya hay ventana abierta
+            path = SPRITES_DIR / "objetos" / "torii.png"
+            self._goal_image = pygame.image.load(str(path)).convert_alpha() if path.exists() else None
+        w, h = self._goal_image.get_size() if self._goal_image else TORII_SIZE
+        x, y = round(self.goal[0] - w / 2 - camera.x), round(self.goal[1] - h - camera.y)
+        if x + w < 0 or x > surface.get_width():
+            return
+        if self._goal_image:
+            surface.blit(self._goal_image, (x, y))
+        else:                                                    # sin imagen: dos pilares y dos travesaños
+            for rect in ((x + 38, y + 24, 16, h - 24), (x + w - 54, y + 24, 16, h - 24),
+                         (x + 4, y + 8, w - 8, 18), (x + 26, y + 60, w - 52, 12)):
+                pygame.draw.rect(surface, RED, rect)
 
     def update_platforms(self, dt, entities):
         """Mueve las plataformas y arrastra / empuja a las entidades (con pos, size, on_ground)."""
@@ -189,6 +224,13 @@ class Level:
                 print(f"Aviso: letrero ignorado ({value!r})")
         elif key == "fondo":
             self.background = value or None
+        elif key == "zona":
+            parts = [p.strip() for p in value.split(",")]
+            try:
+                ramp = float(parts[2]) if len(parts) > 2 else ZONE_RAMP
+                self.zone = (parts[0], float(parts[1]) * TILE, ramp * TILE)
+            except (ValueError, IndexError):
+                print(f"Aviso: zona ignorada ({value!r})")
         elif key == "tema":
             self.theme = value or None
         elif key == "modo":

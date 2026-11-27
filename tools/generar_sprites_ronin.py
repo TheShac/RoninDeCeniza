@@ -95,13 +95,25 @@ class Canvas:
         self.d = ImageDraw.Draw(self.img)
 
     def result(self, rotate=0.0, shift=(0.0, 0.0)):
+        """Cuadro final. Se puede girar alrededor de los pies y desplazar.
+
+        El giro se hace en un lienzo tres veces más grande: así no se pierde lo que sale del cuadro mientras
+        gira, y después se corre lo necesario para que el dibujo no quede cortado por los costados ni (al girar,
+        como el cuerpo que cae) hundido bajo la línea del suelo."""
         img = self.img
-        if rotate:
-            img = img.rotate(rotate, resample=Image.BICUBIC, center=(CX * SS, GROUND * SS))
-        if shift != (0.0, 0.0):
-            moved = Image.new("RGBA", img.size, (0, 0, 0, 0))
-            moved.paste(img, (int(shift[0] * SS), int(shift[1] * SS)))
-            img = moved
+        if rotate or shift != (0.0, 0.0):
+            size = img.width
+            big = Image.new("RGBA", (size * 3, size * 3), (0, 0, 0, 0))
+            big.paste(img, (size, size))
+            if rotate:
+                big = big.rotate(rotate, resample=Image.BICUBIC, center=(size + CX * SS, size + GROUND * SS))
+            left, top = size - int(shift[0] * SS), size - int(shift[1] * SS)
+            box = big.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
+            if box and box[2] - box[0] <= size - 2 * SS:
+                left = max(min(left, box[0] - SS), box[2] + SS - size)
+            if box and rotate:
+                top = box[3] - (GROUND + 3) * SS                       # apoyado donde pisan los pies
+            img = big.crop((left, top, left + size, top + size))
         return img.resize((FRAME, FRAME), Image.LANCZOS)
 
 
@@ -178,7 +190,8 @@ def kasa(cv, head, wind):
 
 def draw_pose(bob=0.0, lean=4.0, front_leg=(8, -4), back_leg=(-8, 4), front_arm=(-20, 112), back_arm=(8, 30),
               scarf_phase=0.0, scarf_amp=0.8, scarf_droop=0.0, wind=0.5, hem_lift=0.0, snap=True, breath=0.0,
-              blade=None, star=False, slash=None, spark=None, streaks=False, sheathed=True, tilt_head=0.0):
+              blade=None, star=False, slash=None, spark=None, streaks=False, sheathed=True, tilt_head=0.0, hat=True,
+              scarf_len=(14, 9), sheath_tips=((-19.0, 7.0), (-15.0, 12.5))):
     cv = Canvas()
     hip = (CX, GROUND - THIGH - SHIN - bob)
 
@@ -210,7 +223,7 @@ def draw_pose(bob=0.0, lean=4.0, front_leg=(8, -4), back_leg=(-8, 4), front_arm=
 
     # ---- katanas envainadas en la cadera (dos) ----
     if sheathed:
-        for k, (tip_dx, tip_dy, hx_off) in enumerate(((-19.0, 7.0, 4.5), (-15.0, 12.5, 3.8))):
+        for k, ((tip_dx, tip_dy), hx_off) in enumerate(zip(sheath_tips, (4.5, 3.8))):
             s0 = (hip[0] + hx_off, hip[1] - 3.0 + k * 2.0)
             s1 = (hip[0] + tip_dx - wind * 0.5, hip[1] + tip_dy)
             cv.line([s0, s1], 2.0, SHEATH)
@@ -282,13 +295,14 @@ def draw_pose(bob=0.0, lean=4.0, front_leg=(8, -4), back_leg=(-8, 4), front_arm=
     # ---- cabeza con el rostro cubierto, ojos y sombrero ----
     cv.circle(head, 4.4, MASK)
     cv.line([(head[0] + 0.8, head[1] + 1.8), (head[0] + 4.0, head[1] + 1.8)], 0.9, (214, 204, 184, 255))
-    kasa(cv, head, wind)
+    if hat:
+        kasa(cv, head, wind)
 
     # ---- bufandas ----
     neck = (shoulder[0] - 1.0, shoulder[1] - 1.0)
     cv.ellipse((neck[0] + 0.5, neck[1] + 0.2), 4.6, 2.4, RED)
-    scarf(cv, neck, scarf_phase, scarf_amp, scarf_droop, 14, 4.4)
-    scarf(cv, neck, scarf_phase + 1.1, scarf_amp * 0.8, scarf_droop, 9, 3.2, dy=2.2)
+    scarf(cv, neck, scarf_phase, scarf_amp, scarf_droop, scarf_len[0], 4.4)
+    scarf(cv, neck, scarf_phase + 1.1, scarf_amp * 0.8, scarf_droop, scarf_len[1], 3.2, dy=2.2)
 
     # ---- efectos: estela del tajo y chispa del desvío ----
     if slash:
@@ -443,18 +457,83 @@ def anim_hurt():
     return frames
 
 
+def loose_hat(center, tilt):
+    """El sombrero suelto, como cuadro aparte: `center` es el medio del ala y `tilt` su giro en grados."""
+    cv = Canvas()
+    kasa(cv, center, 0.0)
+    img = cv.img.rotate(tilt, resample=Image.BICUBIC, center=(center[0] * SS, center[1] * SS))
+    return img.resize((FRAME, FRAME), Image.LANCZOS)
+
+
 def anim_death():
-    """Caída hacia atrás: se rota el dibujo completo alrededor de los pies."""
-    base = draw_pose(lean=-16.0, front_leg=(14, -8), back_leg=(-16, 10), front_arm=(140, 10), back_arm=(-125, 10),
-                     scarf_phase=1.0, scarf_amp=1.4, wind=-1.0, tilt_head=-1.5)
+    """Caída hacia atrás: se rota el dibujo completo alrededor de los pies.
+
+    Desde el tercer cuadro el sombrero se le sale y las vainas y la bufanda se acomodan junto al cuerpo; si
+    giraran tal cual, quedarían apuntando bajo el suelo y el cuerpo se vería flotando."""
+    pose = dict(lean=-16.0, front_leg=(14, -8), back_leg=(-16, 10), front_arm=(140, 10), back_arm=(-125, 10),
+                scarf_phase=1.0, scarf_amp=1.4, wind=-1.0, tilt_head=-1.5)
     pasos = ((0, 0, 0), (22, 2, 0), (52, 9, 1), (82, 15, 3), (90, 17, 4))   # (ángulo, desplazamiento x, y)
-    return [base.result(rotate=a, shift=(dx, -dy)) for a, dx, dy in pasos]
+    frames = [draw_pose(**pose).result(rotate=a, shift=(dx, -dy)) for a, dx, dy in pasos[:2]]
+    sombrero = (((22.0, 58.0), 48.0), ((21.0, 76.0), 20.0), ((20.0, 88.0), 0.0))     # (centro, giro)
+    envainadas = (((-13.0, 13.0), (-11.0, 14.0)), ((-2.0, 19.0), (0.0, 17.0)), ((2.0, 20.0), (3.0, 17.0)))
+    for (a, dx, dy), (centro, giro), vainas in zip(pasos[2:], sombrero, envainadas):
+        tendido = dict(pose, back_arm=(-168, 6), scarf_droop=-2.5)           # brazo y bufanda hacia la cabeza
+        cuerpo = draw_pose(**tendido, hat=False, scarf_len=(3, 2), sheath_tips=vainas).result(rotate=a, shift=(dx, -dy))
+        frame = loose_hat(centro, giro)
+        frame.alpha_composite(cuerpo)
+        frames.append(frame)
+    return frames
+
+
+# Acciones agachado: las piernas de "crouch" y el torso inclinado, con los brazos de cada acción.
+CROUCH_LEGS = dict(front_leg=(68, -112), back_leg=(-36, -58))
+
+
+def anim_crouch_attack():
+    """Tajo agachado en 6 cuadros: el barrido termina horizontal para que la hoja no entre en el suelo."""
+    p = [
+        dict(lean=16, front_arm=(150, -38), blade=(205, BLADE), wind=1),
+        dict(lean=21, front_arm=(130, -5), blade=(160, BLADE), wind=2),
+        dict(lean=27, front_arm=(100, 0), blade=(118, BLADE), wind=4, slash=(148, 112, 39)),
+        dict(lean=28, front_arm=(86, 5), blade=(94, BLADE - 3), wind=6, slash=(112, 90, 39)),
+        dict(lean=29, front_arm=(74, 8), blade=(80, BLADE - 3), wind=5, slash=(90, 76, 39)),
+        dict(lean=26, front_arm=(45, 40), blade=(100, BLADE), wind=2),
+    ]
+    return [draw_pose(back_arm=(-35, 40), scarf_phase=0.8 * i, scarf_amp=1.2, **CROUCH_LEGS, **pose).result()
+            for i, pose in enumerate(p)]
+
+
+def anim_crouch_parry():
+    p = [
+        dict(lean=20, front_arm=(150, -30), blade=(200, BLADE)),
+        dict(lean=18, front_arm=(125, -12), blade=(160, BLADE)),
+        dict(lean=16, front_arm=(110, -5), blade=(135, BLADE), spark=True),
+        dict(lean=20, front_arm=(95, 5), blade=(115, BLADE)),
+    ]
+    frames = []
+    for i, pose in enumerate(p):
+        spark = pose.pop("spark", None)
+        frames.append(draw_pose(back_arm=(-30, 40), scarf_phase=0.9 * i, scarf_amp=0.9, wind=1.5, spark=spark,
+                                **CROUCH_LEGS, **pose).result())
+    return frames
+
+
+def anim_crouch_throw():
+    p = [
+        dict(lean=18, front_arm=(-130, 35), star=True),
+        dict(lean=24, front_arm=(10, 40), star=True),
+        dict(lean=31, front_arm=(98, 5)),
+        dict(lean=28, front_arm=(75, 25)),
+    ]
+    return [draw_pose(back_arm=(-25, 30), scarf_phase=0.9 * i, scarf_amp=1.1, wind=3.0, **CROUCH_LEGS,
+                      **pose).result() for i, pose in enumerate(p)]
 
 
 ANIMS = {
     "idle": anim_idle, "run": anim_run, "jump": anim_jump, "fall": anim_fall, "crouch": anim_crouch, "crouch_walk": anim_crouch_walk,
     "attack": anim_attack, "parry": anim_parry, "throw": anim_throw, "dash": anim_dash,
     "hurt": anim_hurt, "death": anim_death,
+    "crouch_attack": anim_crouch_attack, "crouch_parry": anim_crouch_parry, "crouch_throw": anim_crouch_throw,
 }
 
 

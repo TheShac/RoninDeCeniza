@@ -17,7 +17,7 @@ desplazamiento de la capa = - x_cámara · k        (k = 0: fija, k = 1: se muev
 | suelo, enemigos y Ronin        | 1,00 | el mundo del juego                          |
 
 **Capas en bucle (ping-pong).** Una imagen de ancho `w` se dibuja en `x0 + n·w` con `x0 = (-x_cámara·k) mod w`, así el
-fondo no se acaba aunque el nivel (7680 px en la zona de pruebas) sea más largo que la imagen. Para que el borde derecho
+fondo no se acaba aunque el nivel (8192 px en el nivel de práctica) sea más largo que la imagen. Para que el borde derecho
 enlace con el izquierdo sin que la imagen sea repetible, cada capa se guarda como la imagen seguida de su **espejo**: en la
 unión los píxeles son idénticos (un test lo comprueba) y el período es `2w`.
 
@@ -33,8 +33,29 @@ El cielo se sube 80 px para que el sol asome sobre las montañas y se le estira 
 (el original oscurecía hacia abajo). `tools/generar_fondos.py` es la versión procedural anterior (sale en
 `assets/fuentes/procedural/`, no la usa el juego).
 
+## Zona del templo
+
+Al final del nivel 1 el fondo cambia de la aldea al recinto de un templo (`;zona=templo,219` en el mapa). El cielo y las
+montañas siguen; cambian las dos capas cercanas:
+
+| Capa nueva    | k    | Reemplaza a | Contenido                                              |
+|---------------|------|-------------|--------------------------------------------------------|
+| muralla       | 0,58 | aldea       | muralla de yeso, tejados y pagoda                      |
+| salón         | 0,72 | (una sola)  | salón principal con escalinata                         |
+| cedros        | 0,82 | árboles     | cedros altos y faroles de piedra                       |
+
+**Cambio gradual.** El avance va de 0 a 1 mientras el centro de la vista recorre 14 casillas,
+`t = suave((x_centro − inicio) / ancho)` con `suave(t) = t²(3 − 2t)`. En la primera mitad la capa nueva aparece encima
+(`alfa = 2t`) y en la segunda la antigua se desvanece (`alfa = 2 − 2t`), así el fondo nunca queda transparente.
+
+**Anclaje.** El salón y el claro entre los cedros se ubican respecto a un punto `X` del mundo (416 px a la izquierda del
+torii): `x_pantalla = ancho/2 + (X − x_centro) · k`. Así, al llegar a la meta, el salón queda a la vista junto al torii.
+
+El importador convierte además el torii de Gemini (`assets/images/objetos/torii.png`, 247 x 180 px) y limpia la niebla
+y el humo mezclados con el magenta (los lleva a un gris cálido para que no queden rosados).
+
 **Uso.** `;fondo=aldea` en el archivo del nivel. `F4` activa o desactiva el parallax (útil para mostrar la diferencia
-en la presentación).
+en la presentación); la elección queda guardada en `config.json`.
 
 **Código.** `src/parallax.py` (funciones puras `layer_offset` y `tile_positions`, clases `Layer` y `Parallax`),
-`tools/importar_fondos.py`, `tests/test_parallax.py` y `tests/test_importar_fondos.py`.
+`tools/importar_fondos.py`, `tests/test_parallax.py`, `tests/test_templo.py` y `tests/test_importar_fondos.py`.

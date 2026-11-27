@@ -3,15 +3,18 @@
 El juego se dibuja siempre en un lienzo lógico de WIDTH x HEIGHT (960x544) y se escala a la ventana
 manteniendo la proporción (con barras si sobra espacio). Así la jugabilidad es la misma en cualquier tamaño.
 
-config.json:
-  {"ancho": "auto", "alto": "auto", "pantalla_completa": false}
+config.json (también se cambia desde el menú Configuración, que lo vuelve a guardar):
+  {"ancho": "auto", "alto": "auto", "pantalla_completa": false, "parallax": true, "ayuda": true}
   - ancho / alto: píxeles de la ventana, o "auto" para ocupar la pantalla (menos el espacio de las barras
     de título y de tareas).
   - pantalla_completa: true para abrir a pantalla completa (F11 lo alterna en el juego).
+  - parallax: fondo en capas con parallax (F4 lo alterna en el juego).
+  - ayuda: mostrar la ayuda de controles en la parte superior de la pantalla.
 """
 import json
 
-DEFAULTS = {"ancho": "auto", "alto": "auto", "pantalla_completa": False}
+DEFAULTS = {"ancho": "auto", "alto": "auto", "pantalla_completa": False, "parallax": True, "ayuda": True}
+SIZE_PRESETS = (("auto", "auto"), (960, 544), (1280, 720), (1600, 900))   # tamaños que ofrece el menú
 MIN_SIZE = (480, 270)          # la ventana nunca baja de esto
 AUTO_MARGIN = (0, 90)          # px que "auto" deja libres: barra de título y barra de tareas
 
@@ -29,6 +32,10 @@ def load_config(path):
         pass
     except (ValueError, OSError) as error:
         print(f"Aviso: no se pudo leer {path} ({error}); se usa la configuración por defecto.")
+    for key, default in DEFAULTS.items():
+        if isinstance(default, bool) and not isinstance(cfg[key], bool):       # p. ej. "false" entre comillas
+            print(f"Aviso: {key!r} debe ser true o false en {path}; se usa el valor por defecto.")
+            cfg[key] = default
     return cfg
 
 
@@ -64,3 +71,41 @@ def fit(window, logical):
 def to_logical(pos, scale, offset):
     """Convierte un punto de la ventana (p. ej. el mouse) a coordenadas del lienzo lógico."""
     return ((pos[0] - offset[0]) / scale, (pos[1] - offset[1]) / scale)
+
+
+def save_config(path, cfg):
+    """Guarda la configuración. Devuelve False (y avisa) si no se puede escribir."""
+    data = {key: cfg.get(key, default) for key, default in DEFAULTS.items()}
+    try:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+    except OSError as error:
+        print(f"Aviso: no se pudo guardar {path} ({error}).")
+        return False
+    return True
+
+
+def change_setting(cfg, key, step):
+    """Copia de `cfg` con el ajuste `key` cambiado un paso (+1 siguiente, -1 anterior).
+
+    Los de sí/no se alternan; "tamano" recorre SIZE_PRESETS (cambia ancho y alto a la vez)."""
+    new = dict(cfg)
+    if key == "tamano":
+        current = (new.get("ancho"), new.get("alto"))
+        if current in SIZE_PRESETS:
+            index = (SIZE_PRESETS.index(current) + step) % len(SIZE_PRESETS)
+        else:                                       # un tamaño escrito a mano: se empieza por un extremo
+            index = 0 if step > 0 else len(SIZE_PRESETS) - 1
+        new["ancho"], new["alto"] = SIZE_PRESETS[index]
+    else:
+        new[key] = not new.get(key, DEFAULTS[key])
+    return new
+
+
+def setting_label(cfg, key):
+    """Texto del valor actual de un ajuste."""
+    if key == "tamano":
+        w, h = cfg.get("ancho", "auto"), cfg.get("alto", "auto")
+        return "Automático" if (w, h) == ("auto", "auto") else f"{w} x {h}"
+    return "Sí" if cfg.get(key, DEFAULTS[key]) else "No"

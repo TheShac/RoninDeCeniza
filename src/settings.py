@@ -6,6 +6,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 LEVELS_DIR = BASE_DIR / "levels"
 SPRITES_DIR = BASE_DIR / "assets" / "images"
 
+# --- Niveles del menú principal: (nombre que se muestra, archivo en levels/) ---
+LEVELS = (("Práctica", "nivel1.txt"),)
+
 # --- Ventana ---
 WIDTH, HEIGHT = 960, 544
 FPS = 60
@@ -25,6 +28,16 @@ WOOD = (150, 118, 74)
 MUD = (92, 70, 48)
 MUD_DARK = (58, 42, 30)
 EARTH_SHADOW = (30, 22, 22)   # interior de las zanjas en los niveles con tema
+
+# --- Meta del nivel: torii ---
+GOAL_HALF_WIDTH = 12         # px a cada lado del centro del torii: al cruzar esa franja se llega a la meta
+TORII_SIZE = (247, 180)      # tamaño del dibujo si falta la imagen (ver tools/importar_fondos.py)
+MENU_LOCK = 0.6              # s en que las pantallas de victoria y derrota ignoran "aceptar" (evita saltarlas sin querer)
+TITLE_SCROLL_SPEED = 40.0    # px/s a los que se desplaza el fondo del menú principal
+
+# --- Zonas del fondo ---
+ZONE_RAMP = 14               # casillas que dura el cambio de fondo al entrar en una zona
+TEMPLE_HALL_OFFSET = 416     # px a la izquierda del torii donde se ancla el salón del templo
 
 # --- Física del jugador ---
 GRAVITY = 2200.0          # px/s^2 (se puede cambiar por nivel)
@@ -55,6 +68,8 @@ DASH_DIAGONAL_SPEED = 800.0       # px/s del dash en diagonal (W + A/D + Shift):
 DASH_DIAGONAL_EXIT_KEEP = 0.35    # al terminar el dash diagonal conserva este % de la velocidad (evita planear lejos)
 HURT_KNOCKBACK = (200.0, -280.0)   # impulso al recibir un golpe (hacia atrás y arriba)
 
+CROUCH_ACTIONS = ("attack", "parry", "throw")   # acciones que también se hacen agachado
+
 # --- Shuriken (tiro parabólico + rotación) ---
 SHURIKEN_SPEED = 700.0       # px/s horizontal
 SHURIKEN_LIFT = -60.0        # px/s vertical inicial (sale levemente hacia arriba)
@@ -64,6 +79,7 @@ SHURIKEN_RADIUS = 9
 SHURIKEN_LIFETIME = 2.0      # s
 THROW_RELEASE = 0.15         # s desde que empieza el lanzamiento hasta que la estrella sale de la mano
 SHURIKEN_HAND = (22, -26)    # posición de salida respecto a los pies (x hacia donde mira, y hacia arriba)
+SHURIKEN_HAND_CROUCH = (22, -20)  # lo mismo al lanzar agachado
 
 # --- Vida y combate del Ronin ---
 PLAYER_MAX_HEALTH = 5        # corazones
@@ -72,7 +88,8 @@ SLASH_REACH = 64.0           # px de alcance del tajo
 SLASH_ARC = 120.0            # grados de apertura del tajo (60 a cada lado de la horizontal)
 SLASH_WINDOW = (0.06, 0.22)  # s desde que empieza el ataque durante los que el arco hace daño
 SLASH_ORIGIN_Y = 0.35        # altura del hombro como fracción del alto de la hitbox (desde arriba)
-DEATH_RESTART = 1.5          # s tras morir antes de reiniciar el nivel
+FALL_DAMAGE = 1             # corazones que cuesta caer al vacío
+DEATH_SCREEN_DELAY = 1.5     # s tras morir antes de mostrar la pantalla de derrota
 
 # --- Zombi caminante (variantes: aldeano y samurai) ---
 WALKER_SIZE = (24, 50)
