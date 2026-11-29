@@ -3,5 +3,6 @@
   "alto": "auto",
   "pantalla_completa": true,
   "parallax": true,
-  "ayuda": true
+  "ayuda": true,
+  "sonido": true
 }

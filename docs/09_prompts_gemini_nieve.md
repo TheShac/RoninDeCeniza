@@ -2,7 +2,7 @@
 
 Abre un chat nuevo, adjunta `docs/img/fondo_aldea.png` como referencia de estilo, pega el CONTEXTO y pide una imagen
 por mensaje. Guarda cada resultado en `assets/fuentes/gemini/` con el nombre indicado, sin editarlo, y ejecuta
-`python tools/importar_fondos.py` (necesita Pillow). Las imágenes pueden agregarse de a una.
+`python tools/gemini/importar_fondos.py` (necesita Pillow). Las imágenes pueden agregarse de a una.
 
 ## CONTEXTO (pegar primero)
 

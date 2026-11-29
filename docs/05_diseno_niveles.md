@@ -51,13 +51,13 @@ Cada peligro aparece primero solo y después combinado.
 | Pantalla | Opciones | Cómo se llega |
 |---|---|---|
 | Menú principal | Un botón por nivel, Configuración, Salir | Al abrir el juego |
-| Pausa | Continuar, Reiniciar, Menú principal, Configuración, Salir | `Esc` jugando |
-| Configuración | Pantalla completa, Ventana, Fondo con parallax, Ayuda en pantalla, Volver | Desde el menú o la pausa |
-| Nivel superado | Jugar de nuevo, Menú principal, Salir (muestra el tiempo) | Cruzar el torii o vencer al jefe |
+| Pausa | Continuar, Reiniciar, Menú principal, Configuración, Salir | `Esc` jugando, o al perder la ventana el foco |
+| Configuración | Pantalla completa, Ventana, Fondo con parallax, Ayuda en pantalla, Sonido, Volver | Desde el menú o la pausa |
+| Nivel superado | Siguiente nivel (tutorial → 1 → 2), Jugar de nuevo, Menú principal, Salir (muestra el tiempo) | Cruzar el torii o vencer al jefe |
 | Has caído | Reintentar, Menú principal, Salir | Quedarse sin corazones |
 
-La navegación es una máquina de estados sin dependencias de pygame (`src/menu.py`); `src/ui.py` la dibuja y
-`src/game.py` ejecuta lo elegido. El mundo solo se actualiza mientras se juega, por eso en pausa queda congelado.
+La navegación es una máquina de estados sin dependencias de pygame (`src/interfaz/menu.py`); `src/interfaz/ui.py` la dibuja y
+`src/juego/game.py` ejecuta lo elegido. El mundo solo se actualiza mientras se juega, por eso en pausa queda congelado.
 Las pantallas de victoria y derrota ignoran "aceptar" durante 0,6 s para no saltarlas sin querer.
 
 En un mapa, la letra `T` coloca el torii. Se llega a la meta cuando la caja del Ronin cruza una franja de 24 px

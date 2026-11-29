@@ -1,7 +1,8 @@
 # Jefe del nivel 1: el Samurái Caído
 
-El general bajo cuyo mando sirvió el Ronin, convertido en una sombra. Código en `src/boss.py`; sus ondas en
-`src/projectile.py`; valores en `src/settings.py` (bloque `BOSS_*`, `SHOCK_*` y `WAVE_*`).
+El general bajo cuyo mando sirvió el Ronin, convertido en una sombra. Sus ataques están en `src/jefes/samurai.py` y lo común
+a los dos jefes (guardia, salto, rugido y daño) en la clase `Boss` de `src/jefes/boss.py`; sus ondas en `src/objetos/projectile.py`;
+valores en `src/nucleo/settings.py` (bloques `BOSS_*`, `SAMURAI_*`, `SHOCK_*` y `WAVE_*`).
 
 ## La arena
 
@@ -77,7 +78,7 @@ mismo ataque tres veces seguidas.
 
 ## Ajuste de la dificultad
 
-Se midió con dos jugadores automáticos (`tests/arena_prueba.py`) en 20 peleas con distinto azar:
+Se midió con dos jugadores automáticos (`tests/ayudas/arena_prueba.py`) en 20 peleas con distinto azar:
 
 | Jugador | Gana | Observación |
 |---|---|---|
@@ -90,6 +91,6 @@ Son medidas de simulación, no de personas: la dificultad real se debe ajustar j
 
 ## Sprites
 
-La hoja de Gemini (`assets/fuentes/gemini/jefe_samurai.png`) trae 7 poses. `python tools/importar_jefe.py` quita el
+La hoja de Gemini (`assets/fuentes/gemini/jefe_samurai.png`) trae 7 poses. `python tools/gemini/importar_jefe.py` quita el
 magenta y la línea del suelo, separa las poses y las deja en `assets/images/jefe/` sobre un lienzo común de 272×176.
 El movimiento entre poses (balanceo, temblor del aviso) se hace por código.

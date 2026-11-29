@@ -5,7 +5,7 @@ el aspecto: las colisiones siguen siendo cajas de 32 x 32 px (los tablones móvi
 
 ## Qué pieza se usa
 
-No hay letras nuevas en el mapa. Cada bloque se clasifica según sus vecinos (`src/tiles.py`):
+No hay letras nuevas en el mapa. Cada bloque se clasifica según sus vecinos (`src/graficos/tiles.py`):
 
 | En el mapa | Pieza |
 |---|---|
@@ -23,12 +23,12 @@ El borde superior de cada pieza marca dónde se pisa. Las zanjas se rellenan con
 
 ## Regenerar las piezas
 
-`python tools/generar_tiles.py --preview` (necesita Pillow) crea los PNG en `assets/images/tiles/aldea/` y la vista
+`python tools/escenario/generar_tiles.py --preview` (necesita Pillow) crea los PNG en `assets/images/tiles/aldea/` y la vista
 previa. Para usar dibujos propios basta reemplazar los PNG respetando el tamaño y la cantidad de variantes.
 
 Un nivel sin `;tema=` se dibuja con los bloques lisos.
 
 ## Tema nieve
 
-El nivel 2 usa `;tema=nieve` (`python tools/generar_tiles_nieve.py`, piezas en `assets/images/tiles/nieve/`). Las
+El nivel 2 usa `;tema=nieve` (`python tools/escenario/generar_tiles_nieve.py`, piezas en `assets/images/tiles/nieve/`). Las
 mismas reglas de clasificación, con roca y muros nevados; `~` es hielo azul y `=` nieve blanda (frena igual que el lodo).

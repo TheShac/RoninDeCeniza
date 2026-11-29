@@ -22,7 +22,7 @@ enlace con el izquierdo sin que la imagen sea repetible, cada capa se guarda com
 unión los píxeles son idénticos (un test lo comprueba) y el período es `2w`.
 
 **Origen de las imágenes.** Las 5 capas se generaron con Gemini (`docs/prompt_gemini_fondos.md`) y se guardan sin tocar
-en `assets/fuentes/gemini/`. `python tools/importar_fondos.py [--preview]` (necesita Pillow) las deja listas en
+en `assets/fuentes/gemini/`. `python tools/gemini/importar_fondos.py [--preview]` (necesita Pillow) las deja listas en
 `assets/images/fondos/`:
 1. quita el magenta con borde suave: `m = min(R, B) − G`, `alfa = 1 − clamp((m − 70) / 100)`, y resta `m` a R y B (despill);
 2. recorta lo vacío de arriba y deja la base pegada al borde inferior;
@@ -30,7 +30,7 @@ en `assets/fuentes/gemini/`. `python tools/importar_fondos.py [--preview]` (nece
 4. mezcla bruma de atardecer (0 a 30 %, más en las capas cercanas) para bajar el contraste y no competir con los personajes;
 5. hace el espejo ping-pong.
 El cielo se sube 80 px para que el sol asome sobre las montañas y se le estira el color del horizonte en la parte baja
-(el original oscurecía hacia abajo). `tools/generar_fondos.py` es la versión procedural anterior (sale en
+(el original oscurecía hacia abajo). `tools/fondos/generar_fondos.py` es la versión procedural anterior (sale en
 `assets/fuentes/procedural/`, no la usa el juego).
 
 ## Zona del templo
@@ -62,7 +62,7 @@ en la presentación); la elección queda guardada en `config.json`.
 `;fondo=nieve` usa cinco capas con los mismos factores `k` que la aldea (cielo con luna, montañas lejos, montañas cerca,
 monasterio y pinos) y `;zona=cumbre,204` agrega el faro (`k = 0,72`), anclado junto al torii; en esa zona los
 pinos se anclan al mismo punto, con el claro entre dos grupos delante del faro. Las capas sin imagen de Gemini usan
-las provisionales de `tools/generar_fondo_nieve.py` (ver [08_nivel2.md](08_nivel2.md)).
+las provisionales de `tools/fondos/generar_fondo_nieve.py` (ver [08_nivel2.md](08_nivel2.md)).
 
-**Código.** `src/parallax.py` (funciones puras `layer_offset` y `tile_positions`, clases `Layer` y `Parallax`),
-`tools/importar_fondos.py`, `tests/test_parallax.py`, `tests/test_templo.py` y `tests/test_importar_fondos.py`.
+**Código.** `src/graficos/parallax.py` (funciones puras `layer_offset` y `tile_positions`, clases `Layer` y `Parallax`),
+`tools/gemini/importar_fondos.py`, `tests/pantallas/test_parallax.py`, `tests/mapas/test_templo.py` y `tests/pantallas/test_importar_fondos.py`.

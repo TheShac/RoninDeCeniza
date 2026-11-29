@@ -17,7 +17,8 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 - **Detección:** distancia entre centros. Se compara el cuadrado de la distancia con el cuadrado del rango para evitar la raíz.
 - **Patrulla:** avanzan en línea recta y dan la vuelta al llegar a un borde o a una pared.
 - **Daño al jugador:** los golpes quitan 1 corazón (la explosión del hinchado quita 2) y producen knockback. El knockback es un impulso en dirección `normalizar(jugador - enemigo)`.
-- **Al recibir un golpe:** son empujados hacia atrás y quedan aturdidos un instante.
+- **Al recibir un golpe:** son empujados hacia atrás, destellan y quedan aturdidos un instante.
+- **Masa:** un empuje de impulso `J` cambia la velocidad en `Δv = J / m`. Masas: Ronin 1, caminante 1, corredor 0,8, arquero 1 y sumo 3. Con el mismo golpe el corredor sale más lejos y el sumo casi no se mueve.
 
 ## Enemigos comunes
 
@@ -78,10 +79,10 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 - **3 de vida** y muy lento (30 px/s patrullando, 48 px/s persiguiendo; ve al Ronin a 260 px). Un golpe casi no lo mueve (60 px/s de retroceso).
 - Estados: `patrol` → `chase` → `inflate` → `dead` (explosión). Si el Ronin queda a menos de 34 px de separación, **se infla durante 1 s** (se queda quieto, tiembla, las heridas se ponen al rojo vivo) y revienta. La mecha sigue aunque el Ronin se aleje: ya no se puede cancelar.
 - **Si lo matan** (3 golpes) también explota, pero con una mecha corta de 0,45 s para que dé tiempo de huir. Si ya estaba inflándose, la mecha solo se acorta, nunca se alarga. Un golpe que no lo mata no interrumpe la mecha.
-- **Explosión** (`apply_blast` y `blast_push` en `src/combat.py`): radio de **110 px**. Para un objetivo a distancia `r` del centro:
+- **Explosión** (`apply_blast` y `blast_push` en `src/mundo/combat.py`): radio de **110 px**. Para un objetivo a distancia `r` del centro:
   - `falloff = 1 - r / radio` (1 en el centro, 0 en el borde)
   - dirección `n = normalizar(d + (0, -0,6 · r))`, o sea radial con un empujón hacia arriba
-  - impulso `Δv = 560 px/s · falloff · n`, que se suma a la velocidad (después actúan la gravedad y la fricción)
+  - impulso `J = 560 · falloff · n`; la velocidad cambia en `Δv = J / m`, con la masa de cada uno (después actúan la gravedad y la fricción). Con `F1` se ve cada `Δv` como una flecha
 - Daño: **2 corazones al Ronin** y **3 a los otros zombis** (mata a cualquiera, incluso a otro hinchado: **reacción en cadena**). El Ronin invulnerable (durante el dash o tras un golpe) esquiva el daño, pero no el empuje: la onda interrumpe el dash.
 - Cómo vencerlo: **shuriken desde lejos** (3 impactos), usar su explosión contra otros zombis, o un tajo seguido de alejarse (o hacer dash) antes de que reviente.
 - Animaciones (`assets/images/zombi/hinchado/sumo_<animación>.png`, cuadros de 160x128, de frente: no se voltean): `walk` (6), `inflate` (5, el cuadro sigue a la mecha), `explode` (5, dura 0,6 s) y `hurt` (2). No hay `death`: morir es explotar. La tira `idle` se genera, pero hoy el juego no la usa.
@@ -113,7 +114,7 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
   - `O`: sierra fija, centrada en la casilla (queda a medio enterrar si se pone sobre el suelo).
   - `;sierra=col,fila,recorrido_x,recorrido_y[,velocidad[,radio]]`: sierra con riel. Posición y recorrido en casillas, velocidad en px/s (por defecto 90) y radio en px (por defecto 26). Con recorrido `0,0` queda fija. Una línea mal escrita se ignora con un aviso.
   - Ejemplo del nivel de pruebas: `;sierra=58,11,6,0,100` (va y viene 6 casillas a la altura de la cabeza al saltar) y una `O` fija en el suelo.
-- Parámetros en `settings.py`: `SAW_RADIUS`, `SAW_HIT_SCALE`, `SAW_OMEGA`, `SAW_TEETH`, `SAW_PATH_SPEED`, `SAW_DAMAGE`. El código está en `src/hazard.py` (clase `Saw`) y `resolve_hazards` en `src/combat.py`.
+- Parámetros en `nucleo/settings.py`: `SAW_RADIUS`, `SAW_HIT_SCALE`, `SAW_OMEGA`, `SAW_TEETH`, `SAW_PATH_SPEED`, `SAW_DAMAGE`. El código está en `src/objetos/hazard.py` (clase `Saw`) y `resolve_hazards` en `src/mundo/combat.py`.
 - Por ahora solo hiere al Ronin (no a los zombis ni a los proyectiles).
 
 ## Jefes

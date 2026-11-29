@@ -69,4 +69,4 @@ extremo). Repetible en horizontal.
 
 Entrégame los PNG (nombres: cielo, montanas_lejos, montanas_cerca, aldea, arboles). Yo recorto la banda, quito el
 magenta, los reduzco a 960x544 (o los dejo al doble para pantalla grande), los hago repetibles y los conecto en
-`src/parallax.py`.
+`src/graficos/parallax.py`.

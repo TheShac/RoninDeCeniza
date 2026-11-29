@@ -37,17 +37,17 @@ La nieve blanda usa la misma física que el lodo del nivel de práctica; cambia 
 
 ## Apariencia
 
-- `;tema=nieve`: piezas en `assets/images/tiles/nieve/` (`python tools/generar_tiles_nieve.py`). Roca y muros con nieve
+- `;tema=nieve`: piezas en `assets/images/tiles/nieve/` (`python tools/escenario/generar_tiles_nieve.py`). Roca y muros con nieve
   encima, tejados nevados, hielo azul brillante, nieve blanda en montículos y tablones nevados.
 - `;fondo=nieve` y `;zona=cumbre`: cinco capas con parallax (cielo con luna, dos cordilleras, monasterio y pinos) más
-  el faro. Las seis imágenes son de Gemini. `tools/generar_fondo_nieve.py` dibuja una versión provisional solo de las
+  el faro. Las seis imágenes son de Gemini. `tools/fondos/generar_fondo_nieve.py` dibuja una versión provisional solo de las
   capas que no tengan su imagen. En la cumbre, los pinos dejan un claro anclado delante del faro.
 - Para usar imágenes de Gemini ([09_prompts_gemini_nieve.md](09_prompts_gemini_nieve.md)): guardarlas en
-  `assets/fuentes/gemini/` y ejecutar `python tools/importar_fondos.py`. Cada imagen reemplaza solo su capa; pueden
+  `assets/fuentes/gemini/` y ejecutar `python tools/gemini/importar_fondos.py`. Cada imagen reemplaza solo su capa; pueden
   llegar de a una.
 
 ## Comprobaciones
 
-`tests/test_niveles.py` busca con la física real (sin enemigos) un camino hasta el torii, comprueba que las plataformas
+`tests/mapas/test_niveles.py` busca con la física real (sin enemigos) un camino hasta el torii, comprueba que las plataformas
 bastan sin usar el dash y que sin ellas y sin dash no se cruza la primera zanja. Con dash se pueden saltar algunos
 tramos: es un atajo para quien lo domine. La dificultad con enemigos hay que ajustarla jugando.

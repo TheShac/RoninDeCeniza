@@ -1,7 +1,7 @@
 # Jefe del nivel 2: el Oni de la cumbre
 
-Un demonio que custodia el faro sagrado. Código en `src/oni.py` (hereda la máquina de estados de `src/boss.py`); sus
-rocas y ondas en `src/projectile.py`; valores en `src/settings.py` (bloque `ONI_*` y `ROCK_*`).
+Un demonio que custodia el faro sagrado. Código en `src/jefes/oni.py` (la clase `Oni` hereda de `Boss`, en `src/jefes/boss.py`); sus
+rocas y ondas en `src/objetos/projectile.py`; valores en `src/nucleo/settings.py` (bloques `BOSS_*`, `ONI_*` y `ROCK_*`).
 
 ## La arena
 
@@ -97,7 +97,7 @@ Con `F1` se ven el segmento del garrote y sus valores `θ`, `ω` y `v` en vivo.
 
 ## Ajuste de la dificultad
 
-Jugadores automáticos (`tests/arena_prueba.py`), 20 peleas con distinto azar:
+Jugadores automáticos (`tests/ayudas/arena_prueba.py`), 20 peleas con distinto azar:
 
 | Jugador | Gana | Observación |
 |---|---|---|
@@ -116,6 +116,6 @@ Generadas con Gemini, con la hoja del samurái como referencia de estilo, sobre 
   abajo, salto, sostener sobre la cabeza, lanzar, de rodillas y derrotado).
 - `assets/fuentes/gemini/oni_armas.png`: el garrote vertical y la roca.
 
-`python tools/importar_oni.py` (necesita Pillow) quita el magenta, los rótulos y las líneas del suelo, separa las
+`python tools/gemini/importar_oni.py` (necesita Pillow) quita el magenta, los rótulos y las líneas del suelo, separa las
 poses y las deja en `assets/images/oni/` (lienzo común de 320×224). Si faltaran, el juego dibuja al Oni con figuras
 simples.

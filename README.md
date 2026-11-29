@@ -16,7 +16,7 @@ El jugador controla a un ronin que atraviesa una región devastada por una plaga
 El juego nació de la idea de un run and gun clásico, pero se rediseñó para ser un concepto original:
 cambia la mecánica central (combate de precisión y reflejos en lugar de disparos continuos), los enemigos, el objetivo de cada nivel y el estilo visual (tinta sobre papel).
 
-**Enfoque educativo.** La física del juego es visible: el modo debug (`F1`) muestra hitboxes, el vector velocidad del Ronin, la dirección del desvío, los estados de los enemigos, el radio de las explosiones y la velocidad angular y tangencial de las sierras.
+**Enfoque educativo.** La física del juego es visible: el modo debug (`F1`) muestra hitboxes, los vectores velocidad del Ronin y de los proyectiles, el sector circular de los tajos, la ley de reflexión de cada desvío (`v`, la normal `n` y `v'`, con sus números), el cambio de velocidad `Δv = J / m` de las explosiones según la masa, los estados de los enemigos y la velocidad angular y tangencial de las sierras y del garrote del Oni.
 
 ## Historia
 
@@ -34,7 +34,10 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 - Mecánicas de terreno: hielo, lodo, plataformas móviles y sierras
 - Escenario temático: tierra, muros de piedra, tejados y tablones atados con cuerdas
 - Niveles definidos en archivos de texto: agregar uno nuevo no requiere modificar el código
-- Menú principal, pausa, configuración guardada y pantallas de victoria y derrota
+- Golpes con peso: breve pausa de impacto, temblor de cámara, destello del enemigo y masas distintas
+- Efectos de sonido propios, generados por código
+- Indicadores de recarga del dash y del desvío
+- Menú principal, pausa (también automática al cambiar de ventana), configuración guardada y pantallas de victoria y derrota, con "Siguiente nivel"
 - Meta de nivel: cruzar un torii, que abre la pelea con el jefe
 - Dos jefes con dos fases: el Samurái Caído (katana) y el Oni de la cumbre (garrote giratorio y rocas)
 - Protagonista con 15 animaciones (movimiento, agacharse, dash, tajo, desvío y lanzamiento de pie o agachado, daño y muerte) generadas con un esqueleto de ángulos
@@ -57,9 +60,9 @@ En el nivel 1 es el **Samurái Caído** ([docs/07_jefe.md](docs/07_jefe.md)) y e
 
 ## Cómo se juega
 
-Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta (en los niveles 1 y 2 todavía queda vencer al jefe). La primera vez conviene empezar por el **Tutorial**. Al quedarse sin corazones aparece la pantalla de derrota para reintentar.
+Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta (en los niveles 1 y 2 todavía queda vencer al jefe). La primera vez conviene empezar por el **Tutorial**; al superarlo, "Siguiente nivel" continúa con el 1 y luego el 2. Al quedarse sin corazones aparece la pantalla de derrota para reintentar. Bajo los corazones se ve si el dash y el desvío ya están listos.
 
-Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espacio` o `J` (también con el mouse). En **Configuración** se cambian la pantalla completa, el tamaño de la ventana, el parallax y la ayuda en pantalla; los cambios se guardan solos.
+Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espacio` o `J` (también con el mouse). En **Configuración** se cambian la pantalla completa, el tamaño de la ventana, el parallax, la ayuda en pantalla y el sonido; los cambios se guardan solos. Si la ventana pierde el foco (por ejemplo con `Alt`+`Tab`) el juego se pausa.
 
 ## Controles
 
@@ -73,8 +76,7 @@ Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espaci
 | `E`                              | Lanzar shuriken                                                                                                                         |
 | `Shift`                          | Dash. Con `W` + `A`/`D` mantenidas sale en diagonal hacia arriba (llega más lejos)                                               |
 | `Esc`                              | Pausa (continuar, reiniciar, menú principal, configuración y salir). En los menús, volver |
-| `R`                              | Reiniciar nivel                                                                                                                         |
-| `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte, `F5` ir cerca de la meta)                                                                             |
+| `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte, `F5` ir cerca de la meta, salvo durante un jefe, y `R` reiniciar el nivel) |
 | `F4`                             | Fondo con / sin parallax (para comparar la perspectiva; queda guardado)                                                                 |
 | `F11`                            | Pantalla completa (alterna)                                                                                                             |
 | `1` a `7`                      | Solo en Práctica: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado)               |
@@ -86,17 +88,18 @@ Notas sobre los controles:
 - Dash diagonal: si se pulsa `W` un instante antes de `Shift`, el Ronin salta primero y el dash llega más alto.
 - Caer al vacío cuesta 1 corazón y devuelve al inicio del nivel.
 - Con `F1` se muestran las teclas mantenidas y las acciones recibidas. Sirve para detectar si el teclado "pierde" alguna combinación de teclas pulsadas a la vez (*ghosting*, depende del hardware).
-- Las teclas se pueden cambiar en el diccionario `KEYMAP` de `src/game.py`.
+- Las teclas se pueden cambiar en el diccionario `KEYMAP` de `src/juego/game.py`.
 
 ## Conceptos de física y matemáticas aplicados
 
 | Concepto              | Aplicación en el juego                                                                                                                                 | Estado                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Leyes de movimiento   | Gravedad, salto, aceleración, fricción e inercia (`player.py`, `physics.py`); embestida del corredor y del jefe con aceleración constante (`enemy.py`, `boss.py`) | Implementado              |
-| Colisiones            | Cajas AABB resueltas por eje con subpasos (`physics.py`)                                                                                              | Implementado              |
+| Leyes de movimiento   | Gravedad, salto, aceleración, fricción e inercia (`personajes/player.py`, `nucleo/physics.py`); embestida del corredor y del samurái con aceleración constante (`personajes/enemy.py`, `jefes/samurai.py`) | Implementado              |
+| Colisiones            | Cajas AABB resueltas por eje con subpasos (`nucleo/physics.py`)                                                                                              | Implementado              |
 | Álgebra de vectores  | `Vector2` para posición y velocidad; producto punto en el arco del tajo, knockback; reflexión de las flechas en el desvío (`v' = v − 2(v·n)n`) | Implementado              |
-| Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`), plataformas circulares, rocas que ruedan y garrote del Oni con aceleración angular (`oni.py`) | Implementado |
-| Tiro parabólico      | Shuriken, salto de los jefes y rocas del Oni, cuya velocidad se despeja para llegar al Ronin (`projectile.py`) | Implementado |
+| Impulso y masa | Explosiones, rugido y golpes cambian la velocidad en `Δv = J / m`: un corredor liviano sale más lejos que el sumo (`personajes/entity.py`, `mundo/combat.py`) | Implementado |
+| Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`), plataformas circulares, rocas que ruedan y garrote del Oni con aceleración angular (`jefes/oni.py`) | Implementado |
+| Tiro parabólico      | Shuriken, salto de los jefes y rocas del Oni, cuya velocidad se despeja para llegar al Ronin (`objetos/projectile.py`) | Implementado |
 | Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle)                                                                                  | Hecho                     |
 
 ## Tecnologías
@@ -136,7 +139,8 @@ Por defecto la ventana ocupa tu pantalla (descontando las barras de título y de
   "alto": "auto",
   "pantalla_completa": false,
   "parallax": true,
-  "ayuda": true
+  "ayuda": true,
+  "sonido": true
 }
 ```
 
@@ -144,14 +148,21 @@ Estos valores también se cambian desde el menú **Configuración**, que vuelve 
 
 - `ancho` y `alto`: píxeles (por ejemplo `1280` y `720`) o `"auto"`. Se pueden fijar por separado. El mínimo es 480x270.
 - `pantalla_completa`: `true` para abrir a pantalla completa. `F11` lo alterna dentro del juego y queda guardado.
-- `parallax` y `ayuda`: fondo en capas y ayuda de controles en pantalla (`true` o `false`).
+- `parallax`, `ayuda` y `sonido`: fondo en capas, ayuda de controles en pantalla y efectos de sonido (`true` o `false`).
 - La ventana también se puede redimensionar con el mouse.
 - El juego se dibuja siempre en un lienzo de 960x544 y se escala a la ventana **sin deformarse** (si la proporción no coincide quedan barras negras). Así la jugabilidad es idéntica en cualquier tamaño.
 - Si `config.json` falta o está mal escrito, se usan los valores por defecto.
 
 ### Galería de animaciones
 
-`python tools/ver_animaciones.py` (Ronin) o `python tools/ver_animaciones.py zombi` (una fila por variante) muestran todas las animaciones en bucle. La ventana nunca supera el tamaño de tu pantalla: si no caben, se desplaza con la rueda del mouse, las flechas arriba/abajo, `RePág`/`AvPág` o `Inicio`/`Fin`.
+`python tools/sprites/ver_animaciones.py` (Ronin) o `python tools/sprites/ver_animaciones.py zombi` (una fila por variante) muestran todas las animaciones en bucle. La ventana nunca supera el tamaño de tu pantalla: si no caben, se desplaza con la rueda del mouse, las flechas arriba/abajo, `RePág`/`AvPág` o `Inicio`/`Fin`.
+
+### Sonidos
+
+Los efectos de `assets/sounds/` se generan con `python tools/sonido/generar_sonidos.py` (solo usa la biblioteca estándar): cada
+uno es una suma de ondas y ruido filtrado con una envolvente. Para cambiar uno se edita su receta y se vuelve a ejecutar;
+también se puede reemplazar el archivo `.wav` por otro con el mismo nombre (en ese caso, la prueba que compara los
+archivos con el generador dejará de pasar). Sin dispositivo de audio el juego funciona igual, en silencio.
 
 ### Pruebas
 
@@ -159,7 +170,7 @@ Estos valores también se cambian desde el menú **Configuración**, que vuelve 
 python -m unittest discover -s tests -v
 ```
 
-Casi todas las pruebas usan su propio nivel fijo (`tests/niveles/pruebas.txt`). `tests/test_niveles.py` revisa además los
+Casi todas las pruebas usan su propio nivel fijo (`tests/niveles/pruebas.txt`). `tests/mapas/test_niveles.py` revisa además los
 mapas del menú: con la física del juego (sin enemigos) busca un camino hasta cada torii, y comprueba las medidas de los
 obstáculos del tutorial; si se cambia de lugar un obstáculo de `tutorial.txt`, hay que actualizar esa prueba.
 Cubren la física (gravedad, salto, frenado, hielo, colisiones), el combate, los enemigos, las plataformas y peligros,
@@ -169,17 +180,56 @@ el parallax, los menús, la meta y la configuración.
 
 ```
 RoninDeCeniza/
-  src/          código fuente (main, game, config, controls, player, enemy, hazard, combat, projectile,
-                boss, oni, animation, level, tiles, moving_platform, parallax, camera, physics, menu, ui, settings)
-  tests/        pruebas automáticas
-  tools/        generadores de sprites y piezas del escenario, importador de las imágenes de Gemini y galería
+  src/          código fuente en carpetas (ver "Organización del código"); main.py es el punto de entrada
+  tests/        pruebas automáticas: jugador/, enemigos/, fisica/, mapas/, pantallas/, general/,
+                ayudas/ (código que comparten) y niveles/ (mapa fijo de pruebas)
+  tools/        sprites/ (y galería), escenario/, fondos/, gemini/ (importadores) y sonido/
   levels/       mapas de los niveles (.txt)
   assets/
     images/     ronin/, zombi/<tipo>/, jefe/, oni/, fondos/ (parallax), tiles/<tema>/ (escenario) y objetos/ (torii)
     fuentes/    imágenes originales de Gemini (fondos, templo, torii y jefes)
-    sounds/     efectos y música
+    sounds/     efectos de sonido (.wav)
   docs/         documentación de diseño
   requirements.txt
+```
+
+## Organización del código
+
+| Carpeta de `src/` | Módulos | Qué hace |
+|---|---|---|
+| (raíz) | `main` | Punto de entrada: `python src/main.py` |
+| `juego/` | `game`, `config`, `controls`, `sound` | Ventana y bucle principal, teclado y mouse, ajustes y sonido |
+| `interfaz/` | `menu`, `ui`, `hud` | Menús y marcador sobre la partida |
+| `mundo/` | `world`, `level`, `camera`, `combat`, `effects` | `World` guarda todo lo que hay en el nivel y lo actualiza en un orden fijo; no depende de la ventana |
+| `personajes/` | `entity`, `player`, `enemy` | `Entity` (posición, velocidad, masa) es la base del Ronin, los zombis y los jefes |
+| `jefes/` | `boss`, `samurai`, `oni` | `Boss` es la base de los dos jefes |
+| `objetos/` | `projectile`, `hazard`, `moving_platform` | `Projectile` es la base de shuriken, flechas, rocas y ondas |
+| `graficos/` | `world_view`, `debug_view`, `parallax`, `tiles`, `animation` | Dibujan sin cambiar el mundo |
+| `nucleo/` | `settings`, `physics` | Todos los valores ajustables; colisiones y vectores |
+
+```mermaid
+classDiagram
+    Entity <|-- Player
+    Entity <|-- Walker
+    Walker <|-- Runner
+    Walker <|-- Archer
+    Walker <|-- Bloater
+    Entity <|-- Boss
+    Boss <|-- Samurai
+    Boss <|-- Oni
+    Projectile <|-- Shuriken
+    Projectile <|-- Reflectable
+    Projectile <|-- Shockwave
+    Reflectable <|-- Arrow
+    Reflectable <|-- AshWave
+    Reflectable <|-- Rock
+    Game --> World
+    Game --> Flow
+    World --> Level
+    World --> Player
+    World --> "*" Walker
+    World --> "0..1" Boss
+    World --> "*" Projectile
 ```
 
 ## Documentación
@@ -219,15 +269,15 @@ RoninDeCeniza/
 - [X] Fondo de la zona del templo (cambio gradual) y torii
 - [X] Tutorial y nivel 1 con su jefe, el Samurái Caído
 - [X] Nivel 2 con su tema de nieve, su fondo y su jefe, el Oni
-- [ ] Sonido
+- [X] Efectos de sonido, golpes con peso, indicadores de recarga y "Siguiente nivel"
 - [ ] Informe de desarrollo, manual de usuario y presentación
 
 ## Créditos y licencias
 
 - Autor: _Leonardo Rodriguez_
 - Asignatura: E.F.P. Fundamentos Teóricos de Videojuegos. Profesor: Raúl Herrera A.
-- Fondos de la aldea: generados con Gemini (ver [docs/prompt_gemini_fondos.md](docs/prompt_gemini_fondos.md)) y procesados con `tools/importar_fondos.py`.
-- Fondo del templo, torii y jefe: generados con Gemini (ver [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md)) y procesados con `tools/importar_fondos.py` y `tools/importar_jefe.py`.
-- Fondo del nivel 2: generado con Gemini (ver [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md)) y procesado con `tools/importar_fondos.py`.
-- Oni, garrote y roca: generados con Gemini (ver [docs/10_oni.md](docs/10_oni.md)) y procesados con `tools/importar_oni.py`.
-- Sprites de personajes y piezas del escenario: generados con los scripts de `tools/`.
+- Fondos de la aldea: generados con Gemini (ver [docs/prompt_gemini_fondos.md](docs/prompt_gemini_fondos.md)) y procesados con `tools/gemini/importar_fondos.py`.
+- Fondo del templo, torii y jefe: generados con Gemini (ver [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md)) y procesados con `tools/gemini/importar_fondos.py` y `tools/gemini/importar_jefe.py`.
+- Fondo del nivel 2: generado con Gemini (ver [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md)) y procesado con `tools/gemini/importar_fondos.py`.
+- Oni, garrote y roca: generados con Gemini (ver [docs/10_oni.md](docs/10_oni.md)) y procesados con `tools/gemini/importar_oni.py`.
+- Sprites de personajes, piezas del escenario y efectos de sonido: generados con los scripts de `tools/`.

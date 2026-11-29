@@ -73,7 +73,7 @@ sprites actuales hasta ver la animación nueva funcionando.
 ## Cómo se incorporan al juego
 
 Las imágenes 1 a 4 ya están en el juego (la muralla es la segunda versión, con el cielo en magenta).
-`python tools/importar_fondos.py` lee `assets/fuentes/gemini/` y genera las capas `templo_*.png` y el torii (ver
+`python tools/gemini/importar_fondos.py` lee `assets/fuentes/gemini/` y genera las capas `templo_*.png` y el torii (ver
 [03_parallax.md](03_parallax.md)).
 
 La hoja de poses del jefe (`assets/fuentes/gemini/jefe_samurai.png`) está guardada; se recortará al programar su pelea.

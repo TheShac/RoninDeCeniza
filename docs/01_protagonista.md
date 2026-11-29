@@ -1,7 +1,7 @@
 # El protagonista: el Ronin
 
 Documento de diseño. Los valores numéricos son iniciales y se ajustarán en las pruebas de juego.
-Las constantes marcadas con `settings.py` ya existen en el código.
+Las constantes marcadas con `nucleo/settings.py` ya existen en el código.
 
 ## Resumen
 
@@ -19,7 +19,7 @@ tiempo de reacción (desvío), el posicionamiento (dash y saltos) y la puntería
 
 Todo el movimiento usa delta time (`dt`, en segundos), de modo que la velocidad no depende de los fps.
 
-| Acción | Cómo funciona | Constante (`settings.py`) |
+| Acción | Cómo funciona | Constante (`nucleo/settings.py`) |
 |---|---|---|
 | Caminar y correr | La velocidad horizontal se acerca a la velocidad objetivo con aceleración | `RUN_SPEED` = 300 px/s, `GROUND_ACCEL` = 2600 px/s² |
 | Frenado | Sin input, la fricción reduce la velocidad hasta cero | `GROUND_FRICTION` = 2200 px/s² |
@@ -113,10 +113,10 @@ La paleta es negro tinta, grises, paja ocre, rojo y acero, coherente con el esti
 | `crouch_parry` | 4 | 0,35 s | Desvío agachado | Sí |
 | `crouch_throw` | 4 | 0,30 s | Shuriken agachado | Sí |
 
-Las animaciones de acción duran exactamente lo mismo que la acción (`ACTION_TIME` en `settings.py`):
+Las animaciones de acción duran exactamente lo mismo que la acción (`ACTION_TIME` en `nucleo/settings.py`):
 la velocidad de cuadros se calcula como `cuadros / duración`.
 
-**Cómo se hicieron.** El script `tools/generar_sprites_ronin.py` dibuja al personaje como un esqueleto de
+**Cómo se hicieron.** El script `tools/sprites/generar_sprites_ronin.py` dibuja al personaje como un esqueleto de
 segmentos. Cada extremidad se define con ángulos y la posición de cada articulación se calcula como
 `punto_siguiente = punto + longitud * (sen(ángulo), cos(ángulo))` (cinemática directa). Cada cuadro de la
 animación es una pose (un conjunto de ángulos). El ciclo de carrera usa funciones seno de la fase, el tajo
@@ -125,18 +125,18 @@ informe como aplicación de **trigonometría y movimiento rotacional**.
 
 **Cómo se usan en el juego.**
 - Cada animación es una tira horizontal de cuadros de 96 x 96 px en `assets/images/ronin/`.
-- `Animator` (`src/animation.py`) elige el cuadro con `índice = int(tiempo * fps)`; así la animación depende
+- `Animator` (`src/graficos/animation.py`) elige el cuadro con `índice = int(tiempo * fps)`; así la animación depende
   del tiempo y no de los fps de la pantalla. Al empezar una acción se reinicia (`restart=True`).
 - `Player.state` decide la animación: primero la acción activa, luego agachado, luego aire (subiendo o bajando),
   luego correr o reposo.
 - Los sprites miran a la derecha y se voltean al mirar a la izquierda.
 - Los pies del dibujo se alinean con el borde inferior de la hitbox. En el modo debug (F1) se ve la hitbox sobre el sprite.
 
-**Ver las animaciones sin jugar:** `python tools/ver_animaciones.py` abre una galería con todas en bucle (con scroll si no caben en la pantalla; `python tools/ver_animaciones.py zombi` para los zombis, una fila por variante).
+**Ver las animaciones sin jugar:** `python tools/sprites/ver_animaciones.py` abre una galería con todas en bucle (con scroll si no caben en la pantalla; `python tools/sprites/ver_animaciones.py zombi` para los zombis, una fila por variante).
 
 **Cambiar el arte.** Para usar dibujos propios basta reemplazar los PNG por tiras con el mismo nombre y cuadros
 de 96 x 96 px, con los pies en la fila 90. Para regenerar los actuales: `pip install -r requirements-dev.txt` y
-`python tools/generar_sprites_ronin.py --preview`. Pillow solo hace falta para regenerarlos, no para jugar.
+`python tools/sprites/generar_sprites_ronin.py --preview`. Pillow solo hace falta para regenerarlos, no para jugar.
 
 ## Controles
 
@@ -151,8 +151,7 @@ de 96 x 96 px, con los pies en la fila 90. Para regenerar los actuales: `pip ins
 | E | Shuriken |
 | Shift | Dash (con W + A/D, en diagonal hacia arriba) |
 | Esc | Pausa |
-| R | Reiniciar nivel |
-| F1 | Modo debug |
+| F1 | Modo debug (con él, R reinicia el nivel) |
 
 ## Estados del protagonista
 

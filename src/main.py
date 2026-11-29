@@ -1,5 +1,5 @@
 """Punto de entrada: python src/main.py"""
-from game import Game
+from juego.game import Game
 
 
 def main():
