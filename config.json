@@ -1,8 +1,9 @@
 {
   "ancho": "auto",
   "alto": "auto",
-  "pantalla_completa": true,
+  "pantalla_completa": false,
   "parallax": true,
-  "ayuda": true,
-  "sonido": true
+  "ayuda": false,
+  "volumen_musica": 0,
+  "volumen_efectos": 10
 }

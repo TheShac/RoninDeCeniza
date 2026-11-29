@@ -80,7 +80,7 @@ class Game:
         self.font = pygame.font.Font(None, 22)
         self.fonts = ui.Fonts()
         self.debug_view = DebugView(self.font)
-        self.sounds = sound.SoundBank(self.cfg["sonido"])
+        self.sounds = sound.SoundBank(self.cfg["volumen_efectos"], self.cfg["volumen_musica"])
         self.assets = Assets.load()
         self.running = True
         self.debug = False
@@ -112,8 +112,10 @@ class Game:
                 self._open_window()
         elif key == "parallax" and self.parallax:
             self.parallax.enabled = self.cfg[key]
-        elif key == "sonido":
-            self.sounds.enabled = self.cfg[key]
+        elif key == "volumen_efectos":
+            self.sounds.set_effects_volume(self.cfg[key])
+        elif key == "volumen_musica":
+            self.sounds.set_music_volume(self.cfg[key])
         save_config(self.config_path, self.cfg)
 
     def apply(self, effect):
@@ -183,6 +185,13 @@ class Game:
             self.pending.clear()
             if not self.flow.in_level:
                 self.title_scroll += S.TITLE_SCROLL_SPEED * dt
+        self.sounds.music(self.music_track())
+
+    def music_track(self):
+        """La música que corresponde a la pantalla y a la partida actuales."""
+        if self.world is None:
+            return sound.music_track(self.flow.state)
+        return sound.music_track(self.flow.state, self.world.level.theme, self.world.boss is not None, in_level=True)
 
     def update(self, dt, pressed):
         self.last_actions_time = max(0.0, self.last_actions_time - dt)

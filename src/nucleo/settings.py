@@ -6,6 +6,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 LEVELS_DIR = BASE_DIR / "levels"
 SPRITES_DIR = BASE_DIR / "assets" / "images"
 SOUNDS_DIR = BASE_DIR / "assets" / "sounds"
+MUSIC_DIR = BASE_DIR / "assets" / "music"
 
 # --- Niveles del menú principal: (nombre que se muestra, archivo en levels/) ---
 LEVELS = (("Tutorial", "tutorial.txt"), ("Nivel 1", "nivel1.txt"), ("Nivel 2", "nivel2.txt"), ("Práctica", "practica.txt"))
@@ -210,7 +211,11 @@ ACTION_SOUNDS = {"attack": "tajo", "parry": "guardia", "dash": "dash", "hurt": "
 SPARK_TIME = 0.15            # s que dura la chispa de un desvío o bloqueo
 DEBUG_TRACE_TIME = 2.0       # s que la vista F1 mantiene dibujado un desvío o un empujón
 
-# --- Sonido (efectos generados por tools/sonido/generar_sonidos.py) ---
+# --- Sonido (tools/sonido/: generar_sonidos.py para los efectos y generar_musica.py para la música) ---
+MUSIC_BY_THEME = {"aldea": "aldea", "nieve": "nieve"}   # ;tema= del nivel -> pista (sin tema: la de la aldea)
+MUSIC_GAIN = 0.7             # volumen de la música al 100 % (para que no tape los efectos)
+MUSIC_FADE_MS = 800          # ms que tarda en entrar una pista
+VOLUME_STEP = 10             # % que cambia el volumen en cada paso del menú
 SOUND_RATE = 22050
 SOUND_VOLUME = 0.55
 SOUND_VOLUMES = {"vacio": 0.35, "recoger": 0.5, "menu_mover": 0.35, "menu_aceptar": 0.45, "salto": 0.35, "shuriken": 0.4, "guardia": 0.35,

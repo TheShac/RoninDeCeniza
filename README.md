@@ -37,7 +37,7 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 - Escenario temático: tierra, muros de piedra, tejados y tablones atados con cuerdas
 - Niveles definidos en archivos de texto: agregar uno nuevo no requiere modificar el código
 - Golpes con peso: breve pausa de impacto, temblor de cámara, destello del enemigo y masas distintas
-- Efectos de sonido propios, generados por código
+- Sonido de estilo japonés generado por código: koto, shamisen, shakuhachi y taiko, con música de fondo y volumen ajustable
 - Indicadores de recarga del dash, del desvío y de las técnicas, y contador de shuriken
 - Menú principal, pausa (también automática al cambiar de ventana), configuración guardada y pantallas de victoria y derrota, con "Siguiente nivel"
 - Meta de nivel: cruzar un torii, que abre la pelea con el jefe
@@ -66,7 +66,7 @@ Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, q
 
 **Objetos y técnicas.** Los shuriken se gastan (5 al empezar, máximo 10). Por el camino hay **estuches** (+3), **té** (recupera un corazón) y un **pergamino** por nivel con una técnica de espada que ayuda contra su jefe; varios están en repisas fuera del camino directo. Detalles en [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md).
 
-Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espacio` o `J` (también con el mouse). En **Configuración** se cambian la pantalla completa, el tamaño de la ventana, el parallax, la ayuda en pantalla y el sonido; los cambios se guardan solos. Si la ventana pierde el foco (por ejemplo con `Alt`+`Tab`) el juego se pausa.
+Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espacio` o `J` (también con el mouse). En **Configuración** se cambian la pantalla completa, el tamaño de la ventana, el parallax, la ayuda en pantalla y el volumen de la música y de los efectos; los cambios se guardan solos. Si la ventana pierde el foco (por ejemplo con `Alt`+`Tab`) el juego se pausa.
 
 ## Controles
 
@@ -147,7 +147,8 @@ Por defecto la ventana ocupa tu pantalla (descontando las barras de título y de
   "pantalla_completa": false,
   "parallax": true,
   "ayuda": true,
-  "sonido": true
+  "volumen_musica": 50,
+  "volumen_efectos": 80
 }
 ```
 
@@ -155,7 +156,8 @@ Estos valores también se cambian desde el menú **Configuración**, que vuelve 
 
 - `ancho` y `alto`: píxeles (por ejemplo `1280` y `720`) o `"auto"`. Se pueden fijar por separado. El mínimo es 480x270.
 - `pantalla_completa`: `true` para abrir a pantalla completa. `F11` lo alterna dentro del juego y queda guardado.
-- `parallax`, `ayuda` y `sonido`: fondo en capas, ayuda de controles en pantalla y efectos de sonido (`true` o `false`).
+- `parallax` y `ayuda`: fondo en capas y ayuda de controles en pantalla (`true` o `false`).
+- `volumen_musica` y `volumen_efectos`: de `0` (silencio) a `100`. En el menú cambian de 10 en 10.
 - La ventana también se puede redimensionar con el mouse.
 - El juego se dibuja siempre en un lienzo de 960x544 y se escala a la ventana **sin deformarse** (si la proporción no coincide quedan barras negras). Así la jugabilidad es idéntica en cualquier tamaño.
 - Si `config.json` falta o está mal escrito, se usan los valores por defecto.
@@ -164,12 +166,12 @@ Estos valores también se cambian desde el menú **Configuración**, que vuelve 
 
 `python tools/sprites/ver_animaciones.py` (Ronin) o `python tools/sprites/ver_animaciones.py zombi` (una fila por variante) muestran todas las animaciones en bucle. La ventana nunca supera el tamaño de tu pantalla: si no caben, se desplaza con la rueda del mouse, las flechas arriba/abajo, `RePág`/`AvPág` o `Inicio`/`Fin`.
 
-### Sonidos
+### Sonido
 
-Los efectos de `assets/sounds/` se generan con `python tools/sonido/generar_sonidos.py` (solo usa la biblioteca estándar): cada
-uno es una suma de ondas y ruido filtrado con una envolvente. Para cambiar uno se edita su receta y se vuelve a ejecutar;
-también se puede reemplazar el archivo `.wav` por otro con el mismo nombre (en ese caso, la prueba que compara los
-archivos con el generador dejará de pasar). Sin dispositivo de audio el juego funciona igual, en silencio.
+Los efectos de `assets/sounds/` y la música de `assets/music/` se generan con `python tools/sonido/generar_sonidos.py` y
+`python tools/sonido/generar_musica.py` (solo usan la biblioteca estándar). Imitan instrumentos japoneses con modelos de ondas:
+cuerda pulsada, membranas, parciales amortiguados y ruido filtrado. La explicación está en [docs/12_sonido.md](docs/12_sonido.md).
+Sin dispositivo de audio el juego funciona igual, en silencio.
 
 ### Pruebas
 
@@ -181,7 +183,7 @@ Casi todas las pruebas usan su propio nivel fijo (`tests/niveles/pruebas.txt`). 
 mapas del menú: con la física del juego (sin enemigos) busca un camino hasta cada torii, y comprueba las medidas de los
 obstáculos del tutorial; si se cambia de lugar un obstáculo de `tutorial.txt`, hay que actualizar esa prueba.
 Cubren la física (gravedad, salto, frenado, hielo, colisiones), el combate, los enemigos, las plataformas y peligros,
-el parallax, los menús, la meta y la configuración.
+el parallax, los menús, la meta, la configuración y el sonido.
 
 ## Estructura del repositorio
 
@@ -196,6 +198,7 @@ RoninDeCeniza/
     images/     ronin/, zombi/<tipo>/, jefe/, oni/, fondos/ (parallax), tiles/<tema>/ (escenario) y objetos/ (torii, té, estuche y pergaminos)
     fuentes/    imágenes originales de Gemini (fondos, templo, torii y jefes)
     sounds/     efectos de sonido (.wav)
+    music/      música de fondo en bucle (.wav)
   docs/         documentación de diseño
   requirements.txt
 ```
@@ -260,6 +263,7 @@ classDiagram
 | [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md) | Prompts para el fondo nevado |
 | [docs/10_oni.md](docs/10_oni.md) | El Oni: arena, ataques, estados, física y dificultad |
 | [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md) | Shuriken limitados, objetos, técnicas, su física y dificultad |
+| [docs/12_sonido.md](docs/12_sonido.md) | Efectos y música de estilo japonés, volumen y física de los instrumentos |
 
 ## Estado del desarrollo
 
@@ -285,6 +289,7 @@ classDiagram
 - [X] Nivel 2 con su tema de nieve, su fondo y su jefe, el Oni
 - [X] Efectos de sonido, golpes con peso, indicadores de recarga y "Siguiente nivel"
 - [X] Objetos, shuriken limitados, dos técnicas de espada y niveles más largos
+- [X] Sonido de estilo japonés, música de fondo y volumen ajustable
 - [ ] Menú "Modo historia"
 - [ ] Informe de desarrollo, manual de usuario y presentación
 
@@ -297,4 +302,4 @@ classDiagram
 - Fondo del nivel 2: generado con Gemini (ver [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md)) y procesado con `tools/gemini/importar_fondos.py`.
 - Objetos que se recogen: generados con Gemini (ver [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md)) y procesados con `tools/gemini/importar_objetos.py`.
 - Oni, garrote y roca: generados con Gemini (ver [docs/10_oni.md](docs/10_oni.md)) y procesados con `tools/gemini/importar_oni.py`.
-- Sprites de personajes, piezas del escenario y efectos de sonido: generados con los scripts de `tools/`.
+- Sprites de personajes, piezas del escenario, efectos de sonido y música: generados con los scripts de `tools/`.

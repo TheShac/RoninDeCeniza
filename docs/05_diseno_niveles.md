@@ -59,7 +59,7 @@ Provisiones: 5 estuches y 3 tés repartidos; los de las repisas piden un salto m
 |---|---|---|
 | Menú principal | Un botón por nivel, Configuración, Salir | Al abrir el juego |
 | Pausa | Continuar, Reiniciar, Menú principal, Configuración, Salir | `Esc` jugando, o al perder la ventana el foco |
-| Configuración | Pantalla completa, Ventana, Fondo con parallax, Ayuda en pantalla, Sonido, Volver | Desde el menú o la pausa |
+| Configuración | Pantalla completa, Ventana, Fondo con parallax, Ayuda en pantalla, Volumen de la música, Volumen de los efectos, Volver | Desde el menú o la pausa |
 | Nivel superado | Siguiente nivel (tutorial → 1 → 2), Jugar de nuevo, Menú principal, Salir (muestra el tiempo) | Cruzar el torii o vencer al jefe |
 | Has caído | Reintentar, Menú principal, Salir | Quedarse sin corazones |
 

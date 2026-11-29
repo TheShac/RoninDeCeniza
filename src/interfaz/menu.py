@@ -17,14 +17,15 @@ MENU, PLAYING, PAUSED, SETTINGS, VICTORY, DEFEAT = "menu", "playing", "paused", 
 
 # claves de la pantalla de configuración (ver config.change_setting) y su rótulo
 SETTING_LABELS = (("pantalla_completa", "Pantalla completa"), ("tamano", "Ventana"),
-                  ("parallax", "Fondo con parallax"), ("ayuda", "Ayuda en pantalla"), ("sonido", "Sonido"))
+                  ("parallax", "Fondo con parallax"), ("ayuda", "Ayuda en pantalla"),
+                  ("volumen_musica", "Volumen de la música"), ("volumen_efectos", "Volumen de los efectos"))
 
 TITLES = {MENU: "Ronin de Ceniza", PAUSED: "Pausa", SETTINGS: "Configuración", VICTORY: "Nivel superado",
           DEFEAT: "Has caído"}
 
 # Posición de las opciones en el lienzo lógico (para dibujarlas y para el mouse)
 ITEM_W, ITEM_H, ITEM_GAP = 440, 40, 8
-ITEMS_TOP = {MENU: 204, PAUSED: 180, SETTINGS: 180, VICTORY: 260, DEFEAT: 260}
+ITEMS_TOP = {MENU: 204, PAUSED: 180, SETTINGS: 150, VICTORY: 260, DEFEAT: 260}
 
 
 def format_time(seconds):

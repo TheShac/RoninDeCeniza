@@ -228,6 +228,13 @@ class TestSiguienteNivel(unittest.TestCase):
             self.assertEqual(self.jugar(nombre).options[0][0], "restart", nombre)
 
 
+def casi_iguales(a, b):
+    """Dos .wav de 16 bits con las mismas muestras (se tolera el redondeo distinto de sin() y exp() entre sistemas)."""
+    with wave.open(str(a)) as fa, wave.open(str(b)) as fb:
+        da, db = fa.readframes(fa.getnframes()), fb.readframes(fb.getnframes())
+    return len(da) == len(db) and all(abs(x - y) <= 2 for x, y in zip(memoryview(da).cast("h"), memoryview(db).cast("h")))
+
+
 class TestSonido(unittest.TestCase):
     def nombres_usados(self):
         nombres = set(S.ACTION_SOUNDS.values())
@@ -249,12 +256,11 @@ class TestSonido(unittest.TestCase):
                 with wave.open(str(Path(a) / f"{nombre}.wav")) as f:
                     self.assertEqual((f.getnchannels(), f.getsampwidth(), f.getframerate()), (1, 2, S.SOUND_RATE))
                     self.assertGreater(f.getnframes(), 500)
-                self.assertEqual((Path(a) / f"{nombre}.wav").read_bytes(),
-                                 (S.SOUNDS_DIR / f"{nombre}.wav").read_bytes(), nombre)
+                self.assertTrue(casi_iguales(Path(a) / f"{nombre}.wav", S.SOUNDS_DIR / f"{nombre}.wav"), nombre)
 
     def test_sin_archivos_el_juego_sigue_en_silencio(self):
         with tempfile.TemporaryDirectory() as carpeta, contextlib.redirect_stdout(io.StringIO()):
-            banco = SoundBank(True, Path(carpeta))
+            banco = SoundBank(100, 100, Path(carpeta), Path(carpeta))
         banco.play("tajo")
         banco.play_all(["no_existe"])
         self.assertEqual(banco.sounds, {})
@@ -294,7 +300,7 @@ class TestJuegoCompleto(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        ajustes = dict(config.DEFAULTS, pantalla_completa=False, sonido=False)
+        ajustes = dict(config.DEFAULTS, pantalla_completa=False, volumen_musica=0, volumen_efectos=0)
         with mock.patch.object(game, "load_config", return_value=ajustes), contextlib.redirect_stdout(io.StringIO()):
             cls.juego = game.Game()
 
