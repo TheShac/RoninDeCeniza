@@ -49,12 +49,12 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 
 ## Niveles
 
-| Mapa                                     | Ambientación            | Contenido                                                                                   | Estado                                                    |
-| ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Tutorial (`tutorial.txt`)                | Aldea en llamas         | Enseña un control a la vez con letreros: mover, saltar, agacharse, los dos dash y el combate | Hecho                                                     |
-| Nivel 1: Aldea en llamas (`nivel1.txt`)  | Atardecer, humo y fuego | Caminantes, corredores, arqueros, hinchados, vacíos, una sierra, una plataforma móvil y el contragolpe | Jugable de principio a fin, con jefe                         |
-| Nivel 2: Templo de la montaña (`nivel2.txt`) | Nieve y hielo, de noche | Suelo helado, nieve blanda, plataformas lineales y giratorias, elevador, sierras, hinchados y el corte descendente | Jugable de principio a fin, con jefe                         |
-| Campo de práctica (`practica.txt`)       | Aldea en llamas         | Modo pruebas: todas las mecánicas y enemigos (teclas `1` a `7` para generarlos)             | Hecho                                                     |
+| Mapa                                            | Ambientación           | Contenido                                                                                                          | Estado                               |
+| ----------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Tutorial (`tutorial.txt`)                     | Aldea en llamas         | Enseña un control a la vez con letreros: mover, saltar, agacharse, los dos dash y el combate                      | Hecho                                |
+| Nivel 1: Aldea en llamas (`nivel1.txt`)       | Atardecer, humo y fuego | Caminantes, corredores, arqueros, hinchados, vacíos, una sierra, una plataforma móvil y el contragolpe           | Jugable de principio a fin, con jefe |
+| Nivel 2: Templo de la montaña (`nivel2.txt`) | Nieve y hielo, de noche | Suelo helado, nieve blanda, plataformas lineales y giratorias, elevador, sierras, hinchados y el corte descendente | Jugable de principio a fin, con jefe |
+| Campo de práctica (`practica.txt`)           | Aldea en llamas         | Modo pruebas: todas las mecánicas y enemigos (teclas `1` a `7` para generarlos)                               | Hecho                                |
 
 El tutorial y el campo de práctica son de apoyo: los niveles del juego son el 1 y el 2.
 
@@ -78,21 +78,21 @@ Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espaci
 
 ## Controles
 
-| Entrada                            | Acción                                                                                                                                 |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `A` / `D` o flechas            | Mover                                                                                                                                   |
-| `W`, `Espacio` o flecha arriba | Saltar (mantener para más altura)                                                                                                      |
-| `S` (mantener)                   | Agacharse; si además se mueve, avanza agachado (más lento)                                                                            |
-| Clic izquierdo o `J`             | Tajo hacia donde mira el Ronin (hiere en un arco de 120°; el mouse no lo cambia)                                                       |
-| Clic derecho o `K`               | Desvío. Clic derecho: la flecha sale hacia el cursor. `K`: hacia la dirección de WASD que mantengas (por defecto, hacia donde mira) |
-| `E`                              | Lanzar shuriken                                                                                                                         |
-| `S` + tajo en el aire            | Corte descendente (después de encontrar su pergamino)                                                                                   |
-| `Shift`                          | Dash. Con `W` + `A`/`D` mantenidas sale en diagonal hacia arriba (llega más lejos)                                               |
-| `Esc`                              | Pausa (continuar, reiniciar, menú principal, configuración y salir). En los menús, volver |
+| Entrada                            | Acción                                                                                                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `A` / `D` o flechas            | Mover                                                                                                                                                                             |
+| `W`, `Espacio` o flecha arriba | Saltar (mantener para más altura)                                                                                                                                                |
+| `S` (mantener)                   | Agacharse; si además se mueve, avanza agachado (más lento)                                                                                                                      |
+| Clic izquierdo o `J`             | Tajo hacia donde mira el Ronin (hiere en un arco de 120°; el mouse no lo cambia)                                                                                                 |
+| Clic derecho o `K`               | Desvío. Clic derecho: la flecha sale hacia el cursor. `K`: hacia la dirección de WASD que mantengas (por defecto, hacia donde mira)                                           |
+| `E`                              | Lanzar shuriken                                                                                                                                                                   |
+| `S` + tajo en el aire            | Corte descendente (después de encontrar su pergamino)                                                                                                                            |
+| `Shift`                          | Dash. Con `W` + `A`/`D` mantenidas sale en diagonal hacia arriba (llega más lejos)                                                                                         |
+| `Esc`                            | Pausa (continuar, reiniciar, menú principal, configuración y salir). En los menús, volver                                                                                      |
 | `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte, `F5` ir cerca de la meta, salvo durante un jefe, `F6` todas las técnicas y shuriken, y `R` reiniciar el nivel) |
-| `F4`                             | Fondo con / sin parallax (para comparar la perspectiva; queda guardado)                                                                 |
-| `F11`                            | Pantalla completa (alterna)                                                                                                             |
-| `1` a `7`                      | Solo en Práctica: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado)               |
+| `F4`                             | Fondo con / sin parallax (para comparar la perspectiva; queda guardado)                                                                                                           |
+| `F11`                            | Pantalla completa (alterna)                                                                                                                                                       |
+| `1` a `7`                      | Solo en Práctica: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado)                                                                   |
 
 Notas sobre los controles:
 
@@ -105,17 +105,17 @@ Notas sobre los controles:
 
 ## Conceptos de física y matemáticas aplicados
 
-| Concepto              | Aplicación en el juego                                                                                                                                 | Estado                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Leyes de movimiento   | Gravedad, salto, aceleración, fricción e inercia (`personajes/player.py`, `nucleo/physics.py`); embestida del corredor y del samurái con aceleración constante (`personajes/enemy.py`, `jefes/samurai.py`) | Implementado              |
-| Colisiones            | Cajas AABB resueltas por eje con subpasos (`nucleo/physics.py`)                                                                                              | Implementado              |
-| Álgebra de vectores  | `Vector2` para posición y velocidad; producto punto en el arco del tajo, knockback; reflexión de las flechas en el desvío (`v' = v − 2(v·n)n`) | Implementado              |
-| Impulso y masa | Explosiones, rugido y golpes cambian la velocidad en `Δv = J / m`: un corredor liviano sale más lejos que el sumo (`personajes/entity.py`, `mundo/combat.py`) | Implementado |
-| Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`), plataformas circulares, rocas que ruedan y garrote del Oni con aceleración angular (`jefes/oni.py`) | Implementado |
-| Tiro parabólico      | Shuriken, salto de los jefes y rocas del Oni, cuya velocidad se despeja para llegar al Ronin (`objetos/projectile.py`) | Implementado |
-| Energía cinética | Corte descendente: `v² = v₀² + 2gh` y `Ec = ½·m·v²` deciden el daño (`personajes/player.py`) | Implementado |
-| Movimiento armónico | Los objetos flotan con `y = y₀ + A·sen(ωt)` (`objetos/pickup.py`) | Implementado |
-| Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle); `k` se deduce de la proyección en [docs/03](docs/03_parallax.md)                                                                                  | Hecho                     |
+| Concepto              | Aplicación en el juego                                                                                                                                                                                                | Estado       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Leyes de movimiento   | Gravedad, salto, aceleración, fricción e inercia (`personajes/player.py`, `nucleo/physics.py`); embestida del corredor y del samurái con aceleración constante (`personajes/enemy.py`, `jefes/samurai.py`) | Implementado |
+| Colisiones            | Cajas AABB resueltas por eje con subpasos (`nucleo/physics.py`)                                                                                                                                                      | Implementado |
+| Álgebra de vectores  | `Vector2` para posición y velocidad; producto punto en el arco del tajo, knockback; reflexión de las flechas en el desvío (`v' = v − 2(v·n)n`)                                                                | Implementado |
+| Impulso y masa        | Explosiones, rugido y golpes cambian la velocidad en `Δv = J / m`: un corredor liviano sale más lejos que el sumo (`personajes/entity.py`, `mundo/combat.py`)                                                  | Implementado |
+| Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`), plataformas circulares, rocas que ruedan y garrote del Oni con aceleración angular (`jefes/oni.py`)                                                            | Implementado |
+| Tiro parabólico      | Shuriken, salto de los jefes y rocas del Oni, cuya velocidad se despeja para llegar al Ronin (`objetos/projectile.py`)                                                                                               | Implementado |
+| Energía cinética    | Corte descendente: `v² = v₀² + 2gh` y `Ec = ½·m·v²` deciden el daño (`personajes/player.py`)                                                                                                             | Implementado |
+| Movimiento armónico  | Los objetos flotan con `y = y₀ + A·sen(ωt)` (`objetos/pickup.py`)                                                                                                                                               | Implementado |
+| Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle); `k` se deduce de la proyección en [docs/03](docs/03_parallax.md)                                                                             | Hecho        |
 
 ## Tecnologías
 
@@ -133,7 +133,10 @@ escritos y a la vista en el proyecto. La comparación completa está en [docs/13
 
 ## Instalación y ejecución
 
-Requisitos: Python 3.11 o superior y Git. Instrucciones para Windows (PowerShell):
+**En Windows, con doble clic:** abrir `Jugar.bat`, en la carpeta del proyecto. La primera vez crea el entorno e instala
+pygame-ce (necesita Python y conexión a internet); después abre el juego directamente.
+
+Para hacerlo a mano se necesitan Python 3.11 o superior y Git. Instrucciones para Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/TheShac/RoninDeCeniza.git
@@ -216,22 +219,23 @@ RoninDeCeniza/
     sounds/     efectos de sonido (.wav)
     music/      música de fondo en bucle (.wav)
   docs/         documentación de diseño
+  Jugar.bat     abre el juego con doble clic (Windows)
   requirements.txt
 ```
 
 ## Organización del código
 
-| Carpeta de `src/` | Módulos | Qué hace |
-|---|---|---|
-| (raíz) | `main` | Punto de entrada: `python src/main.py` |
-| `juego/` | `game`, `config`, `controls`, `sound` | Ventana y bucle principal, teclado y mouse, ajustes y sonido |
-| `interfaz/` | `menu`, `story`, `ui`, `hud` | Menús, textos del Modo historia y marcador sobre la partida |
-| `mundo/` | `world`, `level`, `camera`, `combat`, `effects` | `World` guarda todo lo que hay en el nivel y lo actualiza en un orden fijo; no depende de la ventana |
-| `personajes/` | `entity`, `player`, `enemy` | `Entity` (posición, velocidad, masa) es la base del Ronin, los zombis y los jefes |
-| `jefes/` | `boss`, `samurai`, `oni` | `Boss` es la base de los dos jefes |
-| `objetos/` | `projectile`, `hazard`, `moving_platform`, `pickup` | `Projectile` es la base de shuriken, flechas, rocas y ondas; `Pickup`, de lo que se recoge |
-| `graficos/` | `world_view`, `debug_view`, `story_view`, `parallax`, `tiles`, `animation` | Dibujan sin cambiar el mundo |
-| `nucleo/` | `settings`, `physics` | Todos los valores ajustables; colisiones y vectores |
+| Carpeta de `src/` | Módulos                                                                               | Qué hace                                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| (raíz)             | `main`                                                                               | Punto de entrada: `python src/main.py`                                                               |
+| `juego/`          | `game`, `config`, `controls`, `sound`                                          | Ventana y bucle principal, teclado y mouse, ajustes y sonido                                           |
+| `interfaz/`       | `menu`, `story`, `ui`, `hud`                                                   | Menús, textos del Modo historia y marcador sobre la partida                                           |
+| `mundo/`          | `world`, `level`, `camera`, `combat`, `effects`                              | `World` guarda todo lo que hay en el nivel y lo actualiza en un orden fijo; no depende de la ventana |
+| `personajes/`     | `entity`, `player`, `enemy`                                                      | `Entity` (posición, velocidad, masa) es la base del Ronin, los zombis y los jefes                   |
+| `jefes/`          | `boss`, `samurai`, `oni`                                                         | `Boss` es la base de los dos jefes                                                                   |
+| `objetos/`        | `projectile`, `hazard`, `moving_platform`, `pickup`                            | `Projectile` es la base de shuriken, flechas, rocas y ondas; `Pickup`, de lo que se recoge         |
+| `graficos/`       | `world_view`, `debug_view`, `story_view`, `parallax`, `tiles`, `animation` | Dibujan sin cambiar el mundo                                                                           |
+| `nucleo/`         | `settings`, `physics`                                                              | Todos los valores ajustables; colisiones y vectores                                                    |
 
 ```mermaid
 classDiagram
@@ -267,21 +271,21 @@ classDiagram
 
 ## Documentación
 
-| Documento                                         | Contenido                                              |
-| ------------------------------------------------- | ------------------------------------------------------ |
-| [docs/01_protagonista.md](docs/01_protagonista.md) | El Ronin: atributos, movimiento, habilidades y estados |
-| [docs/02_enemigos.md](docs/02_enemigos.md)         | Enemigos y peligros del escenario                      |
-| [docs/03_parallax.md](docs/03_parallax.md)         | Fondo con parallax y perspectiva                      |
-| [docs/04_plataformas.md](docs/04_plataformas.md)   | Piezas del escenario y plataformas                    |
-| [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md) | Decisiones de diseño: meta, jefe, pausa y reglas |
-| [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md) | Prompts para el templo, el torii, el jefe y personajes |
-| [docs/07_jefe.md](docs/07_jefe.md) | El Samurái Caído: arena, ataques, estados, física y dificultad |
-| [docs/08_nivel2.md](docs/08_nivel2.md) | Nivel 2: recorrido, física y apariencia |
-| [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md) | Prompts para el fondo nevado |
-| [docs/10_oni.md](docs/10_oni.md) | El Oni: arena, ataques, estados, física y dificultad |
-| [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md) | Shuriken limitados, objetos, técnicas, su física y dificultad |
-| [docs/12_sonido.md](docs/12_sonido.md) | Efectos y música de estilo japonés, volumen y física de los instrumentos |
-| [docs/13_biblioteca.md](docs/13_biblioteca.md) | Por qué pygame-ce en lugar de GFC |
+| Documento                                                           | Contenido                                                                   |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [docs/01_protagonista.md](docs/01_protagonista.md)                   | El Ronin: atributos, movimiento, habilidades y estados                      |
+| [docs/02_enemigos.md](docs/02_enemigos.md)                           | Enemigos y peligros del escenario                                           |
+| [docs/03_parallax.md](docs/03_parallax.md)                           | Fondo con parallax y perspectiva                                            |
+| [docs/04_plataformas.md](docs/04_plataformas.md)                     | Piezas del escenario y plataformas                                          |
+| [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md)               | Decisiones de diseño: meta, jefe, pausa y reglas                           |
+| [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md) | Prompts para el templo, el torii, el jefe y personajes                      |
+| [docs/07_jefe.md](docs/07_jefe.md)                                   | El Samurái Caído: arena, ataques, estados, física y dificultad           |
+| [docs/08_nivel2.md](docs/08_nivel2.md)                               | Nivel 2: recorrido, física y apariencia                                    |
+| [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md)   | Prompts para el fondo nevado                                                |
+| [docs/10_oni.md](docs/10_oni.md)                                     | El Oni: arena, ataques, estados, física y dificultad                       |
+| [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md)       | Shuriken limitados, objetos, técnicas, su física y dificultad             |
+| [docs/12_sonido.md](docs/12_sonido.md)                               | Efectos y música de estilo japonés, volumen y física de los instrumentos |
+| [docs/13_biblioteca.md](docs/13_biblioteca.md)                       | Por qué pygame-ce en lugar de GFC                                          |
 
 ## Estado del desarrollo
 
