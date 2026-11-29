@@ -7,7 +7,7 @@ rocas y ondas en `src/objetos/projectile.py`; valores en `src/nucleo/settings.py
 
 - Al cruzar el torii del nivel 2 se levanta un muro detrás del Ronin, la cámara queda fija con el faro al fondo, se
   recuperan los corazones y el Oni cae desde arriba.
-- En el mapa: `;arena=225` y `;jefe=oni` (sin `;jefe=` pelea el Samurái Caído).
+- En el mapa: `;arena=317` y `;jefe=oni` (sin `;jefe=` pelea el Samurái Caído).
 - Se gana al derrotarlo. Si el Ronin cae, "Reintentar" reinicia el nivel completo.
 - Para probar la pelea: `F1` y luego `F5` dejan al Ronin poco antes del torii.
 
@@ -105,6 +105,9 @@ Jugadores automáticos (`tests/ayudas/arena_prueba.py`), 20 peleas con distinto 
 | El mismo sin usar el desvío (se aparta de las rocas) | 2 de 20 | Entre 71 y 101 s |
 | Se acerca y repite el tajo sin mirar | 0 de 20 | Le quita menos de la mitad de la vida |
 | Solo lanza shuriken | 0 de 20 | La guardia bloquea muchos y no alcanza |
+
+Con el corte descendente (se aprende en este nivel) gana 20 de 20 en unos 23 s de media, y sin usar el desvío pasa de
+2 a 16 victorias de 20 ([11_objetos_y_tecnicas.md](11_objetos_y_tecnicas.md)).
 
 Son medidas de simulación, no de personas: la dificultad real se debe ajustar jugando.
 

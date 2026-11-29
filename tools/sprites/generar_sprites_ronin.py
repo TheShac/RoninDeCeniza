@@ -448,6 +448,23 @@ def anim_dash():
                       streaks=True).result() for i in range(2)]
 
 
+def anim_plunge():
+    """Corte descendente en 2 cuadros: alza la hoja y cae con ella hacia abajo, las piernas recogidas."""
+    p = [
+        dict(lean=-4, front_arm=(125, 25), blade=(25, BLADE), scarf_droop=-1.0),
+        dict(lean=16, front_arm=(32, 8), blade=(4, BLADE + 3), scarf_droop=-3.2),
+    ]
+    return [draw_pose(bob=6.0, front_leg=(72, -112), back_leg=(-8, -92), back_arm=(55, 20), scarf_phase=0.7 * i,
+                      scarf_amp=1.3, wind=2.0, hem_lift=7.0, snap=False, **pose).result() for i, pose in enumerate(p)]
+
+
+def anim_plunge_land():
+    """Golpe contra el suelo: agachado, con la hoja clavada delante."""
+    return [draw_pose(lean=34.0, front_leg=(70, -114), back_leg=(-40, -55), front_arm=(48, 20), blade=(14, BLADE - 5),
+                      back_arm=(62, 30), scarf_phase=0.4, scarf_amp=1.0, scarf_droop=-1.2, wind=1.0,
+                      spark=(CX + 17, GROUND - 3)).result()]
+
+
 def anim_hurt():
     frames = []
     for i, lean in enumerate((-14.0, -19.0)):
@@ -532,7 +549,7 @@ def anim_crouch_throw():
 ANIMS = {
     "idle": anim_idle, "run": anim_run, "jump": anim_jump, "fall": anim_fall, "crouch": anim_crouch, "crouch_walk": anim_crouch_walk,
     "attack": anim_attack, "parry": anim_parry, "throw": anim_throw, "dash": anim_dash,
-    "hurt": anim_hurt, "death": anim_death,
+    "hurt": anim_hurt, "death": anim_death, "plunge": anim_plunge, "plunge_land": anim_plunge_land,
     "crouch_attack": anim_crouch_attack, "crouch_parry": anim_crouch_parry, "crouch_throw": anim_crouch_throw,
 }
 

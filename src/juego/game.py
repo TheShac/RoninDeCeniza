@@ -258,6 +258,9 @@ class Game:
             player.die()                        # probar la animación de muerte
         elif key == pygame.K_F5:
             self.world.jump_near_goal()
+        elif key == pygame.K_F6:                # todas las técnicas y shuriken, para probar y para la demostración
+            player.techniques.update(S.TECHNIQUES)
+            player.shurikens = S.SHURIKEN_MAX
         elif key == pygame.K_r:                 # reiniciar sin pasar por la pausa (jugando, un roce borraría el avance)
             self.load_level(self.level_path)
         else:

@@ -28,7 +28,9 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 
 - Combate con katana: tajo en arco hacia donde mira el Ronin
 - Desvío de proyectiles: refleja flechas contra los enemigos
-- Shuriken con trayectoria parabólica y rotación
+- Shuriken con trayectoria parabólica y rotación, en cantidad limitada
+- Objetos que se recogen: té curativo, estuches de shuriken y pergaminos de técnica
+- Dos técnicas de espada que se encuentran explorando: contragolpe y corte descendente
 - Dash con impulso e invulnerabilidad breve
 - Cuatro tipos de enemigos con comportamientos distintos
 - Mecánicas de terreno: hielo, lodo, plataformas móviles y sierras
@@ -36,11 +38,11 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 - Niveles definidos en archivos de texto: agregar uno nuevo no requiere modificar el código
 - Golpes con peso: breve pausa de impacto, temblor de cámara, destello del enemigo y masas distintas
 - Efectos de sonido propios, generados por código
-- Indicadores de recarga del dash y del desvío
+- Indicadores de recarga del dash, del desvío y de las técnicas, y contador de shuriken
 - Menú principal, pausa (también automática al cambiar de ventana), configuración guardada y pantallas de victoria y derrota, con "Siguiente nivel"
 - Meta de nivel: cruzar un torii, que abre la pelea con el jefe
 - Dos jefes con dos fases: el Samurái Caído (katana) y el Oni de la cumbre (garrote giratorio y rocas)
-- Protagonista con 15 animaciones (movimiento, agacharse, dash, tajo, desvío y lanzamiento de pie o agachado, daño y muerte) generadas con un esqueleto de ángulos
+- Protagonista con 17 animaciones (movimiento, agacharse, dash, tajo, desvío y lanzamiento de pie o agachado, daño y muerte) generadas con un esqueleto de ángulos
 - Modo debug para visualizar la física en tiempo real
 
 ## Niveles
@@ -48,8 +50,8 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 | Mapa                                     | Ambientación            | Contenido                                                                                   | Estado                                                    |
 | ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Tutorial (`tutorial.txt`)                | Aldea en llamas         | Enseña un control a la vez con letreros: mover, saltar, agacharse, los dos dash y el combate | Hecho                                                     |
-| Nivel 1: Aldea en llamas (`nivel1.txt`)  | Atardecer, humo y fuego | Caminantes, corredores, arqueros, hinchado, vacíos, una sierra y una plataforma móvil        | Jugable de principio a fin, con jefe                         |
-| Nivel 2: Templo de la montaña (`nivel2.txt`) | Nieve y hielo, de noche | Suelo helado, nieve blanda, plataformas lineales y giratorias, elevador, sierras, hinchados | Jugable de principio a fin, con jefe                         |
+| Nivel 1: Aldea en llamas (`nivel1.txt`)  | Atardecer, humo y fuego | Caminantes, corredores, arqueros, hinchados, vacíos, una sierra, una plataforma móvil y el contragolpe | Jugable de principio a fin, con jefe                         |
+| Nivel 2: Templo de la montaña (`nivel2.txt`) | Nieve y hielo, de noche | Suelo helado, nieve blanda, plataformas lineales y giratorias, elevador, sierras, hinchados y el corte descendente | Jugable de principio a fin, con jefe                         |
 | Práctica (`practica.txt`)                | Aldea en llamas         | Modo pruebas: todas las mecánicas y enemigos (teclas `1` a `7` para generarlos)             | Hecho                                                     |
 
 El tutorial y la práctica son de apoyo: los niveles del juego son el 1 y el 2.
@@ -60,7 +62,9 @@ En el nivel 1 es el **Samurái Caído** ([docs/07_jefe.md](docs/07_jefe.md)) y e
 
 ## Cómo se juega
 
-Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta (en los niveles 1 y 2 todavía queda vencer al jefe). La primera vez conviene empezar por el **Tutorial**; al superarlo, "Siguiente nivel" continúa con el 1 y luego el 2. Al quedarse sin corazones aparece la pantalla de derrota para reintentar. Bajo los corazones se ve si el dash y el desvío ya están listos.
+Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta (en los niveles 1 y 2 todavía queda vencer al jefe). La primera vez conviene empezar por el **Tutorial**; al superarlo, "Siguiente nivel" continúa con el 1 y luego el 2. Al quedarse sin corazones aparece la pantalla de derrota para reintentar. Bajo los corazones se ve si el dash y el desvío ya están listos y cuántos shuriken quedan.
+
+**Objetos y técnicas.** Los shuriken se gastan (5 al empezar, máximo 10). Por el camino hay **estuches** (+3), **té** (recupera un corazón) y un **pergamino** por nivel con una técnica de espada que ayuda contra su jefe; varios están en repisas fuera del camino directo. Detalles en [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md).
 
 Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espacio` o `J` (también con el mouse). En **Configuración** se cambian la pantalla completa, el tamaño de la ventana, el parallax, la ayuda en pantalla y el sonido; los cambios se guardan solos. Si la ventana pierde el foco (por ejemplo con `Alt`+`Tab`) el juego se pausa.
 
@@ -74,9 +78,10 @@ Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espaci
 | Clic izquierdo o `J`             | Tajo hacia donde mira el Ronin (hiere en un arco de 120°; el mouse no lo cambia)                                                       |
 | Clic derecho o `K`               | Desvío. Clic derecho: la flecha sale hacia el cursor. `K`: hacia la dirección de WASD que mantengas (por defecto, hacia donde mira) |
 | `E`                              | Lanzar shuriken                                                                                                                         |
+| `S` + tajo en el aire            | Corte descendente (después de encontrar su pergamino)                                                                                   |
 | `Shift`                          | Dash. Con `W` + `A`/`D` mantenidas sale en diagonal hacia arriba (llega más lejos)                                               |
 | `Esc`                              | Pausa (continuar, reiniciar, menú principal, configuración y salir). En los menús, volver |
-| `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte, `F5` ir cerca de la meta, salvo durante un jefe, y `R` reiniciar el nivel) |
+| `F1`                             | Modo debug (con él: `F2` golpe de prueba, `F3` muerte, `F5` ir cerca de la meta, salvo durante un jefe, `F6` todas las técnicas y shuriken, y `R` reiniciar el nivel) |
 | `F4`                             | Fondo con / sin parallax (para comparar la perspectiva; queda guardado)                                                                 |
 | `F11`                            | Pantalla completa (alterna)                                                                                                             |
 | `1` a `7`                      | Solo en Práctica: genera delante del Ronin un zombi (1-2 caminantes, 3-4 corredores, 5-6 arqueros, 7 hinchado)               |
@@ -100,6 +105,8 @@ Notas sobre los controles:
 | Impulso y masa | Explosiones, rugido y golpes cambian la velocidad en `Δv = J / m`: un corredor liviano sale más lejos que el sumo (`personajes/entity.py`, `mundo/combat.py`) | Implementado |
 | Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`), plataformas circulares, rocas que ruedan y garrote del Oni con aceleración angular (`jefes/oni.py`) | Implementado |
 | Tiro parabólico      | Shuriken, salto de los jefes y rocas del Oni, cuya velocidad se despeja para llegar al Ronin (`objetos/projectile.py`) | Implementado |
+| Energía cinética | Corte descendente: `v² = v₀² + 2gh` y `Ec = ½·m·v²` deciden el daño (`personajes/player.py`) | Implementado |
+| Movimiento armónico | Los objetos flotan con `y = y₀ + A·sen(ωt)` (`objetos/pickup.py`) | Implementado |
 | Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle)                                                                                  | Hecho                     |
 
 ## Tecnologías
@@ -186,7 +193,7 @@ RoninDeCeniza/
   tools/        sprites/ (y galería), escenario/, fondos/, gemini/ (importadores) y sonido/
   levels/       mapas de los niveles (.txt)
   assets/
-    images/     ronin/, zombi/<tipo>/, jefe/, oni/, fondos/ (parallax), tiles/<tema>/ (escenario) y objetos/ (torii)
+    images/     ronin/, zombi/<tipo>/, jefe/, oni/, fondos/ (parallax), tiles/<tema>/ (escenario) y objetos/ (torii, té, estuche y pergaminos)
     fuentes/    imágenes originales de Gemini (fondos, templo, torii y jefes)
     sounds/     efectos de sonido (.wav)
   docs/         documentación de diseño
@@ -203,7 +210,7 @@ RoninDeCeniza/
 | `mundo/` | `world`, `level`, `camera`, `combat`, `effects` | `World` guarda todo lo que hay en el nivel y lo actualiza en un orden fijo; no depende de la ventana |
 | `personajes/` | `entity`, `player`, `enemy` | `Entity` (posición, velocidad, masa) es la base del Ronin, los zombis y los jefes |
 | `jefes/` | `boss`, `samurai`, `oni` | `Boss` es la base de los dos jefes |
-| `objetos/` | `projectile`, `hazard`, `moving_platform` | `Projectile` es la base de shuriken, flechas, rocas y ondas |
+| `objetos/` | `projectile`, `hazard`, `moving_platform`, `pickup` | `Projectile` es la base de shuriken, flechas, rocas y ondas; `Pickup`, de lo que se recoge |
 | `graficos/` | `world_view`, `debug_view`, `parallax`, `tiles`, `animation` | Dibujan sin cambiar el mundo |
 | `nucleo/` | `settings`, `physics` | Todos los valores ajustables; colisiones y vectores |
 
@@ -223,6 +230,12 @@ classDiagram
     Reflectable <|-- Arrow
     Reflectable <|-- AshWave
     Reflectable <|-- Rock
+    Pickup <|-- Tea
+    Pickup <|-- ShurikenCase
+    Pickup <|-- Scroll
+    Scroll <|-- CounterScroll
+    Scroll <|-- PlungeScroll
+    World --> "*" Pickup
     Game --> World
     Game --> Flow
     World --> Level
@@ -246,13 +259,14 @@ classDiagram
 | [docs/08_nivel2.md](docs/08_nivel2.md) | Nivel 2: recorrido, física y apariencia |
 | [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md) | Prompts para el fondo nevado |
 | [docs/10_oni.md](docs/10_oni.md) | El Oni: arena, ataques, estados, física y dificultad |
+| [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md) | Shuriken limitados, objetos, técnicas, su física y dificultad |
 
 ## Estado del desarrollo
 
 - [X] Estructura del proyecto, bucle principal con delta time y modo debug
 - [X] Jugador: movimiento, gravedad, salto variable y colisiones
 - [X] Carga de niveles desde archivos de texto y cámara con seguimiento
-- [X] Diseño del Ronin y sus 15 animaciones
+- [X] Diseño del Ronin y sus animaciones
 - [X] Agacharse, avanzar agachado y dash
 - [X] Shuriken (trayectoria parabólica y rotación)
 - [X] Tajo con arco de daño, zombi caminante (aldeano y samurái), vida en corazones y knockback
@@ -270,6 +284,8 @@ classDiagram
 - [X] Tutorial y nivel 1 con su jefe, el Samurái Caído
 - [X] Nivel 2 con su tema de nieve, su fondo y su jefe, el Oni
 - [X] Efectos de sonido, golpes con peso, indicadores de recarga y "Siguiente nivel"
+- [X] Objetos, shuriken limitados, dos técnicas de espada y niveles más largos
+- [ ] Menú "Modo historia"
 - [ ] Informe de desarrollo, manual de usuario y presentación
 
 ## Créditos y licencias
@@ -279,5 +295,6 @@ classDiagram
 - Fondos de la aldea: generados con Gemini (ver [docs/prompt_gemini_fondos.md](docs/prompt_gemini_fondos.md)) y procesados con `tools/gemini/importar_fondos.py`.
 - Fondo del templo, torii y jefe: generados con Gemini (ver [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md)) y procesados con `tools/gemini/importar_fondos.py` y `tools/gemini/importar_jefe.py`.
 - Fondo del nivel 2: generado con Gemini (ver [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md)) y procesado con `tools/gemini/importar_fondos.py`.
+- Objetos que se recogen: generados con Gemini (ver [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md)) y procesados con `tools/gemini/importar_objetos.py`.
 - Oni, garrote y roca: generados con Gemini (ver [docs/10_oni.md](docs/10_oni.md)) y procesados con `tools/gemini/importar_oni.py`.
 - Sprites de personajes, piezas del escenario y efectos de sonido: generados con los scripts de `tools/`.

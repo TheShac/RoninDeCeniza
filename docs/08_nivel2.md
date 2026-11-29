@@ -4,23 +4,27 @@ El Ronin sube de noche hasta el monasterio, donde está el faro sagrado. Es el n
 son los enemigos solos, sino el **terreno en movimiento** y el suelo que cambia cómo se controla al Ronin. Al cruzar
 el torii junto al faro aparece el **Oni** ([10_oni.md](10_oni.md)): se gana al derrotarlo.
 
-## Recorrido (`levels/nivel2.txt`, 255 casillas)
+## Recorrido (`levels/nivel2.txt`, 347 casillas)
 
 | Columnas | Contenido |
 |---|---|
 | 1–42 | Hielo sin peligro y después con un caminante |
 | 43–68 | Terrazas de piedra con arquero; hielo antes de un vacío de 4 casillas |
-| 69–92 | Nieve blanda y un corredor |
-| 93–113 | Zanja de 12 casillas con plataforma de ida y vuelta, y un elevador de 7 casillas |
-| 114–133 | Repisa alta con arquero y bajada en escalones |
-| 134–158 | Sierras: una fija, una que sube y baja y una que recorre el hielo |
-| 159–180 | Dos plataformas giratorias en sentidos opuestos, con un pilar de descanso entre ellas |
-| 181–197 | Hinchado entre dos caminantes sobre el hielo |
-| 198–210 | Última terraza con arquero y salto de 5 casillas |
-| 211–224 | Guardia del templo (hinchado y corredor) |
-| 225–254 | Arena del Oni: el torii está en la columna 228 y al cruzarlo se cierra el paso |
+| 69–86 | Nieve blanda |
+| 87–132 | Terrazas altas: subiendo de repisa en repisa se llega al **pergamino del corte descendente**; abajo, tres zombis para estrenarlo y un vacío |
+| 133–138 | Nieve blanda y un corredor |
+| 139–159 | Zanja de 12 casillas con plataforma de ida y vuelta, y un elevador de 7 casillas |
+| 160–179 | Repisa alta con arquero y bajada en escalones |
+| 180–204 | Sierras: una fija, una que sube y baja y una que recorre el hielo |
+| 205–226 | Dos plataformas giratorias en sentidos opuestos, con un pilar de descanso entre ellas |
+| 227–231 | Descanso |
+| 232–277 | Paso helado: hielo con sierra, corredor, zanja con plataforma móvil, hinchado y repisa con provisiones |
+| 278–289 | Hinchado entre dos caminantes sobre el hielo |
+| 290–302 | Última terraza con arquero y salto de 5 casillas |
+| 303–316 | Guardia del templo (hinchado y corredor) |
+| 317–346 | Arena del Oni: el torii está en la columna 320 y al cruzarlo se cierra el paso |
 
-Desde la columna 204 aparece el faro en el fondo (`;zona=cumbre,204`).
+Desde la columna 296 aparece el faro en el fondo (`;zona=cumbre,296`). Hay 6 estuches y 4 tés.
 
 ## Física que se ve
 
@@ -32,6 +36,7 @@ Desde la columna 204 aparece el faro en el fondo (`;zona=cumbre,204`).
 | Elevador | MRU vertical; al saltar se conserva su velocidad | 70 px/s; sube 224 px: período 6,4 s |
 | Plataformas giratorias | Movimiento circular uniforme, `v = ω·r` | `ω = ±0,8 rad/s`, `r = 80 px`: 64 px/s, período 7,9 s |
 | Sierras | Rotación y colisión círculo contra caja | `ω = 18 rad/s`; los rieles van a 80 y 90 px/s |
+| Corte descendente | Caída acelerada y energía cinética, `v² = v0² + 2gh` | Ver [11_objetos_y_tecnicas.md](11_objetos_y_tecnicas.md) |
 
 La nieve blanda usa la misma física que el lodo del nivel de práctica; cambia solo el dibujo (lo decide el tema).
 

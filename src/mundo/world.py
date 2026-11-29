@@ -1,15 +1,17 @@
 """La partida en curso: el nivel y todo lo que vive en él. No sabe de ventanas, menús ni teclado.
 
 Cada cuadro, World.update(dt, intención del jugador) hace avanzar en orden:
-  plataformas -> Ronin -> proyectiles y sierras -> combate -> enemigos (y explosiones) -> jefe -> cámara -> resultado
+  plataformas -> Ronin -> proyectiles y sierras -> combate -> enemigos (y explosiones) -> jefe -> objetos -> cámara
+  -> resultado
 y devuelve "victory", "defeat" o None. Como no depende de la pantalla, las pruebas usan este mismo bucle."""
 from nucleo import settings as S
 from graficos.animation import Animator, ENEMY_VARIANTS, load_ronin_animations, load_enemy_animations
 from mundo.camera import Camera
-from mundo.combat import apply_blast, resolve_combat, resolve_hazards
+from mundo.combat import apply_blast, rects_overlap, resolve_combat, resolve_hazards
 from mundo.effects import Effects
 from personajes.enemy import ENEMY_CLASSES
 from objetos.hazard import Saw
+from objetos.pickup import PICKUP_CHARS
 from jefes.oni import Oni
 from nucleo.physics import overlaps
 from personajes.player import Player
@@ -43,6 +45,8 @@ class World:
         self.enemies = [ENEMY_CLASSES[k](v, x, y, self.assets.enemies.get((k, v))) for k, v, x, y in level.enemy_spawns]
         self.projectiles = []
         self.saws = [Saw(cx, cy, r, (dx, dy), v) for cx, cy, r, dx, dy, v in level.saw_specs]
+        self.pickups = [PICKUP_CHARS[ch](x, y) for ch, x, y in level.pickup_specs]
+        self.message = None                   # (título, descripción, s restantes) de una técnica recién aprendida
         self.effects = Effects()
         self.boss = None                      # el jefe, desde que se cruza el torii de un nivel con arena
         self.death_timer = self.level_time = 0.0
@@ -50,6 +54,7 @@ class World:
         self.sounds = []                      # efectos de sonido de este cuadro (los toma el juego)
         self.reflections = []                 # depuración: (punto, v, n, v', es roca, tiempo restante)
         self.pushes = []                      # depuración: (centro, Δv, masa, tiempo restante)
+        self.impacts = []                     # depuración: (punto, rapidez, daño, tiempo restante) del corte
         self.camera = Camera(level.width, level.height)
         self.camera.update(*self.player.center, 1.0)          # la cámara empieza ya sobre el Ronin
 
@@ -72,9 +77,12 @@ class World:
         for kind, pos in events:
             if kind == "spark":
                 self.effects.spark(pos)
+            else:
+                self.effects.ring(pos[0], pos[1], S.PLUNGE_RADIUS)
         self._update_enemies(dt)
         if self.boss:
             self._boss_effects()
+        self._update_pickups(dt)
         self._feedback(dt, health)
         self.enemies = [e for e in self.enemies if not e.removable]
         self.projectiles = [s for s in self.projectiles if s.alive]
@@ -92,6 +100,21 @@ class World:
                 self.pushes += [(*p, S.DEBUG_TRACE_TIME) for p in pushed]
                 self.effects.ring(blast["x"], blast["y"], blast["radius"])
                 self.effects.shake(*S.SHAKE_BLAST)
+
+    def _update_pickups(self, dt):
+        """Recoge los objetos que toca el Ronin y hace correr el aviso en pantalla."""
+        player = self.player
+        if self.message:
+            title, text, left = self.message
+            self.message = (title, text, left - dt) if left > dt else None
+        for item in list(self.pickups):
+            item.update(dt)
+            if not player.dead and rects_overlap(player.rect, item.rect) and item.apply(player):
+                self.pickups.remove(item)
+                self.sounds.append(item.sound)
+                self.effects.spark((item.x, item.rect[1] + item.rect[3] / 2))
+                if item.message:
+                    self.message = (*item.message, S.MESSAGE_TIME)
 
     def _boss_effects(self):
         """Chispas y anillos que dejó el jefe."""
@@ -122,6 +145,9 @@ class World:
         self.reflections = [(*r[:-1], r[-1] - dt) for r in self.reflections if r[-1] - dt > 0]
         self.reflections += [(*r, S.DEBUG_TRACE_TIME) for r in player.reflections]
         player.reflections.clear()
+        self.impacts = [(*i[:-1], i[-1] - dt) for i in self.impacts if i[-1] - dt > 0]
+        self.impacts += [(*i, S.DEBUG_TRACE_TIME) for i in player.impacts]
+        player.impacts.clear()
         self.pushes = [(*p[:-1], p[-1] - dt) for p in self.pushes if p[-1] - dt > 0]
 
     def _outcome(self, dt):
@@ -161,6 +187,7 @@ class World:
         self.camera.focus_x = left + S.WIDTH / 2
         if S.BOSS_HEAL:
             self.player.health = S.PLAYER_MAX_HEALTH
+        self.player.shurikens = max(self.player.shurikens, S.SHURIKEN_START)
 
     def spawn_enemy(self, kind, variant):
         """Modo pruebas: genera un zombi delante del Ronin (o detrás si delante no hay sitio ni suelo)."""

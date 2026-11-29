@@ -21,6 +21,8 @@ Formato de levels/*.txt:
   - ;ayuda=no  oculta los controles en pantalla (el tutorial los explica con letreros)
   - ;arena=col  nivel con jefe: al cruzar el torii se levanta un muro en esa columna y empieza la pelea
   - ;jefe=oni  cuál jefe pelea en la arena (por defecto, samurai)
+  - Objetos que se recogen: 'V' té (recupera un corazón), 'S' estuche de shuriken, 'G' pergamino del contragolpe,
+    'D' pergamino del corte descendente
   - 'O' sierra giratoria fija (centrada en la casilla). Una sierra con riel: ;sierra=col,fila,recorrido_x,recorrido_y[,velocidad[,radio]]
 Agregar un nivel nuevo = agregar un .txt, sin tocar el código.
 """
@@ -28,6 +30,7 @@ import pygame
 
 from graficos import tiles
 from objetos.moving_platform import MovingPlatform, step as platform_step
+from objetos.pickup import PICKUP_CHARS
 from nucleo.settings import (BOSS_KINDS, TILE, GRAVITY, PLAYER_SIZE, INK, RED, SAW_RADIUS, SAW_PATH_SPEED, ICE_GRIP, ICE, ICE_LINE, MUD,
                       MUD_DARK, PLATFORM_H, PLATFORM_SPEED, PLATFORM_OMEGA, EARTH_SHADOW, THEME_SHADOW, SPRITES_DIR,
                       GOAL_HALF_WIDTH, TORII_SIZE, ZONE_RAMP)
@@ -60,6 +63,7 @@ class Level:
         self._goal_image = False  # False = todavía no se intentó cargar
         self.enemy_spawns = []    # (tipo, variante, x de los pies, y de los pies)
         self.saw_specs = []       # (cx, cy, radio, dx, dy, velocidad): sierras (todo en px)
+        self.pickup_specs = []    # (letra, x del centro, y del suelo): objetos que se recogen
         self.ice = []             # bloques de hielo (subconjunto de solids)
         self.mud = []             # bloques de lodo (subconjunto de solids)
         self.signs = []           # (x, y, texto): letreros; '|' en el texto separa líneas
@@ -97,6 +101,8 @@ class Level:
                     self.goal = (c * TILE + TILE / 2, (r + 1) * TILE)
                 elif ch == "O":
                     self.saw_specs.append((c * TILE + TILE / 2, r * TILE + TILE / 2, SAW_RADIUS, 0.0, 0.0, SAW_PATH_SPEED))
+                elif ch in PICKUP_CHARS:
+                    self.pickup_specs.append((ch, c * TILE + TILE / 2, (r + 1) * TILE))
                 elif ch in ENEMY_CHARS:
                     self.enemy_spawns.append((*ENEMY_CHARS[ch], c * TILE + TILE / 2, (r + 1) * TILE))
 

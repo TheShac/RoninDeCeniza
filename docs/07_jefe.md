@@ -87,6 +87,9 @@ Se midió con dos jugadores automáticos (`tests/ayudas/arena_prueba.py`) en 20 
 | Se acerca y repite el tajo sin mirar | 0 de 20 | Lo deja a media vida |
 | Solo lanza shuriken | 0 de 20 | La guardia los bloquea |
 
+Con el contragolpe (se aprende en este nivel) el jugador cuidadoso sigue ganando 20 de 20 y baja de 55 a 40 s de media
+([11_objetos_y_tecnicas.md](11_objetos_y_tecnicas.md)).
+
 Son medidas de simulación, no de personas: la dificultad real se debe ajustar jugando.
 
 ## Sprites

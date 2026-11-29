@@ -111,6 +111,36 @@ def parry_zone(player, shot):
     return (left, y - S.ROCK_PARRY_REACH, max(x + w, player.pos.x + player.size[0]) - left, h + S.ROCK_PARRY_REACH)
 
 
+def resolve_plunge(player, enemies):
+    """La hoja del corte descendente atraviesa a los zombis; contra un jefe, además, el Ronin rebota."""
+    events = []
+    speed = player.vel.y
+    for enemy in enemies:
+        if enemy.can_be_hit and id(enemy) not in player.slash_hits and rects_overlap(player.plunge_zone, enemy.rect):
+            player.slash_hits.add(id(enemy))
+            damage = player.plunge_damage(speed)
+            point = (player.center[0], max(enemy.rect[1], player.pos.y + player.size[1]))
+            events.append(("spark", point))
+            player.impacts.append((point, speed, damage))
+            if enemy.on_plunge(damage, player):                  # True: es demasiado pesado para atravesarlo
+                player.bounce(enemy.center[0])
+                break
+    return events
+
+
+def resolve_landing(player, enemies):
+    """El golpe contra el suelo sacude a los zombis cercanos que la hoja no alcanzó."""
+    x, y, speed = player.landing
+    player.landing = None
+    player.impacts.append(((x, y), speed, player.plunge_damage(speed)))
+    for enemy in enemies:
+        ex, ey, ew, eh = enemy.rect
+        if enemy.can_be_hit and id(enemy) not in player.slash_hits and abs(ey + eh - y) < 24 \
+                and abs(ex + ew / 2 - x) <= S.PLUNGE_RADIUS + ew / 2:
+            enemy.on_shockwave(x)
+    return [("ring", (x, y))]
+
+
 def resolve_combat(player, enemies, projectiles, solids=()):
     """Aplica el combate de este frame y devuelve los eventos visuales [(tipo, (x, y))].
 
@@ -127,7 +157,11 @@ def resolve_combat(player, enemies, projectiles, solids=()):
                     and slash_hits_rect(player.slash_origin, player.facing, enemy.rect) \
                     and clear_path(player.slash_origin, enemy.rect, solids):
                 player.slash_hits.add(id(enemy))
-                enemy.damage(1, player.center[0])
+                enemy.damage(player.slash_damage, player.center[0])
+    if player.plunge_active:
+        events += resolve_plunge(player, enemies)
+    if player.landing:
+        events += resolve_landing(player, enemies)
     for shot in projectiles:
         if not shot.alive:
             continue
@@ -137,9 +171,10 @@ def resolve_combat(player, enemies, projectiles, solids=()):
                     enemy.on_shot(shot)                           # cada uno decide (un jefe puede bloquearlo)
                     shot.alive = False
                     break
-        elif shot.breakable and player.slash_active \
-                and slash_hits_rect(player.slash_origin, player.facing, shot.rect) \
-                and clear_path(player.slash_origin, shot.rect, solids):
+        elif shot.breakable and (player.slash_active
+                                 and slash_hits_rect(player.slash_origin, player.facing, shot.rect)
+                                 and clear_path(player.slash_origin, shot.rect, solids)
+                                 or player.plunge_active and rects_overlap(shot.rect, player.plunge_zone)):
             shot.alive = False
             events.append(("spark", (shot.pos.x, shot.pos.y)))
         elif shot.reflectable and player.parry_active and rects_overlap(shot.rect, parry_zone(player, shot)):

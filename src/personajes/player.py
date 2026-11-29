@@ -13,6 +13,13 @@ Las acciones (attack, parry, throw, dash, hurt, death) duran lo mismo que su ani
 - attack, throw y parry también se pueden hacer agachado: la postura se decide al empezar y se mantiene.
 - parry: durante una ventana corta devuelve las flechas que tocan la hoja hacia el cursor (ley de reflexión);
   si no toca ninguna, queda inutilizable un tiempo.
+
+Provisiones: los shuriken se gastan (se reponen con estuches; en el modo pruebas no se acaban).
+
+Técnicas (se aprenden con los pergaminos del mapa):
+- contragolpe: tras un desvío certero hay una ventana en la que el siguiente tajo hace más daño.
+- descendente (S + ataque en el aire): cae en picada con la hoja hacia abajo. El daño crece con la energía cinética
+  del impacto, Ec = 1/2 m v^2, donde v^2 = v0^2 + 2 g h: mientras más alto se empieza, más fuerte se pega.
 """
 from dataclasses import dataclass
 
@@ -66,6 +73,15 @@ class Player(Entity):
         self.parry_lock = 0.0         # s que queda inutilizable el desvío tras fallar
         self.ride_vel = (0.0, 0.0)    # velocidad de la plataforma móvil que lo lleva (px/s); se suma al saltar
         self.new_projectiles = []     # shurikens recién lanzados; World los recoge cada frame
+        self.shurikens = S.SHURIKEN_START
+        self.infinite_shurikens = False   # modo pruebas
+        self.techniques = set()
+        self.counter_time = 0.0       # s que queda para aprovechar el contragolpe
+        self.empowered = False        # el tajo en curso es un contragolpe
+        self.plunge_hang = 0.0        # s suspendido antes de caer en picada
+        self.plunge_cooldown = 0.0
+        self.landing = None           # (x, y de los pies, rapidez) del corte que acaba de tocar el suelo
+        self.impacts = []             # golpes del corte descendente (punto, rapidez, daño), para depuración
         self.reflections = []         # desvíos recién hechos (punto, v antes, normal, v después), para depuración
         self._thrown = False
 
@@ -74,6 +90,8 @@ class Player(Entity):
     def state(self):
         """Nombre de la animación a mostrar."""
         if self.action:
+            if self.action == "plunge_land":
+                return "plunge_land"
             if self.crouching and self.action in S.CROUCH_ACTIONS:
                 return "crouch_" + self.action
             return self.action
@@ -101,8 +119,14 @@ class Player(Entity):
         self._thrown = False
         self.slash_hits = set()
         self.parry_reflected = False
+        self.empowered = False
         if name in S.ACTION_SOUNDS:
             self.play(S.ACTION_SOUNDS[name])
+        if name == "attack" and self.counter_time > 0:
+            self.empowered, self.counter_time = True, 0.0
+            self.play("tajo_contra")
+        elif name == "hurt":
+            self.counter_time = 0.0
 
     def hurt(self, source_x=None):
         """Animación de golpe con knockback: se aleja de `source_x` (o hacia atrás si no se indica)."""
@@ -132,6 +156,40 @@ class Player(Entity):
             return False
         t = S.ACTION_TIME["attack"] - self.action_time
         return S.SLASH_WINDOW[0] <= t <= S.SLASH_WINDOW[1]
+
+    @property
+    def slash_damage(self):
+        return S.COUNTER_DAMAGE if self.empowered else 1
+
+    def parried(self):
+        """El desvío en curso tocó algo: no queda bloqueado y, con la técnica, se abre el contragolpe."""
+        self.parry_reflected = True
+        if "contragolpe" in self.techniques:
+            self.counter_time = S.COUNTER_WINDOW
+            self.play("contra")
+
+    # ------------------------------------------------------------------ corte descendente
+    @property
+    def plunge_active(self):
+        return self.action == "plunge" and self.plunge_hang <= 0
+
+    @property
+    def plunge_zone(self):
+        """Caja de la hoja bajo los pies."""
+        w, h = S.PLUNGE_BLADE
+        return (self.pos.x + self.size[0] / 2 - w / 2, self.pos.y + self.size[1] - 14, w, h + 14)
+
+    def plunge_damage(self, speed):
+        """Daño según la energía cinética del impacto comparada con la de referencia: 1 + (v / v_ref)^2, entero."""
+        return min(S.PLUNGE_MAX_DAMAGE, 1 + int((speed / S.PLUNGE_REF_SPEED) ** 2))
+
+    def bounce(self, from_x):
+        """Rebota contra algo mucho más pesado (un jefe): la velocidad se invierte hacia arriba y hacia atrás."""
+        away = 1 if self.center[0] >= from_x else -1
+        self.action = None
+        self.vel.update(away * S.PLUNGE_BOUNCE[0], S.PLUNGE_BOUNCE[1])
+        self.iframes = max(self.iframes, S.PLUNGE_BOUNCE_IFRAMES)
+        self.on_ground = self.jumping = False
 
     @property
     def parry_active(self):
@@ -164,7 +222,7 @@ class Player(Entity):
             nx, ny = nx / length, ny / length
         before = (shot.vel.x, shot.vel.y)
         shot.reflect(nx, ny)
-        self.parry_reflected = True
+        self.parried()
         self.reflections.append(((shot.pos.x, shot.pos.y), before, (nx, ny), (shot.vel.x, shot.vel.y),
                                  isinstance(shot, Rock)))
         self.play("desvio")
@@ -189,6 +247,9 @@ class Player(Entity):
         self.facing = 1
         self.jumping = False
         self.coyote = self.jump_buffer = self.parry_lock = 0.0
+        self.counter_time = self.plunge_cooldown = 0.0
+        self.empowered = False
+        self.landing = None
         self.ride_vel = (0.0, 0.0)
 
     def fall_out(self, spawn):
@@ -203,7 +264,7 @@ class Player(Entity):
 
     def apply_impulse(self, jx, jy):
         """Impulso de una onda expansiva. Si iba en dash, lo interrumpe: si no, el dash lo anularía."""
-        if self.action == "dash":
+        if self.action in ("dash", "plunge"):
             self.action = None
             self.vel.update(0, 0)
         self.jumping = False                  # soltar el botón de salto no debe recortar el empuje
@@ -216,8 +277,12 @@ class Player(Entity):
         self.dash_cooldown = max(0.0, self.dash_cooldown - dt)
         self.iframes = max(0.0, self.iframes - dt)
         self.parry_lock = max(0.0, self.parry_lock - dt)
+        self.counter_time = max(0.0, self.counter_time - dt)
+        self.plunge_cooldown = max(0.0, self.plunge_cooldown - dt)
         if self.action == "throw" and not self._thrown and S.ACTION_TIME["throw"] - self.action_time >= S.THROW_RELEASE:
             self._thrown = True
+            if not self.infinite_shurikens:
+                self.shurikens = max(0, self.shurikens - 1)
             hx, hy = S.SHURIKEN_HAND_CROUCH if self.crouching else S.SHURIKEN_HAND
             self.new_projectiles.append(
                 Shuriken(self.pos.x + self.size[0] / 2 + self.facing * hx, self.pos.y + self.size[1] + hy, self.facing))
@@ -233,6 +298,9 @@ class Player(Entity):
                 self.action = None
 
     def _begin_actions(self, inp):
+        if self.action == "parry" and inp.attack_pressed and self.counter_time > 0:
+            self.start_action("attack")                    # el contragolpe corta el desvío: sale de inmediato
+            return
         if self.action is not None:
             return
         if inp.dash_pressed and self.dash_cooldown <= 0:
@@ -246,6 +314,12 @@ class Player(Entity):
             else:
                 self.dash_dir, self.dash_speed = (float(self.facing), 0.0), S.DASH_SPEED
             self.vel.update(self.dash_dir[0] * self.dash_speed, self.dash_dir[1] * self.dash_speed)
+        elif inp.attack_pressed and inp.crouch and not self.on_ground and "descendente" in self.techniques \
+                and self.plunge_cooldown <= 0:
+            self.start_action("plunge")
+            self.plunge_hang, self.plunge_cooldown = S.PLUNGE_HANG, S.PLUNGE_COOLDOWN
+            self.vel.update(self.vel.x * 0.3, 0.0)
+            self.jumping = False
         elif inp.attack_pressed:
             self.start_action("attack")
         elif inp.parry_pressed and self.parry_lock <= 0:
@@ -257,7 +331,10 @@ class Player(Entity):
             else:
                 self.parry_aim = (float(self.facing), 0.0)
         elif inp.throw_pressed:
-            self.start_action("throw")
+            if self.shurikens > 0 or self.infinite_shurikens:
+                self.start_action("throw")
+            else:
+                self.play("vacio")
 
     # ------------------------------------------------------------------ agacharse
     def _resize(self, new_h):
@@ -285,6 +362,7 @@ class Player(Entity):
 
     # ------------------------------------------------------------------ actualización
     def update(self, dt, inp, level):
+        self.infinite_shurikens = level.test_mode
         self._tick_action(dt)
         self._begin_actions(inp)
         self._update_crouch(inp, level)
@@ -294,9 +372,11 @@ class Player(Entity):
         self.jump_buffer = S.JUMP_BUFFER if inp.jump_pressed else max(0.0, self.jump_buffer - dt)
 
         # --- Horizontal: aceleración / fricción ---
-        locked = self.action in ("dash", "hurt", "death")
+        locked = self.action in ("dash", "hurt", "death", "plunge", "plunge_land")
         if self.action == "dash":
             self.vel.x = self.dash_dir[0] * self.dash_speed   # velocidad constante durante el impulso
+        elif self.action == "plunge":                          # en picada solo se puede corregir un poco
+            self.vel.x = move_toward(self.vel.x, inp.move_x * S.PLUNGE_DRIFT, S.AIR_ACCEL * dt)
         else:
             if self.on_ground:
                 grip = level.grip_under(self.rect)          # el hielo baja el agarre
@@ -330,14 +410,25 @@ class Player(Entity):
         # --- Gravedad (el dash es un impulso en línea recta, sin caída) ---
         if self.action == "dash":
             self.vel.y = vy_prev = self.dash_dir[1] * self.dash_speed
+        elif self.action == "plunge" and self.plunge_hang > 0:
+            self.plunge_hang -= dt
+            self.vel.y = vy_prev = 0.0
+            if self.plunge_hang <= 0:
+                self.vel.y = vy_prev = S.PLUNGE_SPEED
         else:
             vy_prev = self.vel.y
             self.vel.y = min(self.vel.y + level.gravity * dt, S.MAX_FALL_SPEED)
 
         # --- Mover y resolver colisiones ---
+        fall_speed = self.vel.y
         self.on_ground, _, _ = move_and_collide(self.pos, self.vel, self.size, level.solids, dt, vy_prev)
         if self.on_ground:
             self.jumping = False
+            if self.plunge_active:                             # el corte llega al suelo
+                self.landing = (self.center[0], self.pos.y + self.size[1], fall_speed)
+                self.start_action("plunge_land")
+                self.vel.x = 0.0
+                self.play("golpe_suelo")
 
         # --- Caída al vacío ---
         if self.pos.y > level.height + 300 and not self.dead:
@@ -368,6 +459,27 @@ class Player(Entity):
         x = self.pos.x + self.size[0] / 2 - S.SPRITE_FRAME / 2 - camera.x
         y = self.pos.y + self.size[1] - S.SPRITE_FEET_Y - camera.y
         surface.blit(frame, (round(x), round(y)))
+        self._draw_technique(surface, camera)
+
+    def _draw_technique(self, surface, camera):
+        """Efectos de las técnicas: marca cuando el contragolpe está listo, tajo rojo y estela de la picada."""
+        cx = self.center[0] - camera.x
+        if self.counter_time > 0:                              # rombo que late sobre la cabeza
+            y = self.pos.y - camera.y - 22
+            r = 5 + 2 * math.sin(self.counter_time * 20)
+            pygame.draw.polygon(surface, S.RED, [(cx, y - r * 1.5), (cx + r, y), (cx, y + r * 1.5), (cx - r, y)])
+        if self.empowered and self.slash_active:
+            ox, oy = self.slash_origin[0] - camera.x, self.slash_origin[1] - camera.y
+            half = math.radians(S.SLASH_ARC / 2)
+            for reach, color, width in ((S.SLASH_REACH + 6, S.RED, 6), (S.SLASH_REACH - 4, S.PAPER, 3)):
+                arc = [(ox + self.facing * reach * math.cos(-half + k * half / 6),
+                        oy + reach * math.sin(-half + k * half / 6)) for k in range(13)]
+                pygame.draw.lines(surface, color, False, arc, width)
+        if self.plunge_active:
+            top = self.pos.y - camera.y - 6
+            for dx, length in ((-14, 34), (0, 52), (14, 28)):
+                pygame.draw.line(surface, S.PAPER, (cx + dx, top - length), (cx + dx, top), 3)
+                pygame.draw.line(surface, S.BLUE, (cx + dx + 2, top - length + 6), (cx + dx + 2, top), 1)
 
     def _draw_placeholder(self, surface, camera):
         """Dibujo provisional con rectángulos, por si faltan los sprites."""

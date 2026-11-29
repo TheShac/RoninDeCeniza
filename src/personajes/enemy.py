@@ -91,6 +91,15 @@ class Walker(Entity):
         """Le llega un proyectil del Ronin."""
         self.damage(shot.damage, shot.pos.x)
 
+    def on_plunge(self, damage, player):
+        """Le cae encima el corte descendente. Devuelve True si detiene al Ronin (un zombi no: lo atraviesa)."""
+        self.damage(damage, player.center[0])
+        return False
+
+    def on_shockwave(self, from_x):
+        """El corte descendente golpeó el suelo a su lado."""
+        self.damage(1, from_x)
+
     def crush(self, from_x):
         self.damage(1, from_x)
 

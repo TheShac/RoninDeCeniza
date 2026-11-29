@@ -124,9 +124,9 @@ class TestNivel2(unittest.TestCase):
 
     def test_termina_en_la_arena_del_oni(self):
         n = self.nivel
-        self.assertEqual((n.arena, n.boss_kind), (225 * S.TILE, "oni"))
+        self.assertEqual((n.arena, n.boss_kind), (317 * S.TILE, "oni"))
         self.assertLess(max(x for _, _, x, _ in n.enemy_spawns), n.arena)
-        for col in range(225, n.width // S.TILE - 1):                  # suelo plano y despejado
+        for col in range(n.arena // S.TILE, n.width // S.TILE - 1):                  # suelo plano y despejado
             x = (col + 0.5) * S.TILE
             self.assertTrue(any(r.collidepoint(x, n.goal[1] + 1) for r in n.solids), col)
             self.assertFalse(any(r.collidepoint(x, y) for r in n.solids for y in range(16, int(n.goal[1]), S.TILE)), col)
@@ -147,7 +147,7 @@ class TestNivel2(unittest.TestCase):
         self.nivel.platforms = []
         llego, x, _ = buscar(self.nivel, sin=("dash", "diagonal"), limite=8000, alturas=(0.5,))
         self.assertFalse(llego)
-        self.assertLess(x, 106 * S.TILE)                              # no se cruza la primera zanja
+        self.assertLess(x, 152 * S.TILE)                              # no se cruza la primera zanja
 
 
 if __name__ == "__main__":

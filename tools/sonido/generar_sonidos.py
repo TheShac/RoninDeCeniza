@@ -116,6 +116,15 @@ def recipes(rng):
         "menu_aceptar": (mix(tone(0.09, 587, kind="triangulo", decay=22), (0.05, tone(0.14, 880, kind="triangulo", decay=20))), 0.5),
         "victoria": (notes((440, 523, 587, 784, 880), 0.13, length=0.45, decay=7), 0.65),
         "derrota": (notes((392, 330, 294, 220), 0.22, length=0.55, decay=5), 0.6),
+        # objetos y técnicas (se agregan al final para no cambiar los sonidos anteriores)
+        "recoger": (notes((784, 1175), 0.07, length=0.18, decay=16), 0.5),
+        "aprender": (notes((523, 659, 784, 1047, 1319), 0.09, length=0.5, decay=6, kind="seno"), 0.6),
+        "vacio": (mix(tone(0.07, 240, 180, "cuadrada", 0.5, decay=30), noise(0.03, rng, 0.8, vol=0.5, decay=80)), 0.4),
+        "contra": (mix(tone(0.35, 1319, 1760, "seno", decay=8), (0.04, tone(0.3, 2637, vol=0.5, decay=11))), 0.55),
+        "tajo_contra": (mix(noise(0.25, rng, 0.2, 0.9, attack=0.03, decay=14, high=0.2),
+                            tone(0.3, 880, 440, "sierra", 0.35, decay=12), (0.05, tone(0.3, 1760, vol=0.3, decay=12))), 0.8),
+        "picada": (mix(noise(0.35, rng, 0.1, 0.7, attack=0.1, decay=8, high=0.15),
+                       tone(0.35, 900, 220, "triangulo", 0.35, decay=7)), 0.65),
     }
 
 

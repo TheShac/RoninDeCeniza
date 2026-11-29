@@ -39,6 +39,12 @@ def sector_points(origin, facing, reach, arc, steps=12):
     return points
 
 
+def plunge_lines(speed, damage, mass):
+    """El último corte descendente con sus números: energía cinética y daño."""
+    return [f"picada: v = {speed:.0f} px/s   Ec = 1/2 m v^2 = {mass * speed * speed / 2:.0f}",
+            f"daño = 1 + (v / {S.PLUNGE_REF_SPEED:.0f})^2, sin decimales, máximo {S.PLUNGE_MAX_DAMAGE}  ->  {damage}"]
+
+
 def reflection_lines(reflection):
     """El último desvío con sus números, para explicar la ley de reflexión."""
     _, (vx, vy), (nx, ny), (ax, ay), is_rock, _ = reflection
@@ -75,6 +81,7 @@ class DebugView:
         self._enemies(screen, world, at)
         self._reflections(screen, world, at)
         self._pushes(screen, world, at)
+        self._plunge(screen, world, at)
         self._panel(screen, world, lines)
 
     def _box(self, screen, color, rect, at):
@@ -145,6 +152,17 @@ class DebugView:
             x, y = at(end)
             self.label(screen, f"m={mass:g}  dv=J/m={math.hypot(*dv):.0f}", x + 4, y - 8, PUSH)
 
+    def _plunge(self, screen, world, at):
+        """Corte descendente: la caja de la hoja mientras cae y la rapidez y el daño de cada impacto."""
+        p = world.player
+        if p.plunge_active:
+            self._box(screen, HIT, p.plunge_zone, at)
+            self.label(screen, f"v={p.vel.y:.0f} -> daño {p.plunge_damage(p.vel.y)}",
+                       *at((p.center[0] + 28, p.center[1])), VEL)
+        for point, speed, damage, _ in world.impacts:
+            x, y = at(point)
+            self.label(screen, f"v={speed:.0f}  daño {damage}", x + 12, y - 26, VEL)
+
     def _panel(self, screen, world, lines):
         p, level = world.player, world.level
         lines = lines + [
@@ -152,10 +170,13 @@ class DebugView:
             f"estado: {p.state}   vida: {p.health}   suelo: {p.on_ground}   agachado: {p.crouching}",
             f"proyectiles: {len(world.projectiles)}   enemigos: {len(world.enemies)}   "
             f"g = {level.gravity:.0f}   grip = {level.grip}",
-            "F2 golpe de prueba | F3 muerte | F5 ir a la meta | R reiniciar",
+            "F2 golpe de prueba | F3 muerte | F5 ir a la meta | F6 todas las técnicas | R reiniciar",
         ]
         if world.reflections:
             lines += reflection_lines(world.reflections[-1])
+        if world.impacts:
+            _, speed, damage, _ = world.impacts[-1]
+            lines += plunge_lines(speed, damage, p.mass)
         if isinstance(world.boss, Oni):
             lines += world.boss.debug_lines()
         images = [self.font.render(text, True, S.PAPER) for text in lines]

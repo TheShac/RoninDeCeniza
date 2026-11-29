@@ -64,6 +64,8 @@ RONIN_ANIMATIONS = {
     "dash": dict(duration=S.ACTION_TIME["dash"]),
     "hurt": dict(duration=S.ACTION_TIME["hurt"]),
     "death": dict(duration=S.ACTION_TIME["death"]),
+    "plunge": dict(fps=14, loop=False),
+    "plunge_land": dict(fps=1, loop=False),
     "crouch_attack": dict(duration=S.ACTION_TIME["attack"]),
     "crouch_parry": dict(duration=S.ACTION_TIME["parry"]),
     "crouch_throw": dict(duration=S.ACTION_TIME["throw"]),

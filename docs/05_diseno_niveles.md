@@ -11,6 +11,8 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 | Checkpoints | No hay | Decidido |
 | `Esc` | Pausa con un menú: continuar, reiniciar, menú, configuración y salir | Hecho |
 | Atacar agachado | Tajo, desvío y shuriken se pueden hacer agachado | Hecho |
+| Shuriken limitados, té curativo y una técnica de espada por nivel (29/11/2026) | Se encuentran explorando; los jefes se pueden vencer sin las técnicas ([11_objetos_y_tecnicas.md](11_objetos_y_tecnicas.md)) | Hecho |
+| "Modo historia" en el menú | Reemplazará los botones de nivel; mientras tanto se mantienen para probar | Pendiente |
 | Dash diagonal tras `W` | Se mantiene: saltar antes del dash permite llegar más alto. En los niveles ningún paso obligatorio depende de ello; el tutorial lo enseña ante un muro, donde fallar no cuesta nada | Hecho |
 
 ## Mapas
@@ -18,15 +20,15 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 | Mapa | Archivo | Largo | Papel |
 |---|---|---|---|
 | Tutorial | `levels/tutorial.txt` | 196 casillas | Enseña los controles; no cuenta como nivel |
-| Nivel 1: Aldea en llamas | `levels/nivel1.txt` | 242 casillas | Primer nivel |
-| Nivel 2: Templo de la montaña | `levels/nivel2.txt` | 255 casillas | Segundo nivel, con el Oni al final ([08_nivel2.md](08_nivel2.md)) |
+| Nivel 1: Aldea en llamas | `levels/nivel1.txt` | 334 casillas | Primer nivel |
+| Nivel 2: Templo de la montaña | `levels/nivel2.txt` | 347 casillas | Segundo nivel, con el Oni al final ([08_nivel2.md](08_nivel2.md)) |
 | Práctica | `levels/practica.txt` | 256 casillas | Modo pruebas con todas las mecánicas |
 
 ### Tutorial
 
 En orden: moverse, saltar, salto alto (mantener), vacío, agacharse bajo una viga, dash sobre un foso de 10 casillas
 (más ancho que un salto; se puede volver a subir), dash diagonal ante un muro de 5 casillas (el salto llega a 4,3),
-tajo, shuriken, desvío contra un arquero y torii. Los controles en pantalla se ocultan (`;ayuda=no`): cada letrero
+tajo, shuriken (con un estuche), desvío contra un arquero, un té y torii. Los controles en pantalla se ocultan (`;ayuda=no`): cada letrero
 explica una sola cosa. Un muro separa cada enemigo para practicar de a uno.
 
 ### Nivel 1
@@ -38,13 +40,18 @@ Cada peligro aparece primero solo y después combinado.
 | 1–50 | Un caminante; escalón y dos caminantes |
 | 51–69 | Primer vacío (3 casillas) |
 | 70–93 | El corredor, con espacio para verlo venir |
-| 94–125 | Subida a los tejados, vacío entre ellos y primer arquero |
-| 126–145 | Primera sierra |
-| 146–154 | Zanja de 9 casillas con plataforma móvil |
-| 155–180 | Hinchado entre dos caminantes (reacción en cadena) |
-| 181–200 | Último combate y arquero en altura |
-| 188 en adelante | El fondo cambia al templo |
-| 212–241 | Arena del jefe: el torii está en la columna 215 y al cruzarlo se cierra el paso |
+| 94–114 | Subida a los tejados y vacío entre ellos |
+| 115–160 | Tejados altos con el primer arquero; arriba, en una repisa, el **pergamino del contragolpe**; vacío |
+| 161–171 | Arquero en la calle |
+| 172–191 | Primera sierra |
+| 192–200 | Zanja de 9 casillas con plataforma móvil |
+| 201–228 | Hinchado entre dos caminantes (reacción en cadena) |
+| 229–274 | Patio exterior: hinchado, muro, vacío de 4 casillas y repisa con provisiones |
+| 275–292 | Último combate y arquero en altura |
+| 280 en adelante | El fondo cambia al templo |
+| 304–333 | Arena del jefe: el torii está en la columna 307 y al cruzarlo se cierra el paso |
+
+Provisiones: 5 estuches y 3 tés repartidos; los de las repisas piden un salto más.
 
 ## Pantallas
 

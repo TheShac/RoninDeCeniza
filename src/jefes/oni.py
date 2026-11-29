@@ -83,6 +83,7 @@ class Oni(Boss):
     recover_times = S.ONI_RECOVER
     reflect_damage = S.ROCK_REFLECT_DAMAGE
     reflect_stun = S.ONI_STUN
+    plunge_stun = S.ONI_PLUNGE_STUN
 
     @property
     def cue_height(self):

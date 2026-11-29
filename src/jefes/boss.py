@@ -8,6 +8,8 @@ Inteligencia: máquina de estados finita
 Regla del combate: mientras camina o avisa un ataque bloquea los golpes que le llegan de frente. Queda abierto
 mientras ataca, mientras se recupera y cuando está aturdido (aturdido recibe el doble).
 
+El corte descendente del Ronin cae desde arriba: atraviesa la guardia, pero ahí quita solo un punto.
+
 Física común:
   Salto: tiro parabólico que cae donde estaba el Ronin. Con tiempo de vuelo T fijo y la misma altura de salida y
          llegada:  v_y = -g * T / 2   y   v_x = (x_objetivo - x) / T. Al aterrizar salen dos ondas por el suelo.
@@ -44,6 +46,7 @@ class Boss(Entity):
     windup_times = recover_times = {}
     reflect_damage = 1                        # daño de su propio proyectil devuelto
     reflect_stun = 1.0
+    plunge_stun = 0.0                         # s que lo aturde un corte descendente mientras se recupera (0: nada)
     walk_bob = (7.0, 3.0)                     # balanceo al caminar: (rad/s, px)
     idle_bob = (3.0, 1.0)                     # balanceo quieto
     state_sounds = {"stun": "aturdido", "roar": "rugido", "dead": "jefe_cae"}
@@ -164,6 +167,26 @@ class Boss(Entity):
 
     def crush(self, from_x):
         self.damage(1, from_x)
+
+    def on_plunge(self, amount, player):
+        """Corte descendente. Desde arriba atraviesa su guardia (pero solo un poco); abierto, recibe todo el daño.
+        Siempre rebota al Ronin: el jefe pesa mucho más."""
+        if self.dead:
+            return False
+        if player.pos.y + player.size[1] > self.center[1]:       # no venía desde arriba: vale la regla normal
+            self.damage(amount, player.center[0])
+        elif self.state in SHIELDED:
+            self.events.append(("spark", (player.center[0], self.pos.y)))
+            self.play("bloqueo")
+        else:
+            opening = self.state == "recover"
+            self._hurt(S.PLUNGE_GUARD_DAMAGE if self.state in GUARDED else amount)
+            if opening and self.plunge_stun and self.state == "recover":     # el golpe en la cabeza lo deja viendo estrellas
+                self._stun(self.plunge_stun)
+        return True
+
+    def on_shockwave(self, from_x):
+        """A un jefe la sacudida del suelo no le hace nada."""
 
     def _blocks(self, from_x):
         front = (from_x - self.center[0]) * self.facing >= 0

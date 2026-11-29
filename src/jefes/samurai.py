@@ -107,7 +107,8 @@ class Samurai(Boss):
                 self.slash_origin, self.facing, player.rect, S.SAMURAI_SLASH_REACH, S.SAMURAI_SLASH_ARC):
             return
         if player.parry_active and player.facing * (self.center[0] - player.center[0]) > 0:
-            self.hit_done = player.parry_reflected = True    # chocan las katanas: el jefe queda aturdido
+            self.hit_done = True                             # chocan las katanas: el jefe queda aturdido
+            player.parried()
             self.events.append(("spark", ((self.center[0] + player.center[0]) / 2, player.slash_origin[1])))
             player.play("desvio")
             self._stun(S.SAMURAI_PARRY_STUN)

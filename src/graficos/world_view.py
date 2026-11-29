@@ -15,6 +15,8 @@ def draw_world(screen, world, parallax, font, debug=False):
         ui.draw_sign(screen, font, text.split("|"), int(sx - camera.x), int(sy - camera.y))
     for saw in world.saws:
         saw.draw(screen, camera, debug)
+    for item in world.pickups:
+        item.draw(screen, camera)
     for enemy in world.enemies:
         enemy.draw(screen, camera)
     world.player.draw(screen, camera)

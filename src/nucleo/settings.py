@@ -21,6 +21,7 @@ MAX_DT = 1 / 30           # tope del delta time (evita saltos enormes si el jueg
 PAPER = (238, 232, 218)
 INK = (24, 24, 28)
 RED = (190, 40, 40)
+BLUE = (60, 100, 170)
 GREY = (120, 120, 126)
 GREEN = (40, 150, 70)
 STEEL = (150, 154, 166)
@@ -64,7 +65,8 @@ CROUCH_SPEED_MULT = 0.4   # agachado se camina más lento
 ACTION_SPEED_MULT = 0.5   # mientras ataca, desvía o lanza, se camina a la mitad
 
 # --- Acciones del Ronin (duración en segundos; coinciden con la animación) ---
-ACTION_TIME = {"attack": 0.30, "parry": 0.35, "throw": 0.30, "dash": 0.15, "hurt": 0.40, "death": 0.80}
+ACTION_TIME = {"attack": 0.30, "parry": 0.35, "throw": 0.30, "dash": 0.15, "hurt": 0.40, "death": 0.80,
+               "plunge": 10.0, "plunge_land": 0.22}      # "plunge" termina al tocar el suelo
 DASH_SPEED = 650.0        # px/s durante el dash
 DASH_COOLDOWN = 1.0       # s entre dashes
 DASH_DIAGONAL_SPEED = 800.0       # px/s del dash en diagonal (W + A/D + Shift): llega más lejos que el horizontal
@@ -83,6 +85,34 @@ SHURIKEN_LIFETIME = 2.0      # s
 THROW_RELEASE = 0.15         # s desde que empieza el lanzamiento hasta que la estrella sale de la mano
 SHURIKEN_HAND = (22, -26)    # posición de salida respecto a los pies (x hacia donde mira, y hacia arriba)
 SHURIKEN_HAND_CROUCH = (22, -20)  # lo mismo al lanzar agachado
+
+# --- Provisiones y objetos del mapa ---
+SHURIKEN_START = 5           # shuriken al empezar un nivel (y mínimo garantizado al llegar al jefe)
+SHURIKEN_MAX = 10
+SHURIKEN_PICKUP = 3          # los que trae cada estuche
+TEA_HEAL = 1                 # corazones que recupera un té
+PICKUP_SIZE = (30, 34)       # caja que hay que tocar (ancho, alto), apoyada en el suelo
+PICKUP_BOB = (3.0, 3.0)      # flotación: amplitud (px) y frecuencia angular (rad/s)
+MESSAGE_TIME = 4.5           # s que se muestra el aviso de una técnica nueva
+
+# --- Técnicas de espada (se aprenden con los pergaminos) ---
+TECHNIQUES = {               # nombre interno -> (título, cómo se usa)
+    "contragolpe": ("Contragolpe", "Tras un desvío certero, el siguiente tajo golpea mucho más fuerte"),
+    "descendente": ("Corte descendente", "En el aire: S + ataque. Mientras más alto, más daño"),
+}
+COUNTER_WINDOW = 1.5         # s que dura la oportunidad después de desviar
+COUNTER_DAMAGE = 3           # daño del tajo de contragolpe (el normal es 1)
+PLUNGE_HANG = 0.08           # s suspendido en el aire antes de caer (aviso)
+PLUNGE_SPEED = 600.0         # px/s de velocidad inicial hacia abajo
+PLUNGE_DRIFT = 150.0         # px/s que se puede corregir hacia los lados mientras cae
+PLUNGE_REF_SPEED = 520.0     # px/s: velocidad de referencia de la energía (daño = 1 + (v / v_ref)^2)
+PLUNGE_MAX_DAMAGE = 4
+PLUNGE_GUARD_DAMAGE = 1      # lo que atraviesa la guardia de un jefe cayendo desde arriba
+PLUNGE_BLADE = (40, 30)      # caja de la hoja bajo los pies (ancho, alto)
+PLUNGE_RADIUS = 60.0         # px a cada lado que sacude el golpe contra el suelo
+PLUNGE_BOUNCE = (230.0, -620.0)   # rebote al golpear a un jefe (hacia atrás y arriba)
+PLUNGE_BOUNCE_IFRAMES = 0.6
+PLUNGE_COOLDOWN = 1.5        # s entre cortes descendentes
 
 # --- Vida y combate del Ronin ---
 PLAYER_MAX_HEALTH = 5        # corazones
@@ -174,7 +204,8 @@ SHAKE_HURT = (5.0, 0.22)
 SHAKE_BLAST = (8.0, 0.30)
 SHAKE_SLAM = (4.0, 0.22)
 # acción del Ronin -> efecto de sonido al empezarla
-ACTION_SOUNDS = {"attack": "tajo", "parry": "guardia", "dash": "dash", "hurt": "herido", "death": "muerte"}
+ACTION_SOUNDS = {"attack": "tajo", "parry": "guardia", "dash": "dash", "hurt": "herido", "death": "muerte",
+                 "plunge": "picada"}
 
 SPARK_TIME = 0.15            # s que dura la chispa de un desvío o bloqueo
 DEBUG_TRACE_TIME = 2.0       # s que la vista F1 mantiene dibujado un desvío o un empujón
@@ -182,7 +213,7 @@ DEBUG_TRACE_TIME = 2.0       # s que la vista F1 mantiene dibujado un desvío o 
 # --- Sonido (efectos generados por tools/sonido/generar_sonidos.py) ---
 SOUND_RATE = 22050
 SOUND_VOLUME = 0.55
-SOUND_VOLUMES = {"menu_mover": 0.35, "menu_aceptar": 0.45, "salto": 0.35, "shuriken": 0.4, "guardia": 0.35,
+SOUND_VOLUMES = {"vacio": 0.35, "recoger": 0.5, "menu_mover": 0.35, "menu_aceptar": 0.45, "salto": 0.35, "shuriken": 0.4, "guardia": 0.35,
                  "tajo": 0.45, "dash": 0.4, "explosion": 0.8, "golpe_suelo": 0.75, "rugido": 0.8}
 
 # --- Desvío (parry) ---
@@ -279,6 +310,7 @@ ONI_ROCK_TIME = (0.70, 1.10) # ... limitado entre estos segundos
 ONI_ROCK_HELD = (0, 184)     # roca sostenida sobre la cabeza: (px hacia adelante, px sobre los pies)
 ONI_ROCK_RELEASE = (92, 126) # de dónde sale lanzada: la mano extendida
 ONI_STUN = 1.0               # s aturdido si le devuelven una roca
+ONI_PLUNGE_STUN = 1.2        # s aturdido si el corte descendente le cae encima mientras se recupera
 ROCK_RADIUS = 20
 ROCK_GRAVITY = 900.0         # px/s^2
 ROCK_REFLECT_DAMAGE = 2
