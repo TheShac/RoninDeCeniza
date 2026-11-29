@@ -16,6 +16,36 @@ desplazamiento de la capa = - x_cámara · k        (k = 0: fija, k = 1: se muev
 | árboles                        | 0,82 | árboles secos con brasas                    |
 | suelo, enemigos y Ronin        | 1,00 | el mundo del juego                          |
 
+## De dónde sale `k`: la perspectiva
+
+En una cámara estenopeica, un punto situado a una profundidad `Z` y a una distancia lateral `X` se proyecta en la
+pantalla en
+
+```
+x_pantalla = f · (X − x_cámara) / Z          (f: distancia focal)
+```
+
+Si la cámara avanza `Δx`, ese punto se mueve en pantalla `Δx_pantalla = − f · Δx / Z`: **cuanto más lejos, menos se
+mueve**. El plano donde se juega (profundidad `Z₀`) debe moverse lo mismo que la cámara, `− Δx`, así que `f = Z₀`.
+Entonces una capa a profundidad `Z` se desplaza `− Δx · Z₀ / Z`, y su factor es
+
+```
+k = Z₀ / Z          o bien          Z = Z₀ / k
+```
+
+| Capa | k | Profundidad que representa (en veces la del plano de juego) |
+|---|---|---|
+| cielo | 0,00 | infinita: no se mueve |
+| montañas lejos | 0,18 | 5,6 |
+| montañas cerca | 0,34 | 2,9 |
+| aldea | 0,58 | 1,7 |
+| árboles | 0,82 | 1,2 |
+| Ronin y suelo | 1,00 | 1 |
+
+La proyección también haría ver más pequeño lo lejano (en la misma proporción `k`). En un juego 2D eso se resuelve al
+preparar cada imagen: se escala una sola vez, y en el juego solo se calcula el desplazamiento. Los factores se eligieron
+para que la separación entre capas se note, no a partir de distancias medidas.
+
 **Capas en bucle (ping-pong).** Una imagen de ancho `w` se dibuja en `x0 + n·w` con `x0 = (-x_cámara·k) mod w`, así el
 fondo no se acaba aunque el nivel (8192 px en el nivel de práctica) sea más largo que la imagen. Para que el borde derecho
 enlace con el izquierdo sin que la imagen sea repetible, cada capa se guarda como la imagen seguida de su **espejo**: en la
@@ -35,7 +65,7 @@ El cielo se sube 80 px para que el sol asome sobre las montañas y se le estira 
 
 ## Zona del templo
 
-Al final del nivel 1 el fondo cambia de la aldea al recinto de un templo (`;zona=templo,219` en el mapa). El cielo y las
+Al final del nivel 1 el fondo cambia de la aldea al recinto de un templo (`;zona=templo,280` en el mapa). El cielo y las
 montañas siguen; cambian las dos capas cercanas:
 
 | Capa nueva    | k    | Reemplaza a | Contenido                                              |
@@ -60,7 +90,7 @@ en la presentación); la elección queda guardada en `config.json`.
 ## Nivel 2: montaña nevada
 
 `;fondo=nieve` usa cinco capas con los mismos factores `k` que la aldea (cielo con luna, montañas lejos, montañas cerca,
-monasterio y pinos) y `;zona=cumbre,204` agrega el faro (`k = 0,72`), anclado junto al torii; en esa zona los
+monasterio y pinos) y `;zona=cumbre,296` agrega el faro (`k = 0,72`), anclado junto al torii; en esa zona los
 pinos se anclan al mismo punto, con el claro entre dos grupos delante del faro. Las capas sin imagen de Gemini usan
 las provisionales de `tools/fondos/generar_fondo_nieve.py` (ver [08_nivel2.md](08_nivel2.md)).
 

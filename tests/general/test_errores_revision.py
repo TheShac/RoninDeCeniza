@@ -17,7 +17,7 @@ from personajes.enemy import Archer
 from mundo.level import Level
 from objetos.moving_platform import MovingPlatform, step
 from nucleo.physics import overlaps
-from personajes.player import Player, InputState
+from personajes.player import Player
 from objetos.projectile import Arrow
 
 DT = 1 / 60

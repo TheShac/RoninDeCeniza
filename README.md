@@ -39,7 +39,9 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 - Golpes con peso: breve pausa de impacto, temblor de cámara, destello del enemigo y masas distintas
 - Sonido de estilo japonés generado por código: koto, shamisen, shakuhachi y taiko, con música de fondo y volumen ajustable
 - Indicadores de recarga del dash, del desvío y de las técnicas, y contador de shuriken
-- Menú principal, pausa (también automática al cambiar de ventana), configuración guardada y pantallas de victoria y derrota, con "Siguiente nivel"
+- **Modo historia**: introducción, los dos niveles encadenados (las técnicas aprendidas pasan al siguiente) y un final en el que se enciende el faro
+- **Práctica**: campo de pruebas o cualquiera de los dos niveles con shuriken sin límite y zombis a pedido
+- Menú principal, pausa (también automática al cambiar de ventana), configuración guardada y pantallas de victoria y derrota
 - Meta de nivel: cruzar un torii, que abre la pelea con el jefe
 - Dos jefes con dos fases: el Samurái Caído (katana) y el Oni de la cumbre (garrote giratorio y rocas)
 - Protagonista con 17 animaciones (movimiento, agacharse, dash, tajo, desvío y lanzamiento de pie o agachado, daño y muerte) generadas con un esqueleto de ángulos
@@ -52,9 +54,9 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 | Tutorial (`tutorial.txt`)                | Aldea en llamas         | Enseña un control a la vez con letreros: mover, saltar, agacharse, los dos dash y el combate | Hecho                                                     |
 | Nivel 1: Aldea en llamas (`nivel1.txt`)  | Atardecer, humo y fuego | Caminantes, corredores, arqueros, hinchados, vacíos, una sierra, una plataforma móvil y el contragolpe | Jugable de principio a fin, con jefe                         |
 | Nivel 2: Templo de la montaña (`nivel2.txt`) | Nieve y hielo, de noche | Suelo helado, nieve blanda, plataformas lineales y giratorias, elevador, sierras, hinchados y el corte descendente | Jugable de principio a fin, con jefe                         |
-| Práctica (`practica.txt`)                | Aldea en llamas         | Modo pruebas: todas las mecánicas y enemigos (teclas `1` a `7` para generarlos)             | Hecho                                                     |
+| Campo de práctica (`practica.txt`)       | Aldea en llamas         | Modo pruebas: todas las mecánicas y enemigos (teclas `1` a `7` para generarlos)             | Hecho                                                     |
 
-El tutorial y la práctica son de apoyo: los niveles del juego son el 1 y el 2.
+El tutorial y el campo de práctica son de apoyo: los niveles del juego son el 1 y el 2.
 
 Los dos niveles terminan igual: al cruzar el **torii** se cierra el paso y aparece el jefe; se gana al derrotarlo.
 En el nivel 1 es el **Samurái Caído** ([docs/07_jefe.md](docs/07_jefe.md)) y en el nivel 2, junto al faro, el **Oni**
@@ -62,7 +64,13 @@ En el nivel 1 es el **Samurái Caído** ([docs/07_jefe.md](docs/07_jefe.md)) y e
 
 ## Cómo se juega
 
-Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta (en los niveles 1 y 2 todavía queda vencer al jefe). La primera vez conviene empezar por el **Tutorial**; al superarlo, "Siguiente nivel" continúa con el 1 y luego el 2. Al quedarse sin corazones aparece la pantalla de derrota para reintentar. Bajo los corazones se ve si el dash y el desvío ya están listos y cuántos shuriken quedan.
+El menú principal ofrece:
+
+- **Modo historia**: cuenta la introducción y juega el nivel 1 y el nivel 2 seguidos, con una escena entre ambos y otra al final. Las escenas se pasan con `Enter`, `Espacio`, `J` o un clic, y se saltan con `Esc`. El avance no se guarda: al volver al menú principal, la historia empieza de nuevo.
+- **Jugar: Tutorial**: conviene hacerlo la primera vez; al superarlo se puede comenzar la historia.
+- **Práctica**: el campo de práctica o cualquiera de los dos niveles. En los niveles se empieza con las dos técnicas, los shuriken no se acaban, las teclas `1` a `7` generan zombis, y `F1` y luego `F5` llevan cerca del jefe.
+
+En cada nivel se avanza hasta **cruzar el torii**, que es la meta (en los niveles 1 y 2 todavía queda vencer al jefe). Al quedarse sin corazones aparece la pantalla de derrota para reintentar. Bajo los corazones se ve si el dash y el desvío ya están listos y cuántos shuriken quedan. Los controles se muestran arriba durante los primeros 15 s y al pausar.
 
 **Objetos y técnicas.** Los shuriken se gastan (5 al empezar, máximo 10). Por el camino hay **estuches** (+3), **té** (recupera un corazón) y un **pergamino** por nivel con una técnica de espada que ayuda contra su jefe; varios están en repisas fuera del camino directo. Detalles en [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md).
 
@@ -107,7 +115,7 @@ Notas sobre los controles:
 | Tiro parabólico      | Shuriken, salto de los jefes y rocas del Oni, cuya velocidad se despeja para llegar al Ronin (`objetos/projectile.py`) | Implementado |
 | Energía cinética | Corte descendente: `v² = v₀² + 2gh` y `Ec = ½·m·v²` deciden el daño (`personajes/player.py`) | Implementado |
 | Movimiento armónico | Los objetos flotan con `y = y₀ + A·sen(ωt)` (`objetos/pickup.py`) | Implementado |
-| Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle)                                                                                  | Hecho                     |
+| Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle); `k` se deduce de la proyección en [docs/03](docs/03_parallax.md)                                                                                  | Hecho                     |
 
 ## Tecnologías
 
@@ -116,6 +124,12 @@ Notas sobre los controles:
 - Visual Studio Code
 - Pillow (opcional, solo para regenerar sprites, fondos y piezas del escenario con `tools/`)
 - Niveles en texto plano (`levels/*.txt`)
+
+### Por qué pygame-ce y no GFC
+
+GFC es opcional en el enunciado. Se eligió pygame-ce porque se instala con `pip` igual en cualquier equipo, usa SDL 2 y no
+trae motor de física, así que las leyes de movimiento, las colisiones, los vectores, la rotación y la perspectiva quedan
+escritos y a la vista en el proyecto. La comparación completa está en [docs/13_biblioteca.md](docs/13_biblioteca.md).
 
 ## Instalación y ejecución
 
@@ -138,7 +152,8 @@ La carpeta `.venv` no se versiona: cada equipo crea la suya a partir de `require
 
 ### Configuración y tamaño de la ventana
 
-Por defecto la ventana ocupa tu pantalla (descontando las barras de título y de tareas). Se cambia en `config.json`:
+Por defecto la ventana ocupa tu pantalla (descontando las barras de título y de tareas). Se cambia en `config.json`, en la
+carpeta del proyecto. El archivo es de cada equipo (no se versiona) y el juego lo crea al cambiar un ajuste:
 
 ```json
 {
@@ -183,7 +198,8 @@ Casi todas las pruebas usan su propio nivel fijo (`tests/niveles/pruebas.txt`). 
 mapas del menú: con la física del juego (sin enemigos) busca un camino hasta cada torii, y comprueba las medidas de los
 obstáculos del tutorial; si se cambia de lugar un obstáculo de `tutorial.txt`, hay que actualizar esa prueba.
 Cubren la física (gravedad, salto, frenado, hielo, colisiones), el combate, los enemigos, las plataformas y peligros,
-el parallax, los menús, la meta, la configuración y el sonido.
+el parallax, los menús, el Modo historia, la meta, la configuración y el sonido. Las pruebas que revisan las herramientas de
+arte necesitan Pillow y, sin él, se omiten (`pip install pillow` para correrlas todas).
 
 ## Estructura del repositorio
 
@@ -209,12 +225,12 @@ RoninDeCeniza/
 |---|---|---|
 | (raíz) | `main` | Punto de entrada: `python src/main.py` |
 | `juego/` | `game`, `config`, `controls`, `sound` | Ventana y bucle principal, teclado y mouse, ajustes y sonido |
-| `interfaz/` | `menu`, `ui`, `hud` | Menús y marcador sobre la partida |
+| `interfaz/` | `menu`, `story`, `ui`, `hud` | Menús, textos del Modo historia y marcador sobre la partida |
 | `mundo/` | `world`, `level`, `camera`, `combat`, `effects` | `World` guarda todo lo que hay en el nivel y lo actualiza en un orden fijo; no depende de la ventana |
 | `personajes/` | `entity`, `player`, `enemy` | `Entity` (posición, velocidad, masa) es la base del Ronin, los zombis y los jefes |
 | `jefes/` | `boss`, `samurai`, `oni` | `Boss` es la base de los dos jefes |
 | `objetos/` | `projectile`, `hazard`, `moving_platform`, `pickup` | `Projectile` es la base de shuriken, flechas, rocas y ondas; `Pickup`, de lo que se recoge |
-| `graficos/` | `world_view`, `debug_view`, `parallax`, `tiles`, `animation` | Dibujan sin cambiar el mundo |
+| `graficos/` | `world_view`, `debug_view`, `story_view`, `parallax`, `tiles`, `animation` | Dibujan sin cambiar el mundo |
 | `nucleo/` | `settings`, `physics` | Todos los valores ajustables; colisiones y vectores |
 
 ```mermaid
@@ -241,6 +257,7 @@ classDiagram
     World --> "*" Pickup
     Game --> World
     Game --> Flow
+    Game --> StoryView
     World --> Level
     World --> Player
     World --> "*" Walker
@@ -264,6 +281,7 @@ classDiagram
 | [docs/10_oni.md](docs/10_oni.md) | El Oni: arena, ataques, estados, física y dificultad |
 | [docs/11_objetos_y_tecnicas.md](docs/11_objetos_y_tecnicas.md) | Shuriken limitados, objetos, técnicas, su física y dificultad |
 | [docs/12_sonido.md](docs/12_sonido.md) | Efectos y música de estilo japonés, volumen y física de los instrumentos |
+| [docs/13_biblioteca.md](docs/13_biblioteca.md) | Por qué pygame-ce en lugar de GFC |
 
 ## Estado del desarrollo
 
@@ -287,10 +305,10 @@ classDiagram
 - [X] Fondo de la zona del templo (cambio gradual) y torii
 - [X] Tutorial y nivel 1 con su jefe, el Samurái Caído
 - [X] Nivel 2 con su tema de nieve, su fondo y su jefe, el Oni
-- [X] Efectos de sonido, golpes con peso, indicadores de recarga y "Siguiente nivel"
+- [X] Efectos de sonido, golpes con peso e indicadores de recarga
 - [X] Objetos, shuriken limitados, dos técnicas de espada y niveles más largos
 - [X] Sonido de estilo japonés, música de fondo y volumen ajustable
-- [ ] Menú "Modo historia"
+- [X] Modo historia con introducción y final, y práctica en cualquiera de los niveles
 - [ ] Informe de desarrollo, manual de usuario y presentación
 
 ## Créditos y licencias

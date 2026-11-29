@@ -13,6 +13,11 @@ from nucleo import settings as S
 NIVELES = [("Práctica", "nivel1.txt")]
 
 
+def menu_simple():
+    """Un menú con un solo mapa, sin Modo historia ni submenú de práctica (eso se prueba en test_historia.py)."""
+    return menu.Flow(NIVELES, campaign=(), practice=())
+
+
 def elegir(flow, opcion):
     """Baja hasta la opción con ese identificador y la acepta."""
     ids = [i for i, _ in flow.options]
@@ -23,21 +28,21 @@ def elegir(flow, opcion):
 
 
 def jugando():
-    flow = menu.Flow(NIVELES)
+    flow = menu_simple()
     elegir(flow, "level:0")
     return flow
 
 
 class TestPantallas(unittest.TestCase):
     def test_empieza_en_el_menu_y_carga_el_nivel_elegido(self):
-        flow = menu.Flow(NIVELES)
+        flow = menu_simple()
         self.assertEqual(flow.state, menu.MENU)
         self.assertFalse(flow.in_level)
         self.assertEqual(flow.command("accept"), ("load", "nivel1.txt"))
         self.assertEqual(flow.state, menu.PLAYING)
 
     def test_esc_en_el_menu_principal_no_cierra_el_juego(self):
-        flow = menu.Flow(NIVELES)
+        flow = menu_simple()
         self.assertIsNone(flow.command("back"))
         self.assertEqual(flow.state, menu.MENU)
 
@@ -78,7 +83,7 @@ class TestPantallas(unittest.TestCase):
         self.assertEqual(flow.options[flow.selected][0], "continue")
 
     def test_configuracion_vuelve_a_donde_se_abrio(self):
-        flow = menu.Flow(NIVELES)
+        flow = menu_simple()
         elegir(flow, "settings")
         self.assertFalse(flow.in_level)
         flow.command("back")
@@ -91,7 +96,7 @@ class TestPantallas(unittest.TestCase):
         self.assertEqual((flow.state, flow.options[flow.selected][0]), (menu.PAUSED, "settings"))
 
     def test_configuracion_cambia_valores_con_izquierda_derecha_y_aceptar(self):
-        flow = menu.Flow(NIVELES)
+        flow = menu_simple()
         elegir(flow, "settings")
         self.assertEqual(flow.command("right"), ("setting", "pantalla_completa", 1))
         self.assertEqual(flow.command("left"), ("setting", "pantalla_completa", -1))
@@ -119,7 +124,7 @@ class TestPantallas(unittest.TestCase):
 
 class TestMouse(unittest.TestCase):
     def test_las_cajas_no_se_solapan_y_caben_en_pantalla(self):
-        for flow in (menu.Flow(NIVELES), jugando()):
+        for flow in (menu_simple(), jugando()):
             flow.command("back")
             rects = flow.rects
             for a, b in zip(rects, rects[1:]):
@@ -139,7 +144,7 @@ class TestMouse(unittest.TestCase):
         flow.command("back")
         self.assertIsNone(flow.click(1, -1))                          # clic derecho no activa botones
         self.assertEqual(flow.click(1, 1), ("restart",))
-        flow = menu.Flow(NIVELES)
+        flow = menu_simple()
         elegir(flow, "settings")
         self.assertEqual(flow.click(1, -1), ("setting", "tamano", -1))
         self.assertIsNone(flow.click(None, 1))

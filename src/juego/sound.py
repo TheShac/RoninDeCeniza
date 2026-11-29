@@ -20,10 +20,10 @@ def prepare():
 
 def music_track(screen, theme=None, boss=False, in_level=False):
     """Pista que corresponde (None = silencio). En victoria y derrota se calla para que se oiga su melodía; sin nivel
-    cargado suena la del menú; con el jefe en la arena, la del jefe; si no, la del tema del nivel."""
+    cargado y en las escenas de la historia suena la del menú; con el jefe en la arena, la del jefe; si no, la del tema del nivel."""
     if screen in (menu.VICTORY, menu.DEFEAT):
         return None
-    if not in_level:
+    if not in_level or screen == menu.STORY:
         return "menu"
     if boss:
         return "jefe"

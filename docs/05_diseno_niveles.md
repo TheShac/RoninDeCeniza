@@ -12,7 +12,8 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 | `Esc` | Pausa con un menú: continuar, reiniciar, menú, configuración y salir | Hecho |
 | Atacar agachado | Tajo, desvío y shuriken se pueden hacer agachado | Hecho |
 | Shuriken limitados, té curativo y una técnica de espada por nivel (29/11/2026) | Se encuentran explorando; los jefes se pueden vencer sin las técnicas ([11_objetos_y_tecnicas.md](11_objetos_y_tecnicas.md)) | Hecho |
-| "Modo historia" en el menú | Reemplazará los botones de nivel; mientras tanto se mantienen para probar | Pendiente |
+| "Modo historia" en el menú (29/11/2026) | Reemplaza los botones de nivel: introducción, nivel 1, escena, nivel 2 y final. Las técnicas pasan al capítulo siguiente; el avance no se guarda | Hecho |
+| Práctica (29/11/2026) | Submenú con el campo de práctica y los dos niveles. En los niveles: las dos técnicas, shuriken sin límite y zombis a pedido | Hecho |
 | Dash diagonal tras `W` | Se mantiene: saltar antes del dash permite llegar más alto. En los niveles ningún paso obligatorio depende de ello; el tutorial lo enseña ante un muro, donde fallar no cuesta nada | Hecho |
 
 ## Mapas
@@ -22,7 +23,7 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 | Tutorial | `levels/tutorial.txt` | 196 casillas | Enseña los controles; no cuenta como nivel |
 | Nivel 1: Aldea en llamas | `levels/nivel1.txt` | 334 casillas | Primer nivel |
 | Nivel 2: Templo de la montaña | `levels/nivel2.txt` | 347 casillas | Segundo nivel, con el Oni al final ([08_nivel2.md](08_nivel2.md)) |
-| Práctica | `levels/practica.txt` | 256 casillas | Modo pruebas con todas las mecánicas |
+| Campo de práctica | `levels/practica.txt` | 256 casillas | Modo pruebas con todas las mecánicas |
 
 ### Tutorial
 
@@ -57,10 +58,12 @@ Provisiones: 5 estuches y 3 tés repartidos; los de las repisas piden un salto m
 
 | Pantalla | Opciones | Cómo se llega |
 |---|---|---|
-| Menú principal | Un botón por nivel, Configuración, Salir | Al abrir el juego |
+| Menú principal | Modo historia, Jugar: Tutorial, Práctica, Configuración, Salir | Al abrir el juego |
+| Práctica | Campo de práctica, Nivel 1, Nivel 2, Volver | Desde el menú principal |
+| Escena de la historia | Pasar la página (`Enter`, `Espacio`, `J` o clic) o saltar la escena (`Esc`) | Antes de cada capítulo y al final |
 | Pausa | Continuar, Reiniciar, Menú principal, Configuración, Salir | `Esc` jugando, o al perder la ventana el foco |
 | Configuración | Pantalla completa, Ventana, Fondo con parallax, Ayuda en pantalla, Volumen de la música, Volumen de los efectos, Volver | Desde el menú o la pausa |
-| Nivel superado | Siguiente nivel (tutorial → 1 → 2), Jugar de nuevo, Menú principal, Salir (muestra el tiempo) | Cruzar el torii o vencer al jefe |
+| Nivel superado | Jugar de nuevo, Menú principal, Salir (muestra el tiempo). En la historia se titula "Capítulo superado" y ofrece Continuar la historia o Ver el final; tras el tutorial, Comenzar la historia | Cruzar el torii o vencer al jefe |
 | Has caído | Reintentar, Menú principal, Salir | Quedarse sin corazones |
 
 La navegación es una máquina de estados sin dependencias de pygame (`src/interfaz/menu.py`); `src/interfaz/ui.py` la dibuja y

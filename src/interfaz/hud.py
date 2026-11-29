@@ -7,7 +7,8 @@ from nucleo import settings as S
 
 HELP = ("A/D mover | W saltar | S agacharse | Shift dash (con W + A/D: en diagonal) | Esc pausa",
         "Clic izq o J tajo | Clic der (hacia el cursor) o K desvío | E shuriken | F1 debug")
-TEST_HELP = "MODO PRUEBAS: 1-2 caminantes | 3-4 corredores | 5-6 arqueros | 7 hinchado"
+TEST_HELP = "PRÁCTICA: 1-2 caminantes | 3-4 corredores | 5-6 arqueros | 7 hinchado"
+BOSS_HELP = "F1 y luego F5: ir cerca del jefe"      # en práctica, en los niveles con jefe
 HEART = 22
 GAUGE_W = 62
 
@@ -103,6 +104,13 @@ def draw_boss_bar(screen, font, boss):
     pygame.draw.line(screen, S.PAPER, (x + w // 2, y - 2), (x + w // 2, y + 13), 2)
 
 
+def draw_help(screen, font, level):
+    """Los controles, arriba a la izquierda (el tutorial no los muestra: los explica con letreros)."""
+    if level.show_help:
+        for i, text in enumerate(HELP):
+            draw_outlined(screen, font, text, 10, 8 + 18 * i)
+
+
 def draw_hud(screen, font, world, show_help, playing):
     draw_hearts(screen, world.player.health)
     if not playing:                                       # bajo un menú solo quedan los corazones
@@ -113,8 +121,12 @@ def draw_hud(screen, font, world, show_help, playing):
         draw_message(screen, font, world.message)
     if world.boss:
         draw_boss_bar(screen, font, world.boss)
-    if show_help and world.level.show_help:
-        for i, text in enumerate(HELP):
-            draw_outlined(screen, font, text, 10, 8 + 18 * i)
-    if world.level.test_mode and show_help:
-        draw_outlined(screen, font, TEST_HELP, 10, 44, S.RED)
+    if show_help:
+        recent = world.level_time < S.HELP_TIME                 # los controles solo se ven al empezar
+        if recent:
+            draw_help(screen, font, world.level)
+        if world.level.test_mode:
+            y = 44 if recent and world.level.show_help else 8
+            draw_outlined(screen, font, TEST_HELP, 10, y, S.RED)
+            if world.level.arena is not None and not world.boss:
+                draw_outlined(screen, font, BOSS_HELP, 10, y + 18, S.RED)

@@ -15,7 +15,7 @@ provisiones y los pergaminos suelen estar en repisas y desvíos.
 | Al llegar al jefe | Se garantiza un mínimo de 5 |
 
 Se gastan cuando la estrella sale de la mano: si un golpe interrumpe el lanzamiento, no se pierde. Sin shuriken suena un
-aviso y el contador se pone rojo. En el modo pruebas (Práctica) no se acaban.
+aviso y el contador se pone rojo. En práctica no se acaban.
 
 ## Objetos
 
@@ -27,7 +27,8 @@ aviso y el contador se pone rojo. En el modo pruebas (Práctica) no se acaban.
 | Pergamino azul | `D` | Enseña el **corte descendente** | |
 
 - Al caer al vacío se conserva lo recogido (y no vuelve a aparecer). Al reiniciar el nivel todo vuelve a empezar.
-- Por ahora cada nivel empieza sin técnicas. En el futuro "Modo historia" las llevará de un nivel al siguiente.
+- En el Modo historia, las técnicas aprendidas pasan al capítulo siguiente; al reintentar un capítulo se vuelve a las
+  que se tenían al empezarlo. En práctica, los niveles empiezan con las dos.
 - Código: `objetos/pickup.py` (`Pickup` es la base de `Tea`, `ShurikenCase` y `Scroll`).
 - Física: para que se noten, flotan con un **movimiento armónico simple**, `y = y0 + A·sen(ωt)`, con `A = 3 px` y
   `ω = 3 rad/s` (período 2,1 s). Solo se mueve el dibujo; la caja que se toca queda quieta.

@@ -11,7 +11,7 @@ tiempo de reacción (desvío), el posicionamiento (dash y saltos) y la puntería
 | Atributo | Valor |
 |---|---|
 | Vida | 5 corazones |
-| Shuriken | Sin límite de munición |
+| Shuriken | 5 al empezar un nivel, máximo 10 (en práctica no se acaban) |
 | Hitbox | 24 x 58 px (40 px de alto al agacharse) |
 | Daño del tajo | 1 |
 

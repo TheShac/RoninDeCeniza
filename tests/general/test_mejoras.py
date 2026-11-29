@@ -1,5 +1,5 @@
 """Pruebas de las correcciones y mejoras: marca del salto, teclas de depuración, pausa al perder el foco, golpes con
-peso (masa, pausa de impacto, temblor), "Siguiente nivel", sonido y vista F1."""
+peso (masa, pausa de impacto, temblor), sonido y vista F1."""
 import contextlib
 import io
 import math
@@ -196,38 +196,6 @@ class TestMundo(unittest.TestCase):
         self.assertEqual(w.take_sounds(), [])
 
 
-class TestSiguienteNivel(unittest.TestCase):
-    def jugar(self, nombre):
-        flow = menu.Flow(NIVELES)
-        indice = [n for n, _ in NIVELES].index(nombre)
-        flow.selected = indice
-        flow.command("accept")
-        flow.finish_level(30.0)
-        flow.update(10)
-        return flow
-
-    def test_la_victoria_ofrece_el_nivel_que_sigue(self):
-        for nombre, siguiente in (("Tutorial", "nivel1.txt"), ("Nivel 1", "nivel2.txt")):
-            flow = self.jugar(nombre)
-            self.assertEqual(flow.options[0][0], "next", nombre)
-            self.assertEqual(flow.command("accept"), ("load", siguiente))
-            self.assertEqual(flow.state, menu.PLAYING)
-
-    def test_se_encadena_hasta_el_ultimo(self):
-        flow = self.jugar("Tutorial")
-        flow.command("accept")
-        flow.finish_level(1.0)
-        flow.update(10)
-        self.assertEqual(flow.command("accept"), ("load", "nivel2.txt"))
-        flow.finish_level(1.0)
-        flow.update(10)
-        self.assertNotIn("next", [k for k, _ in flow.options])
-
-    def test_ni_el_ultimo_ni_la_practica_lo_ofrecen(self):
-        for nombre in ("Nivel 2", "Práctica"):
-            self.assertEqual(self.jugar(nombre).options[0][0], "restart", nombre)
-
-
 def casi_iguales(a, b):
     """Dos .wav de 16 bits con las mismas muestras (se tolera el redondeo distinto de sin() y exp() entre sistemas)."""
     with wave.open(str(a)) as fa, wave.open(str(b)) as fb:
@@ -307,7 +275,7 @@ class TestJuegoCompleto(unittest.TestCase):
     def setUp(self):
         j = self.juego
         j.debug = False
-        j.flow = menu.Flow(NIVELES)
+        j.flow = menu.Flow(NIVELES, campaign=(), practice=())
         j.flow.selected = 1                                      # Nivel 1
         with contextlib.redirect_stdout(io.StringIO()):
             j.menu_action(j.flow.command, "accept")

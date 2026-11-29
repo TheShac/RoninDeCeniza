@@ -17,3 +17,6 @@ Thumbs.db
 build/
 dist/
 *.spec
+
+# Ajustes de cada equipo (el juego usa los valores por defecto si falta)
+config.json

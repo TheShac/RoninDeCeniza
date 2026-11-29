@@ -44,7 +44,10 @@ class Pickup:
     def image(self):
         if self.image_name not in Pickup._images:
             path = S.SPRITES_DIR / "objetos" / f"{self.image_name}.png"
-            Pickup._images[self.image_name] = pygame.image.load(str(path)).convert_alpha() if path.exists() else None
+            image = pygame.image.load(str(path)) if path.exists() else None
+            if image and pygame.display.get_surface():      # sin ventana (pruebas) no hay formato al que convertir
+                image = image.convert_alpha()
+            Pickup._images[self.image_name] = image
         return Pickup._images[self.image_name]
 
     def draw(self, surface, camera):

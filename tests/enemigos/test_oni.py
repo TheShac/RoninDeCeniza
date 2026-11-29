@@ -92,7 +92,7 @@ class TestMapa(unittest.TestCase):
         self.assertIn("dragon", salida)
 
     def test_el_juego_conoce_todos_los_jefes(self):
-        from juego.game import BOSSES
+        from mundo.world import BOSSES
         self.assertEqual(tuple(BOSSES), S.BOSS_KINDS)
         self.assertIs(BOSSES["oni"], Oni)
 

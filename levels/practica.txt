@@ -10,11 +10,11 @@
 ;plataforma=lineal,123,13,3,6,0,70
 ;plataforma=lineal,135,14,3,0,-5,60
 ;plataforma=circular,148,11,3,3,0.8
-;letrero=2,1,ZONA 1: zombis + hinchados + sierra  >>>
-;letrero=82,1,ZONA 2: suelo de hielo  >>>
-;letrero=121,1,ZONA 3: plataformas móviles (zanja, 1 casilla)  >>>
-;letrero=160,1,ZONA 4: arena mixta (todo junto)
-;letrero=203,1,ZONA 5: lodo (lento y salta menos); pilares iguales en lodo y fuera
+;letrero=2,3,ZONA 1: zombis + hinchados + sierra  >>>
+;letrero=82,3,ZONA 2: suelo de hielo  >>>
+;letrero=121,3,ZONA 3: plataformas móviles (zanja, 1 casilla)  >>>
+;letrero=160,3,ZONA 4: arena mixta (todo junto)
+;letrero=203,3,ZONA 5: lodo (lento y salta menos); pilares iguales en lodo y fuera
 ;letrero=240,5,META: cruza el torii  >>>
 #..............................................................................................................................................................................................................................................................#
 #..............................................................................................................................................................................................................................................................#

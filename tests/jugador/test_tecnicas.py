@@ -12,7 +12,7 @@ from jefes.oni import Oni
 from jefes.samurai import Samurai
 from nucleo import settings as S
 from objetos.projectile import Arrow, Rock
-from personajes.enemy import Walker
+from personajes.enemy import Bloater, Walker
 from personajes.player import InputState
 from ayudas.arena_prueba import DT, SUELO, Pelea
 
@@ -168,6 +168,15 @@ class TestCorteDescendente(unittest.TestCase):
         p.avanzar(0.1)
         self.assertTrue(al_lado.dead)
         self.assertEqual(p.ronin.health, S.PLAYER_MAX_HEALTH)
+
+    def test_al_zombi_cortado_no_lo_golpea_ademas_la_sacudida(self):
+        p = pelea(tecnicas=("descendente",))
+        sumo = Bloater("sumo", 300, SUELO)
+        p.mundo.boss, p.mundo.enemies = None, [sumo]
+        en_el_aire(p, 300, S.BLOATER_SIZE[1] + 30)
+        picar(p)
+        p.avanzar(0.1)
+        self.assertEqual(sumo.health, S.BLOATER_HEALTH - 2)             # un solo golpe: el de la hoja (2 de daño)
 
     def sobre_el_jefe(self, estado, clase=Samurai):
         p = pelea(clase=clase, tecnicas=("descendente",), x_jefe=500, x_ronin=200, estado=estado)

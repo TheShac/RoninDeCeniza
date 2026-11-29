@@ -426,7 +426,9 @@ class Player(Entity):
             self.jumping = False
             if self.plunge_active:                             # el corte llega al suelo
                 self.landing = (self.center[0], self.pos.y + self.size[1], fall_speed)
+                cut = self.slash_hits                          # los ya cortados no reciben además la sacudida
                 self.start_action("plunge_land")
+                self.slash_hits = cut
                 self.vel.x = 0.0
                 self.play("golpe_suelo")
 

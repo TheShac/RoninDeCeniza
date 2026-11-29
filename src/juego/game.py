@@ -9,15 +9,16 @@ from interfaz import menu
 from nucleo import settings as S
 from juego import sound
 from graficos import tiles
-from interfaz import ui
+from graficos.story_view import StoryView, draw_floor
+from interfaz import story, ui
 from juego.config import change_setting, fit, load_config, save_config, setting_label, to_logical, window_size
 from juego.controls import jump_pressed, keyboard_aim, mouse_aim
 from graficos.debug_view import DebugView
-from interfaz.hud import draw_hud
+from interfaz.hud import draw_help, draw_hud
 from mundo.level import Level
 from graficos.parallax import Parallax
 from personajes.player import InputState
-from mundo.world import Assets, World, BOSSES
+from mundo.world import Assets, World
 from graficos.world_view import draw_world
 
 
@@ -86,13 +87,21 @@ class Game:
         self.debug = False
         self.last_actions, self.last_actions_time = [], 0.0   # acciones recibidas (diagnóstico de teclas con F1)
         self.pending = set()                                  # pulsaciones hechas durante una pausa de impacto
-        self.flow = menu.Flow([(name, file) for name, file in S.LEVELS if (S.LEVELS_DIR / file).exists()])
+        self.flow = menu.Flow(self.existing(S.MENU_LEVELS),
+                              campaign=[f for f in S.CAMPAIGN if (S.LEVELS_DIR / f).exists()],
+                              practice=self.existing(S.PRACTICE_LEVELS))
+        self.story_view = StoryView()
         self.world = None                                    # la partida: se crea al elegir un nivel en el menú
         self.parallax = None
         self.level_path = None
         self.title_background = Parallax.load("aldea")       # fondo del menú principal, en movimiento
         self.title_tiles = tiles.load_tileset("aldea")
         self.title_scroll = 0.0
+
+    @staticmethod
+    def existing(maps):
+        """Los (nombre, archivo) de `maps` cuyo archivo está en levels/."""
+        return [(name, file) for name, file in maps if (S.LEVELS_DIR / file).exists()]
 
     def _open_window(self):
         if self.fullscreen:
@@ -136,9 +145,9 @@ class Game:
 
     def menu_action(self, action, *args):
         """Pasa una orden a menu.Flow, ejecuta su efecto y suena si cambió algo."""
-        before = (self.flow.state, self.flow.selected)
+        before = (self.flow.state, self.flow.selected, self.flow.page)
         effect = action(*args)
-        changed = (self.flow.state, self.flow.selected) != before
+        changed = (self.flow.state, self.flow.selected, self.flow.page) != before
         self.apply(effect)
         if effect or self.flow.state != before[0]:
             self.sounds.play("menu_aceptar")
@@ -161,11 +170,21 @@ class Game:
         self.level_path = path
         level = Level(path)
         self.world = World(level, self.assets)
+        self.prepare_mode(path.name)
         self.parallax = Parallax.for_level(level)
         if self.parallax:
             self.parallax.enabled = self.cfg["parallax"]
         self.last_actions, self.last_actions_time = [], 0.0
         self.pending.clear()
+
+    def prepare_mode(self, file):
+        """Ajusta la partida recién cargada según se juegue en la historia o en práctica."""
+        player = self.world.player
+        if self.flow.mode == menu.STORY_MODE:
+            player.techniques = set(self.flow.carried)       # lo aprendido en los capítulos anteriores
+        elif self.flow.mode == menu.PRACTICE_MODE and file in S.CAMPAIGN:
+            self.world.level.test_mode = True                # zombis a pedido y shuriken sin límite
+            player.techniques = set(S.TECHNIQUES)
 
     # ------------------------------------------------------------------ bucle
     def run(self):
@@ -205,7 +224,7 @@ class Game:
             self.flow.player_died()
             self.sounds.play("derrota")
         elif outcome == "victory":
-            self.flow.finish_level(self.world.level_time, self.world.victory_text)
+            self.flow.finish_level(self.world.level_time, self.world.victory_text, self.world.player.techniques)
             self.sounds.play("victoria")
 
     def handle_events(self):
@@ -304,17 +323,31 @@ class Game:
     # ----------------------------------------------------------------- dibujo
     def draw(self):
         playing = self.flow.state == menu.PLAYING
-        if self.flow.in_level:
-            draw_world(self.screen, self.world, self.parallax, self.font, self.debug)
-            draw_hud(self.screen, self.font, self.world, self.cfg["ayuda"], playing)
-            if self.debug:
-                self.debug_view.draw(self.screen, self.world, self.input_lines())
+        if self.flow.state == menu.STORY:
+            self.draw_story()
         else:
-            self.draw_title_background()
-        if not playing:
-            values = {key: setting_label(self.cfg, key) for key, _ in menu.SETTING_LABELS}
-            ui.draw_menu(self.screen, self.flow, self.fonts, values)
+            if self.flow.in_level:
+                draw_world(self.screen, self.world, self.parallax, self.font, self.debug)
+                draw_hud(self.screen, self.font, self.world, self.cfg["ayuda"], playing)
+                if self.debug:
+                    self.debug_view.draw(self.screen, self.world, self.input_lines())
+            else:
+                self.draw_title_background()
+            if not playing:
+                values = {key: setting_label(self.cfg, key) for key, _ in menu.SETTING_LABELS}
+                ui.draw_menu(self.screen, self.flow, self.fonts, values)
+            if self.flow.state == menu.PAUSED and self.cfg["ayuda"]:      # en pausa se recuerdan los controles
+                draw_help(self.screen, self.font, self.world.level)
         self.present()
+
+    def draw_story(self):
+        """Escena de la historia: su fondo (en el final, el faro que se enciende) y la página de texto."""
+        flow, light = self.flow, 0.0
+        if flow.scene is story.ENDING and flow.page >= story.LIGHTHOUSE_PAGE:
+            started = flow.page == story.LIGHTHOUSE_PAGE
+            light = min(1.0, flow.page_time / S.LIGHTHOUSE_TIME) if started else 1.0
+        self.story_view.draw(self.screen, flow.scene.background, self.title_scroll, light)
+        ui.draw_story(self.screen, flow, self.fonts)
 
     def input_lines(self):
         """Líneas de la depuración sobre el teclado y el rendimiento."""
@@ -328,13 +361,4 @@ class Game:
         """Fondo del menú principal: la aldea desplazándose (se ve el parallax) sobre una franja de suelo."""
         self.title_background.enabled = self.cfg["parallax"]
         self.title_background.draw(self.screen, self.title_scroll, 0)
-        floor = 15 * S.TILE
-        if self.title_tiles:
-            first = int(self.title_scroll // S.TILE)
-            for i in range(S.WIDTH // S.TILE + 2):
-                x = round((first + i) * S.TILE - self.title_scroll)
-                for k, piece in enumerate(("tierra_sup", "tierra")):
-                    variants = self.title_tiles[piece]
-                    self.screen.blit(variants[(first + i) % len(variants)], (x, floor + k * S.TILE))
-        else:
-            self.screen.fill(S.INK, (0, floor, S.WIDTH, S.HEIGHT - floor))
+        draw_floor(self.screen, self.title_tiles, self.title_scroll)

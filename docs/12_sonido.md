@@ -21,7 +21,7 @@ Cada efecto tiene además un volumen base (`SOUND_VOLUMES` en `settings.py`) que
 
 | Pista | Cuándo suena | Tempo | Duración | Qué se oye |
 |---|---|---|---|---|
-| `menu` | Menú principal y su configuración | 60 | 32,0 s | Shakuhachi sobre koto lento y campana de templo |
+| `menu` | Menú principal, su configuración y las escenas de la historia | 60 | 32,0 s | Shakuhachi sobre koto lento y campana de templo |
 | `aldea` | Niveles con `;tema=aldea` (tutorial, nivel 1, práctica) | 88 | 32,7 s | Koto en corcheas, taiko pausado y frases de flauta |
 | `nieve` | Niveles con `;tema=nieve` (nivel 2) | 66 | 29,1 s | Viento, koto agudo, campanillas y flauta |
 | `jefe` | Desde que empieza la pelea con un jefe | 132 | 29,1 s | Conjunto de taiko y riff de shamisen |

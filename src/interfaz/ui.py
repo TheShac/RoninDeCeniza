@@ -6,6 +6,9 @@ from nucleo import settings as S
 
 HINT = "W/S o flechas: elegir   |   Enter, Espacio o J: aceptar   |   Esc: volver"
 HINT_SETTINGS = "W/S: elegir   |   A/D o clic: cambiar   |   Esc: volver"
+HINT_STORY = "Enter, Espacio, J o clic: continuar   |   Esc: saltar la escena"
+STORY_PANEL = (70, 344, 820, 160)      # x, y, ancho, alto
+STORY_LINE = 28                        # px entre líneas del texto
 
 
 class Fonts:
@@ -45,7 +48,7 @@ def draw_menu(screen, flow, fonts, values):
     rects = flow.rects
     top = rects[0][1]
     bottom = rects[-1][1] + rects[-1][3]
-    header = 122 if flow.state in (menu.VICTORY, menu.DEFEAT) else 90
+    header = 122 if flow.state in (menu.VICTORY, menu.DEFEAT, menu.PRACTICE) else 90
     panel = pygame.Rect((S.WIDTH - menu.ITEM_W) // 2 - 40, top - header, menu.ITEM_W + 80, bottom - top + header + 20)
     pygame.draw.rect(screen, S.PAPER, panel)
     pygame.draw.rect(screen, S.INK, panel, 3)
@@ -56,6 +59,8 @@ def draw_menu(screen, flow, fonts, values):
         _centered(screen, fonts.item, f"{flow.achievement} en {menu.format_time(flow.time)}", panel.y + 82, S.INK)
     elif flow.state == menu.DEFEAT:
         _centered(screen, fonts.item, "Te quedaste sin corazones", panel.y + 82, S.INK)
+    elif flow.state == menu.PRACTICE:
+        _centered(screen, fonts.small, "Shuriken sin límite y zombis a pedido (teclas 1 a 7)", panel.y + 88, S.INK)
 
     for i, ((option, label), (x, y, w, h)) in enumerate(zip(flow.options, rects)):
         chosen = i == flow.selected
@@ -72,7 +77,39 @@ def draw_menu(screen, flow, fonts, values):
             image = fonts.item.render(label, True, color)
             screen.blit(image, (x + (w - image.get_width()) // 2, y + (h - image.get_height()) // 2))
 
-    hint = fonts.small.render(HINT_SETTINGS if flow.state == menu.SETTINGS else HINT, True, S.PAPER)
+    _draw_hint(screen, fonts, HINT_SETTINGS if flow.state == menu.SETTINGS else HINT)
+
+
+def _draw_hint(screen, fonts, text):
+    """Línea de ayuda de las teclas, abajo al centro."""
+    hint = fonts.small.render(text, True, S.PAPER)
     box = pygame.Rect((S.WIDTH - hint.get_width()) // 2 - 10, S.HEIGHT - 30, hint.get_width() + 20, 24)
     pygame.draw.rect(screen, S.INK, box)
     screen.blit(hint, (box.x + 10, box.y + 5))
+
+
+def wrap(text, font, width):
+    """Parte `text` en líneas que no superen `width` px con esa fuente (sin cortar palabras)."""
+    lines, line = [], ""
+    for word in text.split():
+        candidate = f"{line} {word}".strip()
+        if line and font.size(candidate)[0] > width:
+            lines.append(line)
+            line = word
+        else:
+            line = candidate
+    return lines + [line] if line else lines
+
+
+def draw_story(screen, flow, fonts):
+    """Página actual de la escena de la historia, en un panel abajo para que se vea el fondo."""
+    panel = pygame.Rect(STORY_PANEL)
+    pygame.draw.rect(screen, S.PAPER, panel)
+    pygame.draw.rect(screen, S.INK, panel, 3)
+    pygame.draw.rect(screen, S.RED, panel.inflate(-12, -12), 1)
+    _centered(screen, fonts.item, flow.scene.title, panel.y + 18, S.RED)
+    for i, line in enumerate(wrap(flow.scene.pages[flow.page], fonts.item, panel.w - 70)):
+        _centered(screen, fonts.item, line, panel.y + 56 + i * STORY_LINE, S.INK)
+    count = fonts.small.render(f"{flow.page + 1} / {len(flow.scene.pages)}", True, S.GREY)
+    screen.blit(count, (panel.right - count.get_width() - 18, panel.bottom - count.get_height() - 12))
+    _draw_hint(screen, fonts, HINT_STORY)

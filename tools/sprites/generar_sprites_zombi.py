@@ -29,10 +29,9 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sprites.generar_sprites_ronin import (CX, FRAME, GROUND, INK, INK2, RED, RED_DARK, STEEL, STEEL_DARK,  # noqa: E402
+from sprites.generar_sprites_ronin import (CX, GROUND, INK, INK2, RED, RED_DARK, STEEL, STEEL_DARK,  # noqa: E402
                                    SHIN, THIGH, TORSO, UPPER, FORE, Canvas, limb, point, ragged, rad,
                                    save_preview, save_strip)
 

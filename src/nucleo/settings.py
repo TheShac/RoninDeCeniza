@@ -8,9 +8,19 @@ SPRITES_DIR = BASE_DIR / "assets" / "images"
 SOUNDS_DIR = BASE_DIR / "assets" / "sounds"
 MUSIC_DIR = BASE_DIR / "assets" / "music"
 
-# --- Niveles del menú principal: (nombre que se muestra, archivo en levels/) ---
+# --- Mapas y menús: (nombre que se muestra, archivo en levels/) ---
 LEVELS = (("Tutorial", "tutorial.txt"), ("Nivel 1", "nivel1.txt"), ("Nivel 2", "nivel2.txt"), ("Práctica", "practica.txt"))
-CAMPAIGN = ("tutorial.txt", "nivel1.txt", "nivel2.txt")    # orden de "Siguiente nivel" en la pantalla de victoria
+MENU_LEVELS = (LEVELS[0],)                       # mapas con botón propio en el menú principal
+CAMPAIGN = ("nivel1.txt", "nivel2.txt")          # capítulos del Modo historia, en orden
+PRACTICE_LEVELS = (("Campo de práctica", "practica.txt"), ("Nivel 1: Aldea en llamas", "nivel1.txt"),
+                   ("Nivel 2: Templo de la montaña", "nivel2.txt"))          # submenú de práctica
+HELP_TIME = 15.0          # s que se ven los controles al empezar un nivel (en pausa se vuelven a mostrar)
+
+# --- Escenas de la historia ---
+STORY_LOCK = 0.3          # s en que una página recién puesta ignora las teclas (evita saltarla sin querer)
+LIGHTHOUSE_TIME = 2.0     # s que tarda en encenderse el faro en el final
+LAMP_AT = (0.515, 0.265)  # brasero del faro dentro de su imagen (fracciones de ancho y alto)
+LAMP_GLOW = 170           # px de radio del resplandor
 
 # --- Ventana ---
 WIDTH, HEIGHT = 960, 544
