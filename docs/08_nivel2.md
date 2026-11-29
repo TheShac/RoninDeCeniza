@@ -1,10 +1,10 @@
 # Nivel 2: Templo de la montaña
 
 El Ronin sube de noche hasta el monasterio, donde está el faro sagrado. Es el nivel difícil: el peligro principal ya no
-son los enemigos solos, sino el **terreno en movimiento** y el suelo que cambia cómo se controla al Ronin. Por ahora
-no tiene jefe: se gana al cruzar el torii junto al faro.
+son los enemigos solos, sino el **terreno en movimiento** y el suelo que cambia cómo se controla al Ronin. Al cruzar
+el torii junto al faro aparece el **Oni** ([10_oni.md](10_oni.md)): se gana al derrotarlo.
 
-## Recorrido (`levels/nivel2.txt`, 240 casillas)
+## Recorrido (`levels/nivel2.txt`, 255 casillas)
 
 | Columnas | Contenido |
 |---|---|
@@ -17,7 +17,8 @@ no tiene jefe: se gana al cruzar el torii junto al faro.
 | 159–180 | Dos plataformas giratorias en sentidos opuestos, con un pilar de descanso entre ellas |
 | 181–197 | Hinchado entre dos caminantes sobre el hielo |
 | 198–210 | Última terraza con arquero y salto de 5 casillas |
-| 211–239 | Guardia del templo (hinchado y corredor) y torii junto al faro (columna 228) |
+| 211–224 | Guardia del templo (hinchado y corredor) |
+| 225–254 | Arena del Oni: el torii está en la columna 228 y al cruzarlo se cierra el paso |
 
 Desde la columna 204 aparece el faro en el fondo (`;zona=cumbre,204`).
 

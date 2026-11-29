@@ -32,10 +32,10 @@ POSES = (("guardia", 200, 382), ("preparar", 515, 382), ("embestida", 855, 382),
          ("onda", 215, 737), ("apoyo", 700, 739), ("caido", 1105, 741))
 
 
-def borrar_lineas(im):
+def borrar_lineas(im, lineas=LINEAS):
     alfa = im.getchannel("A").load()
     pix = im.load()
-    for arriba, abajo in LINEAS:
+    for arriba, abajo in lineas:
         for x in range(im.width):
             if alfa[x, arriba - 1] <= SOLIDO or alfa[x, arriba - 3] <= SOLIDO:
                 for y in range(arriba, abajo):
@@ -75,19 +75,20 @@ def distancia(a, b):
     return (dx * dx + dy * dy) ** 0.5
 
 
-def separar(im):
-    """Devuelve {nombre: imagen del tamaño de la hoja con solo esa pose}."""
+def separar(im, orden=POSES):
+    """Devuelve {nombre: imagen del tamaño de la hoja con solo esa pose}; `orden` es la lista de poses de la hoja
+    (dos filas, de izquierda a derecha), con el nombre como primer dato."""
     manchas = sorted(componentes(im), key=lambda m: len(m[0]), reverse=True)
-    grandes = sorted(manchas[:len(POSES)], key=lambda m: ((m[1][1] + m[1][3]) // 2 > im.height // 2, m[1][0]))
-    if len(grandes) != len(POSES) or len(grandes[-1][0]) < 2000 or min(len(m[0]) for m in grandes) < 2000:
-        raise SystemExit("No se encontraron las 7 poses separadas: revisar la hoja")
+    grandes = sorted(manchas[:len(orden)], key=lambda m: ((m[1][1] + m[1][3]) // 2 > im.height // 2, m[1][0]))
+    if len(grandes) != len(orden) or len(grandes[-1][0]) < 2000 or min(len(m[0]) for m in grandes) < 2000:
+        raise SystemExit(f"No se encontraron las {len(orden)} poses separadas: revisar la hoja")
     grupos = [list(m[0]) for m in grandes]
-    for pixeles, caja in manchas[len(POSES):]:
+    for pixeles, caja in manchas[len(orden):]:
         k = min(range(len(grandes)), key=lambda i: distancia(caja, grandes[i][1]))
         if len(pixeles) >= 6 and distancia(caja, grandes[k][1]) <= 40:
             grupos[k].extend(pixeles)
     salida = {}
-    for (nombre, _, _), pixeles in zip(POSES, grupos):
+    for (nombre, *_), pixeles in zip(orden, grupos):
         mascara = bytearray(im.width * im.height)
         for i in pixeles:
             mascara[i] = 255
@@ -99,16 +100,16 @@ def separar(im):
     return salida
 
 
-def encuadrar(pose, centro_x, suelo_y):
-    """Escala la pose y la deja en el lienzo común con (centro_x, suelo_y) en (ancho/2, FILA_PIES)."""
+def encuadrar(pose, centro_x, suelo_y, escala=ESCALA, lienzo_tam=LIENZO, fila_pies=FILA_PIES):
+    """Escala la pose y la deja en el lienzo común con (centro_x, suelo_y) en (ancho/2, fila_pies)."""
     caja = pose.getchannel("A").getbbox()
     recorte = pose.crop(caja)
-    chico = recorte.resize((max(1, round(recorte.width * ESCALA)), max(1, round(recorte.height * ESCALA))), Image.LANCZOS)
-    x = round(LIENZO[0] / 2 - (centro_x - caja[0]) * ESCALA)
-    y = round(FILA_PIES - (suelo_y - caja[1]) * ESCALA)
-    if x < 0 or y < 0 or x + chico.width > LIENZO[0] or y + chico.height > LIENZO[1]:
-        raise SystemExit(f"La pose no cabe en el lienzo: {(x, y, x + chico.width, y + chico.height)} en {LIENZO}")
-    lienzo = Image.new("RGBA", LIENZO)
+    chico = recorte.resize((max(1, round(recorte.width * escala)), max(1, round(recorte.height * escala))), Image.LANCZOS)
+    x = round(lienzo_tam[0] / 2 - (centro_x - caja[0]) * escala)
+    y = round(fila_pies - (suelo_y - caja[1]) * escala)
+    if x < 0 or y < 0 or x + chico.width > lienzo_tam[0] or y + chico.height > lienzo_tam[1]:
+        raise SystemExit(f"La pose no cabe en el lienzo: {(x, y, x + chico.width, y + chico.height)} en {lienzo_tam}")
+    lienzo = Image.new("RGBA", lienzo_tam)
     lienzo.paste(chico, (x, y))
     return lienzo
 

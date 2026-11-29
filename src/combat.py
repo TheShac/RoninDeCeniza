@@ -96,11 +96,21 @@ def resolve_hazards(player, saws):
     return events
 
 
+def parry_zone(player, shot):
+    """Caja donde el desvío alcanza a `shot`. Las rocas caen desde arriba: para ellas la hoja cubre además la cabeza."""
+    x, y, w, h = player.parry_zone
+    if not getattr(shot, "breakable", False):
+        return (x, y, w, h)
+    left = min(x, player.pos.x)
+    return (left, y - S.ROCK_PARRY_REACH, max(x + w, player.pos.x + player.size[0]) - left, h + S.ROCK_PARRY_REACH)
+
+
 def resolve_combat(player, enemies, projectiles, solids=()):
     """Aplica el combate de este frame y devuelve los eventos visuales [(tipo, (x, y))].
 
     - Tajo del Ronin: hiere a cada enemigo del arco una sola vez, si ningún bloque de `solids` se interpone.
     - Proyectiles amistosos (shuriken, flechas devueltas): hieren al primer enemigo que tocan.
+    - Rocas (proyectiles con `breakable`): además, un tajo las rompe antes de que lleguen.
     - Proyectiles hostiles (flechas): el desvío los devuelve si están dentro de la hoja; si no, hieren al Ronin
       (salvo que sea invulnerable, p. ej. durante el dash: entonces lo atraviesan).
     """
@@ -124,7 +134,12 @@ def resolve_combat(player, enemies, projectiles, solids=()):
                         enemy.damage(shot.damage, shot.pos.x)
                     shot.alive = False
                     break
-        elif shot.reflectable and player.parry_active and rects_overlap(shot.rect, player.parry_zone):
+        elif getattr(shot, "breakable", False) and player.slash_active \
+                and slash_hits_rect(player.slash_origin, player.facing, shot.rect) \
+                and clear_path(player.slash_origin, shot.rect, solids):
+            shot.alive = False
+            events.append(("spark", (shot.pos.x, shot.pos.y)))
+        elif shot.reflectable and player.parry_active and rects_overlap(shot.rect, parry_zone(player, shot)):
             player.reflect_projectile(shot)
             events.append(("spark", (shot.pos.x, shot.pos.y)))
         elif rects_overlap(shot.rect, player.rect):

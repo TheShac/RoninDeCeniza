@@ -35,7 +35,8 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 - Escenario temático: tierra, muros de piedra, tejados y tablones atados con cuerdas
 - Niveles definidos en archivos de texto: agregar uno nuevo no requiere modificar el código
 - Menú principal, pausa, configuración guardada y pantallas de victoria y derrota
-- Meta de nivel: cruzar un torii; en el nivel 1 abre la pelea con un jefe de cuatro ataques y dos fases
+- Meta de nivel: cruzar un torii, que abre la pelea con el jefe
+- Dos jefes con dos fases: el Samurái Caído (katana) y el Oni de la cumbre (garrote giratorio y rocas)
 - Protagonista con 15 animaciones (movimiento, agacharse, dash, tajo, desvío y lanzamiento de pie o agachado, daño y muerte) generadas con un esqueleto de ángulos
 - Modo debug para visualizar la física en tiempo real
 
@@ -45,18 +46,18 @@ El ronin, un samurái sin señor que lleva años vagando por los caminos, regres
 | ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Tutorial (`tutorial.txt`)                | Aldea en llamas         | Enseña un control a la vez con letreros: mover, saltar, agacharse, los dos dash y el combate | Hecho                                                     |
 | Nivel 1: Aldea en llamas (`nivel1.txt`)  | Atardecer, humo y fuego | Caminantes, corredores, arqueros, hinchado, vacíos, una sierra y una plataforma móvil        | Jugable de principio a fin, con jefe                         |
-| Nivel 2: Templo de la montaña (`nivel2.txt`) | Nieve y hielo, de noche | Suelo helado, nieve blanda, plataformas lineales y giratorias, elevador, sierras, hinchados | Jugable de principio a fin |
+| Nivel 2: Templo de la montaña (`nivel2.txt`) | Nieve y hielo, de noche | Suelo helado, nieve blanda, plataformas lineales y giratorias, elevador, sierras, hinchados | Jugable de principio a fin, con jefe                         |
 | Práctica (`practica.txt`)                | Aldea en llamas         | Modo pruebas: todas las mecánicas y enemigos (teclas `1` a `7` para generarlos)             | Hecho                                                     |
 
 El tutorial y la práctica son de apoyo: los niveles del juego son el 1 y el 2.
 
-El nivel 1 termina en un templo: al cruzar su **torii** se cierra el paso y aparece el **Samurái Caído**; se gana al
-derrotarlo ([docs/07_jefe.md](docs/07_jefe.md)). El nivel 2 por ahora no tiene jefe (un Oni está por decidir): se gana al cruzar el torii junto al faro
-([docs/08_nivel2.md](docs/08_nivel2.md)). Detalles en [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md).
+Los dos niveles terminan igual: al cruzar el **torii** se cierra el paso y aparece el jefe; se gana al derrotarlo.
+En el nivel 1 es el **Samurái Caído** ([docs/07_jefe.md](docs/07_jefe.md)) y en el nivel 2, junto al faro, el **Oni**
+([docs/10_oni.md](docs/10_oni.md)). Detalles de los mapas en [docs/05_diseno_niveles.md](docs/05_diseno_niveles.md).
 
 ## Cómo se juega
 
-Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta (en el nivel 1 todavía queda vencer al jefe). La primera vez conviene empezar por el **Tutorial**. Al quedarse sin corazones aparece la pantalla de derrota para reintentar.
+Se elige un nivel en el menú principal y se avanza hasta **cruzar el torii**, que es la meta (en los niveles 1 y 2 todavía queda vencer al jefe). La primera vez conviene empezar por el **Tutorial**. Al quedarse sin corazones aparece la pantalla de derrota para reintentar.
 
 Los menús se manejan con `W`/`S` o las flechas y se acepta con `Enter`, `Espacio` o `J` (también con el mouse). En **Configuración** se cambian la pantalla completa, el tamaño de la ventana, el parallax y la ayuda en pantalla; los cambios se guardan solos.
 
@@ -94,8 +95,8 @@ Notas sobre los controles:
 | Leyes de movimiento   | Gravedad, salto, aceleración, fricción e inercia (`player.py`, `physics.py`); embestida del corredor y del jefe con aceleración constante (`enemy.py`, `boss.py`) | Implementado              |
 | Colisiones            | Cajas AABB resueltas por eje con subpasos (`physics.py`)                                                                                              | Implementado              |
 | Álgebra de vectores  | `Vector2` para posición y velocidad; producto punto en el arco del tajo, knockback; reflexión de las flechas en el desvío (`v' = v − 2(v·n)n`) | Implementado              |
-| Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`) y plataformas circulares | Implementado |
-| Tiro parabólico      | Shuriken y salto del jefe, que cae donde estaba el Ronin (`boss.py`) | Implementado |
+| Movimiento rotacional | Shuriken giratorio, sierras (`ω`, `v = ω·r`), plataformas circulares, rocas que ruedan y garrote del Oni con aceleración angular (`oni.py`) | Implementado |
+| Tiro parabólico      | Shuriken, salto de los jefes y rocas del Oni, cuya velocidad se despeja para llegar al Ronin (`projectile.py`) | Implementado |
 | Perspectiva           | Parallax de fondo en 5 capas (`x = -x_cámara · k`, capas en bucle)                                                                                  | Hecho                     |
 
 ## Tecnologías
@@ -169,13 +170,13 @@ el parallax, los menús, la meta y la configuración.
 ```
 RoninDeCeniza/
   src/          código fuente (main, game, config, controls, player, enemy, hazard, combat, projectile,
-                boss, animation, level, tiles, moving_platform, parallax, camera, physics, menu, ui, settings)
+                boss, oni, animation, level, tiles, moving_platform, parallax, camera, physics, menu, ui, settings)
   tests/        pruebas automáticas
   tools/        generadores de sprites y piezas del escenario, importador de las imágenes de Gemini y galería
   levels/       mapas de los niveles (.txt)
   assets/
-    images/     ronin/, zombi/<tipo>/, jefe/, fondos/ (parallax), tiles/<tema>/ (escenario) y objetos/ (torii)
-    fuentes/    imágenes originales de Gemini (fondos, templo, torii y jefe)
+    images/     ronin/, zombi/<tipo>/, jefe/, oni/, fondos/ (parallax), tiles/<tema>/ (escenario) y objetos/ (torii)
+    fuentes/    imágenes originales de Gemini (fondos, templo, torii y jefes)
     sounds/     efectos y música
   docs/         documentación de diseño
   requirements.txt
@@ -194,6 +195,7 @@ RoninDeCeniza/
 | [docs/07_jefe.md](docs/07_jefe.md) | El Samurái Caído: arena, ataques, estados, física y dificultad |
 | [docs/08_nivel2.md](docs/08_nivel2.md) | Nivel 2: recorrido, física y apariencia |
 | [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md) | Prompts para el fondo nevado |
+| [docs/10_oni.md](docs/10_oni.md) | El Oni: arena, ataques, estados, física y dificultad |
 
 ## Estado del desarrollo
 
@@ -216,10 +218,9 @@ RoninDeCeniza/
 - [X] Meta de nivel con el torii
 - [X] Fondo de la zona del templo (cambio gradual) y torii
 - [X] Tutorial y nivel 1 con su jefe, el Samurái Caído
-- [X] Nivel 2 con su tema de nieve y su fondo
+- [X] Nivel 2 con su tema de nieve, su fondo y su jefe, el Oni
 - [ ] Sonido
 - [ ] Informe de desarrollo, manual de usuario y presentación
-- [ ] Por decidir: jefe del nivel 2
 
 ## Créditos y licencias
 
@@ -228,4 +229,5 @@ RoninDeCeniza/
 - Fondos de la aldea: generados con Gemini (ver [docs/prompt_gemini_fondos.md](docs/prompt_gemini_fondos.md)) y procesados con `tools/importar_fondos.py`.
 - Fondo del templo, torii y jefe: generados con Gemini (ver [docs/06_prompts_gemini_templo.md](docs/06_prompts_gemini_templo.md)) y procesados con `tools/importar_fondos.py` y `tools/importar_jefe.py`.
 - Fondo del nivel 2: generado con Gemini (ver [docs/09_prompts_gemini_nieve.md](docs/09_prompts_gemini_nieve.md)) y procesado con `tools/importar_fondos.py`.
+- Oni, garrote y roca: generados con Gemini (ver [docs/10_oni.md](docs/10_oni.md)) y procesados con `tools/importar_oni.py`.
 - Sprites de personajes y piezas del escenario: generados con los scripts de `tools/`.

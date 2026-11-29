@@ -11,7 +11,8 @@ import settings as S
 import tiles
 import ui
 from animation import Animator, ENEMY_VARIANTS, load_ronin_animations, load_enemy_animations
-from boss import Boss, load_boss_images
+from boss import Boss
+from oni import Oni
 from camera import Camera
 from parallax import Parallax
 from combat import apply_blast, resolve_combat, resolve_hazards
@@ -25,6 +26,8 @@ from player import Player, InputState
 
 
 # Mapa de teclas (se puede cambiar aquí). Cada acción admite varias teclas.
+BOSSES = {"samurai": Boss, "oni": Oni}      # ;jefe= del mapa -> clase (settings.BOSS_KINDS)
+
 KEYMAP = {
     "left": (pygame.K_a, pygame.K_LEFT),
     "right": (pygame.K_d, pygame.K_RIGHT),
@@ -83,7 +86,7 @@ class Game:
         self.ronin_animations = load_ronin_animations()
         self.last_actions, self.last_actions_time = [], 0.0   # acciones recibidas (diagnóstico de teclas con F1)
         self.enemy_animations = {(k, v): load_enemy_animations(k, v) for k, vs in ENEMY_VARIANTS.items() for v in vs}
-        self.boss_images = load_boss_images()
+        self.boss_images = {kind: cls.load_images() for kind, cls in BOSSES.items()}
         self.boss = None                                     # el jefe, desde que se cruza el torii de un nivel con arena
         self.flow = menu.Flow([(name, file) for name, file in S.LEVELS if (S.LEVELS_DIR / file).exists()])
         self.level = None                                    # se carga al elegirlo en el menú
@@ -172,8 +175,9 @@ class Game:
         """Se cruzó el torii de un nivel con jefe: se cierra la arena, la cámara queda fija en ella y cae el jefe."""
         left = self.level.arena
         self.level.close_arena()
-        self.boss = Boss(left + S.BOSS_SPAWN_COL * S.TILE, self.level.goal[1],
-                         (left + S.TILE, self.level.width - S.TILE), self.boss_images)
+        kind = self.level.boss_kind
+        self.boss = BOSSES[kind](left + S.BOSS_SPAWN_COL * S.TILE, self.level.goal[1],
+                                 (left + S.TILE, self.level.width - S.TILE), self.boss_images[kind])
         self.enemies, self.projectiles = [self.boss], []
         self.camera.focus_x = left + S.WIDTH / 2
         if S.BOSS_HEAL:
@@ -342,7 +346,7 @@ class Game:
             if not self.boss.dead:
                 self.level_time += dt
             elif self.boss.finished:
-                self.flow.finish_level(self.level_time, "Venciste al Samurái Caído")
+                self.flow.finish_level(self.level_time, self.boss.victory)
         else:
             self.level_time += dt
             if self.level.goal_reached(self.player.rect):
@@ -436,7 +440,7 @@ class Game:
         name = self.font.render(self.boss.name, True, S.PAPER)
         self.screen.blit(name, ((S.WIDTH - name.get_width()) // 2, y - 20))
         pygame.draw.rect(self.screen, S.GREY, (x, y, w, 12))
-        pygame.draw.rect(self.screen, S.RED, (x, y, round(w * self.boss.health / S.BOSS_HEALTH), 12))
+        pygame.draw.rect(self.screen, S.RED, (x, y, round(w * self.boss.health / self.boss.max_health), 12))
         pygame.draw.line(self.screen, S.PAPER, (x + w // 2, y - 2), (x + w // 2, y + 13), 2)
 
     def draw_hud(self):
@@ -478,6 +482,10 @@ class Game:
             if e.state == "inflate":                       # radio de la explosión que viene
                 pygame.draw.circle(self.screen, S.RED, (round(e.center[0] - cam.x), round(e.center[1] - cam.y)),
                                    round(S.BLAST_RADIUS), 1)
+        if isinstance(self.boss, Oni):                # el garrote como segmento que gira: theta, omega y v = omega * r
+            hand, tip = self.boss.club_segment(*self.boss.club())
+            pygame.draw.line(self.screen, S.GREEN, (hand[0] - cam.x, hand[1] - cam.y),
+                             (tip[0] - cam.x, tip[1] - cam.y), 2)
         keys = pygame.key.get_pressed()
         mantenidas = sorted({pygame.key.name(k).upper() for ks in KEYMAP.values() for k in ks if keys[k]})
         recibidas = ", ".join(self.last_actions) if self.last_actions_time > 0 else "-"
@@ -489,5 +497,7 @@ class Game:
             f"estado: {p.state}   vida: {p.health}   suelo: {p.on_ground}   agachado: {p.crouching}   shurikens: {len(self.projectiles)}   enemigos: {len(self.enemies)}",
             f"g = {self.level.gravity:.0f}   grip = {self.level.grip}   (F2 golpe de prueba, F3 muerte, F5 ir a la meta)",
         ]
+        if isinstance(self.boss, Oni):
+            lines += self.boss.debug_lines()
         for i, line in enumerate(lines):
             self.draw_text(line, 10, 70 + i * 18, S.INK)

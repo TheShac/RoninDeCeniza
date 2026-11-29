@@ -113,14 +113,23 @@ class TestObstaculosDelTutorial(unittest.TestCase):
 
 
 class TestNivel2(unittest.TestCase):
-    """La montaña: nieve y hielo, plataformas en movimiento, sierras e hinchados; sin jefe."""
+    """La montaña: nieve y hielo, plataformas en movimiento, sierras e hinchados; al final, el Oni."""
 
     def setUp(self):
         self.nivel = cargar("nivel2.txt")[0]
 
     def test_usa_el_tema_y_el_fondo_de_nieve(self):
         n = self.nivel
-        self.assertEqual((n.theme, n.background, n.zone[0], n.arena), ("nieve", "nieve", "cumbre", None))
+        self.assertEqual((n.theme, n.background, n.zone[0]), ("nieve", "nieve", "cumbre"))
+
+    def test_termina_en_la_arena_del_oni(self):
+        n = self.nivel
+        self.assertEqual((n.arena, n.boss_kind), (225 * S.TILE, "oni"))
+        self.assertLess(max(x for _, _, x, _ in n.enemy_spawns), n.arena)
+        for col in range(225, n.width // S.TILE - 1):                  # suelo plano y despejado
+            x = (col + 0.5) * S.TILE
+            self.assertTrue(any(r.collidepoint(x, n.goal[1] + 1) for r in n.solids), col)
+            self.assertFalse(any(r.collidepoint(x, y) for r in n.solids for y in range(16, int(n.goal[1]), S.TILE)), col)
 
     def test_reune_las_mecanicas_de_la_montana(self):
         n = self.nivel

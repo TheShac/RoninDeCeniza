@@ -42,12 +42,28 @@ def load_boss_images():
 
 
 class Boss:
+    """El Samurái Caído. Otro jefe hereda de esta clase y cambia estos valores y sus ataques (ver oni.py)."""
     name = "SAMURÁI CAÍDO"
+    victory = "Venciste al Samurái Caído"
+    cue_height = 150                          # dónde se dibujan "!" y las estrellas, sobre los pies
     blast = None
+    SIZE = S.BOSS_SIZE
+    max_health = S.BOSS_HEALTH
+    walk_speed = S.BOSS_WALK_SPEED            # (fase 1, fase 2)
+    think_range = S.BOSS_THINK
+    close = S.BOSS_CLOSE
+    windup_times = S.BOSS_WINDUP
+    recover_times = S.BOSS_RECOVER
+    reflect_damage = S.WAVE_REFLECT_DAMAGE    # daño de su propio proyectil devuelto
+    reflect_stun = S.BOSS_WAVE_STUN
+
+    @staticmethod
+    def load_images():
+        return load_boss_images()
 
     def __init__(self, feet_x, floor_y, limits, images=None, rng=None):
         """`limits` = (x izquierda, x derecha) del interior de la arena, en px."""
-        self.size = S.BOSS_SIZE
+        self.size = self.SIZE
         self.floor_y = floor_y
         self.limits = limits
         self.images = images
@@ -55,7 +71,7 @@ class Boss:
         self.pos = Vector2(feet_x - self.size[0] / 2, floor_y - self.size[1] - S.BOSS_DROP_HEIGHT)
         self.vel = Vector2(0, 0)
         self.facing = -1
-        self.health = S.BOSS_HEALTH
+        self.health = self.max_health
         self.phase = 1
         self.state, self.state_time = "intro", 0.0
         self.attack = None                    # ataque que se está avisando, haciendo o recuperando
@@ -115,7 +131,7 @@ class Boss:
         self.state, self.state_time = name, 0.0
 
     def _guard(self):
-        self.think = self.rng.uniform(*S.BOSS_THINK[self.phase - 1])
+        self.think = self.rng.uniform(*self.think_range[self.phase - 1])
         self.attack = None
         self._set_state("guard")
 
@@ -136,7 +152,10 @@ class Boss:
 
     def choose_attack(self, gap):
         """De cerca, tajo o salto; de lejos, embestida, salto u onda. Nunca el mismo tres veces seguidas."""
-        options = {"slash": 7, "leap": 3} if gap <= S.BOSS_CLOSE else {"charge": 7, "leap": 6, "wave": 7}
+        return self._pick({"slash": 7, "leap": 3} if gap <= self.close else {"charge": 7, "leap": 6, "wave": 7})
+
+    def _pick(self, options):
+        """Elige al azar según los pesos, sin repetir un ataque por tercera vez seguida."""
         if len(self.history) == 2 and self.history[0] == self.history[1]:
             options.pop(self.history[0], None)
         names = list(options)
@@ -177,9 +196,9 @@ class Boss:
         if getattr(shot, "reflected", False):                # su propia onda devuelta: no hay guardia que valga
             if self.state in SHIELDED:
                 return True
-            self._hurt(S.WAVE_REFLECT_DAMAGE)
+            self._hurt(self.reflect_damage)
             if self.state not in ("dead", "roar"):
-                self._stun(S.BOSS_WAVE_STUN)
+                self._stun(self.reflect_stun)
             return False
         from_x = self.center[0] - math.copysign(100.0, shot.vel.x)       # de dónde viene
         if self._blocks(from_x):
@@ -196,7 +215,7 @@ class Boss:
         if self.health == 0:
             self.vel.x = 0.0
             self._set_state("dead")
-        elif self.phase == 1 and self.health <= S.BOSS_HEALTH // 2:
+        elif self.phase == 1 and self.health <= self.max_health // 2:
             self.phase = 2
             self.vel.x = 0.0
             self.attack = None
@@ -232,10 +251,10 @@ class Boss:
                 return
             if dx:
                 self.facing = 1 if dx > 0 else -1
-            speed = S.BOSS_WALK_SPEED[self.phase - 1] if gap > S.BOSS_CLOSE * 0.5 else 0.0
+            speed = self.walk_speed[self.phase - 1] if gap > self.close * 0.5 else 0.0
             self.vel.x = move_toward(self.vel.x, self.facing * speed, S.WALKER_ACCEL * dt)
             self.think -= dt
-            if self.think <= 0 or (gap <= S.BOSS_CLOSE and self.state_time >= 0.35):
+            if self.think <= 0 or (gap <= self.close and self.state_time >= 0.35):
                 self.start_attack(self.choose_attack(gap))
             return
         if state in ("charge", "leap"):
@@ -254,7 +273,7 @@ class Boss:
             if self.state_time >= S.BOSS_INTRO_TIME:
                 self._guard()
         elif state == "windup":
-            length = self.duration(S.BOSS_WINDUP, self.attack)
+            length = self.duration(self.windup_times, self.attack)
             if dx and self.state_time < length * 0.7:        # al final del aviso ya no puede cambiar de lado
                 self.facing = 1 if dx > 0 else -1
             if self.state_time >= length:
@@ -269,7 +288,7 @@ class Boss:
             if abs(self.vel.x) < 1:
                 self._recover()
         elif state == "recover":
-            if self.state_time >= self.duration(S.BOSS_RECOVER, self.attack):
+            if self.state_time >= self.duration(self.recover_times, self.attack):
                 self._guard()
         elif state == "stun":
             if self.state_time >= self.stun_time:
@@ -382,7 +401,7 @@ class Boss:
 
     def _draw_cues(self, surface, cx, feet, t):
         """Avisos dibujados encima: "!" al preparar, ceniza o polvo según el ataque y estrellas al aturdirse."""
-        head = feet - 150
+        head = feet - self.cue_height
         if self.state == "windup":
             pygame.draw.rect(surface, S.RED, (round(cx) - 3, round(head) - 14, 7, 18))
             pygame.draw.rect(surface, S.RED, (round(cx) - 3, round(head) + 8, 7, 6))

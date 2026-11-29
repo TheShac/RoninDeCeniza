@@ -118,17 +118,12 @@ cualquier estado --(golpe recibido)--> AGOTADO (breve) o MUERTO
 
 ## Jefes
 
-El enunciado no exige jefes. El **Samurái Caído** cierra el nivel 1 y está implementado: ataques, fases y física en
-[07_jefe.md](07_jefe.md). El Oni del nivel 2 es solo una propuesta, sin implementar; por ahora ese nivel termina en
-el torii.
+El enunciado no exige jefes. Hay dos, uno al final de cada nivel, con la misma máquina de estados base:
 
-### Oni (propuesta para el nivel 2, vida 15)
-Un demonio que custodia el templo y el faro.
-
-- **Salto:** salta en parábola hacia donde está el jugador. La velocidad inicial se calcula con las ecuaciones del tiro parabólico para caer sobre el punto objetivo.
-- **Onda de choque:** al caer, daña al jugador si está en el suelo a menos de 160 px (se evita saltando). Después queda aturdido 2 s.
-- **Rocas:** lanza rocas en arco; un tajo las destruye.
-- **Garrote:** telegrafía el ataque 0,5 s y luego barre un arco de 180° en 0,6 s (movimiento rotacional). Se esquiva con dash.
+| Jefe | Nivel | Ataques | Detalle |
+|---|---|---|---|
+| Samurái Caído | 1 | Tajo, embestida, salto con ondas y onda de ceniza | [07_jefe.md](07_jefe.md) |
+| Oni de la cumbre | 2 | Garrotazo giratorio, salto con ondas y rocas en parábola | [10_oni.md](10_oni.md) |
 
 ## Botín (propuesta)
 
@@ -145,5 +140,5 @@ Sin implementar. Los enemigos podrían soltar corazones (aprox. 20 %).
 | Zombi hinchado (sumo) y explosión radial | Hecho |
 | Sierras giratorias (fijas y con riel) | Hecho |
 | Plataformas móviles y suelo de hielo | Hecho |
-| Samurái Caído (jefe del nivel 1) | Pendiente |
-| Oni | Por decidir |
+| Samurái Caído (jefe del nivel 1) | Hecho |
+| Oni (jefe del nivel 2) | Hecho |

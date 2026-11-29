@@ -39,13 +39,13 @@ class TestCumbre(unittest.TestCase):
         if Image is None:
             self.skipTest("Pillow no está instalado")
         nivel = nivel2()
-        ancla = nivel.goal[0] - S.TEMPLE_HALL_OFFSET
+        ancla = nivel.arena + S.WIDTH / 2                      # igual que Game: el faro queda al fondo de la arena
         capas = {a: (k, ancla_en) for a, k, _, _, _, ancla_en in ZONAS["cumbre"]}
         with Image.open(FONDOS_DIR / "cumbre_faro.png") as faro, Image.open(FONDOS_DIR / "nieve_pinos.png") as img:
             pinos = img.convert("RGBA").getchannel("A").point(lambda v: 255 if v > 64 else 0)
             ancho_faro = faro.width
         ocupadas = [pinos.crop((x, 0, x + 1, pinos.height)).getbbox() is not None for x in range(pinos.width)]
-        for centro in range(int(ancla), int(nivel.width - S.WIDTH / 2) + 1, 16):    # vistas desde el ancla al final
+        for centro in range(int(nivel.goal[0]), int(ancla) + 1, 16):                  # desde el torii hasta la arena
             def izquierda(nombre, ancho):
                 k, pivote = capas[nombre]
                 return S.WIDTH / 2 - pivote * ancho + (ancla - centro) * k

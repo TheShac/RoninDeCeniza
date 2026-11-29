@@ -20,6 +20,7 @@ Formato de levels/*.txt:
                              el carácter | separa líneas)
   - ;ayuda=no  oculta los controles en pantalla (el tutorial los explica con letreros)
   - ;arena=col  nivel con jefe: al cruzar el torii se levanta un muro en esa columna y empieza la pelea
+  - ;jefe=oni  cuál jefe pelea en la arena (por defecto, samurai)
   - 'O' sierra giratoria fija (centrada en la casilla). Una sierra con riel: ;sierra=col,fila,recorrido_x,recorrido_y[,velocidad[,radio]]
 Agregar un nivel nuevo = agregar un .txt, sin tocar el código.
 """
@@ -27,7 +28,7 @@ import pygame
 
 import tiles
 from moving_platform import MovingPlatform, step as platform_step
-from settings import (TILE, GRAVITY, PLAYER_SIZE, PAPER, INK, RED, SAW_RADIUS, SAW_PATH_SPEED, ICE_GRIP, ICE, ICE_LINE, MUD,
+from settings import (BOSS_KINDS, TILE, GRAVITY, PLAYER_SIZE, PAPER, INK, RED, SAW_RADIUS, SAW_PATH_SPEED, ICE_GRIP, ICE, ICE_LINE, MUD,
                       MUD_DARK, PLATFORM_H, PLATFORM_SPEED, PLATFORM_OMEGA, EARTH_SHADOW, THEME_SHADOW, SPRITES_DIR,
                       GOAL_HALF_WIDTH, TORII_SIZE, ZONE_RAMP)
 
@@ -65,6 +66,7 @@ class Level:
         self.show_help = True     # controles en pantalla (;ayuda=no los oculta en este nivel)
         self.arena = None         # x (px) del muro que cierra la arena del jefe; None = nivel sin jefe
         self.barrier = None       # ese muro, una vez cerrada la arena
+        self.boss_kind = "samurai"
         self.platform_specs = []  # kwargs de MovingPlatform
         self.platforms = []
 
@@ -256,6 +258,11 @@ class Level:
                 self.arena = int(value) * TILE
             except ValueError:
                 print(f"Aviso: arena ignorada ({value!r})")
+        elif key == "jefe":
+            if value in BOSS_KINDS:
+                self.boss_kind = value
+            else:
+                print(f"Aviso: jefe desconocido ({value!r}); pelea el samurái")
         elif key == "ayuda":
             self.show_help = value.lower() != "no"
         elif key == "modo":

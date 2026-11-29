@@ -223,3 +223,37 @@ WAVE_LOW = 20.0              # px de la onda baja de la fase 2 (se salta)
 WAVE_GAP = 0.45              # s entre las dos ondas de la fase 2
 WAVE_REFLECT_DAMAGE = 3      # daño al jefe si se le devuelve
 
+# ---------------------------------------------------------------- Oni (jefe del nivel 2, ver oni.py)
+BOSS_KINDS = ("samurai", "oni")     # valores de ;jefe= en los mapas
+ONI_SIZE = (68, 128)         # hitbox; el Ronin salta unos 138 px
+ONI_FRAME = (320, 224)       # lienzo de cada pose (tools/importar_oni.py)
+ONI_FEET_Y = 214             # fila del lienzo donde apoyan los pies
+ONI_HEALTH = 28
+ONI_WALK_SPEED = (70.0, 105.0)               # px/s en guardia, por fase
+ONI_THINK = ((0.8, 1.3), (0.5, 0.9))         # s en guardia antes de atacar, por fase
+ONI_CLOSE = 76.0             # px de separación entre cajas desde los que usa el garrote
+ONI_WINDUP = {"swing": 0.65, "leap": 0.60, "throw": 0.70}      # s de aviso
+ONI_RECOVER = {"swing": 1.00, "leap": 1.00, "throw": 0.70}     # s abierto después de cada ataque
+ONI_SWING_TIME = 0.30        # s que dura el barrido del garrote
+ONI_SWING_ANGLES = (-150.0, 30.0)    # grados: 0 = hacia adelante, positivo = abajo (a 30 toca el suelo)
+ONI_CLUB = 94.0              # px de la mano a la punta del garrote
+ONI_CLUB_GRIP = 20.0         # px del mango que quedan por detrás de la mano
+ONI_CLUB_HIT = 12.0          # px: grosor de la zona de golpe a cada lado del garrote
+ONI_SHOULDER = 92            # px del hombro sobre los pies (el brazo también golpea)
+ONI_HANDS = {                # puño que sostiene el garrote en cada pose: (px hacia adelante, px sobre los pies)
+    "guardia": (52, 84), "alzar": (-36, 156), "golpe": (88, 47), "salto": (-15, 148), "roca": (-60, 22),
+    "aturdido": (50, 18), "caido": (96, 16)}
+ONI_ROCK_GAP = 0.55          # s entre rocas en la fase 2
+ONI_PHASE2_ROCKS = 3         # rocas por ataque en la fase 2 (en la 1 lanza una)
+ONI_ROCK_SPEED = 420.0       # px/s horizontales aproximados: tiempo de vuelo = distancia / esto ...
+ONI_ROCK_TIME = (0.70, 1.10) # ... limitado entre estos segundos
+ONI_ROCK_HELD = (0, 184)     # roca sostenida sobre la cabeza: (px hacia adelante, px sobre los pies)
+ONI_ROCK_RELEASE = (92, 126) # de dónde sale lanzada: la mano extendida
+ONI_STUN = 1.0               # s aturdido si le devuelven una roca
+ROCK_RADIUS = 20
+ROCK_GRAVITY = 900.0         # px/s^2
+ROCK_REFLECT_DAMAGE = 2
+ROCK_PARRY_REACH = 30        # px sobre la cabeza que también cubre el desvío contra una roca
+ROCK_RETURN_SPEED = 620.0    # px/s aproximados de la roca devuelta
+ROCK_RETURN_TIME = (0.35, 0.80)
+

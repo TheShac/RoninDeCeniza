@@ -5,7 +5,8 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 | Tema | Decisión | Estado |
 |---|---|---|
 | Final del nivel 1 | El mapa continúa hasta un templo; se cruza su torii y empieza el combate con el jefe | Hecho ([07_jefe.md](07_jefe.md)) |
-| Victoria | El nivel se gana al derrotar al jefe (Samurái Caído) | Hecho |
+| Final del nivel 2 | Igual: torii junto al faro y combate con el Oni | Hecho ([10_oni.md](10_oni.md)) |
+| Victoria | Cada nivel se gana al derrotar a su jefe | Hecho |
 | Caída al vacío | Quita 1 corazón y devuelve al inicio del nivel | Hecho |
 | Checkpoints | No hay | Decidido |
 | `Esc` | Pausa con un menú: continuar, reiniciar, menú, configuración y salir | Hecho |
@@ -18,7 +19,7 @@ Acordadas el 25/11/2026. Lo marcado como pendiente todavía no está en el juego
 |---|---|---|---|
 | Tutorial | `levels/tutorial.txt` | 196 casillas | Enseña los controles; no cuenta como nivel |
 | Nivel 1: Aldea en llamas | `levels/nivel1.txt` | 242 casillas | Primer nivel |
-| Nivel 2: Templo de la montaña | `levels/nivel2.txt` | 240 casillas | Segundo nivel, por ahora sin jefe ([08_nivel2.md](08_nivel2.md)) |
+| Nivel 2: Templo de la montaña | `levels/nivel2.txt` | 255 casillas | Segundo nivel, con el Oni al final ([08_nivel2.md](08_nivel2.md)) |
 | Práctica | `levels/practica.txt` | 256 casillas | Modo pruebas con todas las mecánicas |
 
 ### Tutorial

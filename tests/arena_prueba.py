@@ -1,4 +1,4 @@
-"""Ayuda para las pruebas del jefe: una arena plana y un combate que avanza cuadro a cuadro, sin dibujar."""
+"""Ayuda para las pruebas de los jefes: una arena plana y un combate que avanza cuadro a cuadro, sin dibujar."""
 import contextlib
 import io
 import random
@@ -28,9 +28,9 @@ def arena():
 class Pelea:
     """El jefe con los pies en `x_jefe` y el Ronin en `x_ronin` (px, centro), mirándose."""
 
-    def __init__(self, x_jefe=700, x_ronin=300, semilla=1, estado="guard"):
+    def __init__(self, x_jefe=700, x_ronin=300, semilla=1, estado="guard", clase=Boss):
         self.nivel = arena()
-        self.jefe = Boss(x_jefe, SUELO, (S.TILE, (ANCHO - 1) * S.TILE), rng=random.Random(semilla))
+        self.jefe = clase(x_jefe, SUELO, (S.TILE, (ANCHO - 1) * S.TILE), rng=random.Random(semilla))
         self.ronin = Player(x_ronin - S.PLAYER_SIZE[0] / 2, SUELO - S.PLAYER_SIZE[1])
         self.ronin.on_ground = True
         self.ronin.facing = 1 if x_jefe > x_ronin else -1
@@ -118,9 +118,86 @@ def machaca(p):
     return InputState(attack_pressed=True)
 
 
-def combatir(jugador, semilla, limite=240):
+def combatir(jugador, semilla, limite=240, clase=Boss):
     """Una pelea completa desde que el jefe cae. Devuelve la Pelea al terminar (gana el que sigue vivo)."""
-    p = Pelea(704, 200, semilla=semilla, estado="intro")
+    p = Pelea(704, 200, semilla=semilla, estado="intro", clase=clase)
     while p.cuadro < limite / DT and not p.jefe.dead and not p.ronin.dead:
         p.paso(jugador(p))
     return p
+
+
+# ---------------------------------------------------------------------- jugadores automáticos contra el Oni
+def punto_de_caida(roca, y):
+    """x donde la roca pasa por la altura `y` (se resuelve el tiro parabólico)."""
+    a, b, c = S.ROCK_GRAVITY / 2, roca.vel.y, roca.pos.y - y
+    disc = b * b - 4 * a * c
+    t = (-b + disc ** 0.5) / (2 * a) if disc > 0 else 0.0
+    return roca.pos.x + roca.vel.x * t
+
+
+def peligro_en_vuelo(p, desviar=True):
+    """Qué hacer ante lo que viene volando o por el suelo: saltar las ondas y devolver (o apartarse de) las rocas."""
+    r = p.ronin
+    cx, cy = r.center
+    for t in p.tiros:
+        if t.friendly:
+            continue
+        d = cx - t.pos.x
+        if not hasattr(t, "breakable"):                       # onda del suelo
+            if d * t.vel.x > 0 and abs(d) < 90:
+                return InputState(jump_pressed=r.on_ground, jump_held=True)
+            continue
+        distancia = ((t.pos.x - cx) ** 2 + (t.pos.y - cy) ** 2) ** 0.5
+        if d * t.vel.x > 0 and distancia < 260:
+            hacia = 1 if t.pos.x >= cx else -1
+            if not desviar:                                   # calcula dónde va a caer y se quita de ahí
+                caida = punto_de_caida(t, cy)
+                if abs(cx - caida) > 55:
+                    return InputState()
+                lejos = 1 if cx >= caida else -1
+                if (cx < 130 and lejos < 0) or (cx > ANCHO * 32 - 130 and lejos > 0):
+                    lejos = -lejos
+                return InputState(move_x=lejos, dash_pressed=r.dash_cooldown <= 0 and distancia < 130)
+            if r.facing != hacia:
+                return InputState(move_x=hacia)
+            if (distancia - 40) / max(1.0, t.vel.length()) <= 0.17 and r.parry_lock <= 0:
+                return InputState(parry_pressed=True)
+            return InputState()
+    return None
+
+
+def cuidadoso_oni(p, desviar=True):
+    """Juega como alguien que ya aprendió la pelea del Oni."""
+    j, r = p.jefe, p.ronin
+    cx = r.center[0]
+    hacia = 1 if j.center[0] >= cx else -1
+    sep = p.separacion
+    evasion = peligro_en_vuelo(p, desviar)
+    if evasion:
+        return evasion
+    if not r.on_ground:
+        return InputState(jump_held=True)
+    lado = -hacia
+    if cx < 130:
+        lado = 1
+    if cx > ANCHO * 32 - 130:
+        lado = -1
+    if j.state == "leap":
+        marca = j.leap_target
+        away = 1 if cx >= marca else -1
+        if (cx < 130 and away < 0) or (cx > ANCHO * 32 - 130 and away > 0):
+            away = -away
+        return InputState(move_x=away) if abs(cx - marca) < 140 else InputState()
+    if (j.state == "windup" and j.attack == "swing") or j.state == "swing":
+        if sep >= 130:
+            return InputState()
+        if lado != hacia:
+            return InputState(move_x=lado)
+        if r.dash_cooldown <= 0 and j.state == "swing":       # acorralado: cruza al otro lado con el dash
+            return InputState(move_x=hacia, dash_pressed=True)
+        return InputState()
+    if j.state in ("recover", "stun"):
+        if sep > 40 or r.facing != hacia:
+            return InputState(move_x=hacia)
+        return InputState(attack_pressed=True)
+    return InputState(move_x=lado) if sep < 130 else InputState()
